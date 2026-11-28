@@ -365,6 +365,17 @@
   .award-title { font-size:23px; font-weight:900; color:#ffd97a; margin-top:16px; text-shadow:0 2px 8px rgba(0,0,0,.6); }
   .award-name { font-size:16px; font-weight:800; color:#fff; margin-top:4px; }
   .award-sub { font-size:13px; color:#e8e2cd; margin-top:6px; }
+  /* v23：章节选择（两张大卡）＋家庭卡 */
+  .chapter-pick { margin:16px 0 4px; }
+  .chapter-ttl { font-size:14px; color:#ffd77a; letter-spacing:1px; margin-bottom:10px; }
+  .chapter-card { display:block; width:100%; text-align:left; border:3px solid transparent; border-radius:16px; padding:12px 14px; margin:8px 0; background:rgba(255,255,255,.08); color:#fff; cursor:pointer; font-family:inherit; }
+  .chapter-card.sel { border-color:#ffd77a; background:rgba(255,215,122,.18); }
+  .chapter-card .ch-emoji { font-size:28px; margin-right:10px; vertical-align:middle; }
+  .chapter-card .ch-name { font-size:18px; font-weight:800; }
+  .chapter-card .ch-sub { display:block; font-size:13px; color:#ffe9b0; margin:4px 0 0 42px; }
+  .famcard { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0; }
+  .famcard .slot { flex:1; min-width:90px; }
+  .famcard .slot .v { font-size:18px; }
 </style>
 </head>
 <body>
@@ -377,6 +388,11 @@
       <div class="slot" id="slot-age"><div class="k">AGE 年龄</div><div class="v">?</div></div>
       <div class="slot" id="slot-from"><div class="k">FROM 来自</div><div class="v">?</div></div>
       <div class="slot" id="slot-class"><div class="k">CLASS 班级</div><div class="v">?</div></div>
+    </div>
+    <div class="famcard hidden" id="famCard">
+      <div class="slot" id="fam-size"><div class="k">FAMILY SIZE 家有几口</div><div class="v">?</div></div>
+      <div class="slot" id="fam-photo"><div class="k">FAMILY PHOTO 全家福</div><div class="v">?</div></div>
+      <div class="slot" id="fam-members"><div class="k">MEMBERS 家里人</div><div class="v">?</div></div>
     </div>
     <div class="volrow" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="150" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span><button class="zhtoggle" id="zhToggle" role="switch" aria-checked="true" aria-label="中文释义开关"><span>中文</span><span class="zh-track"><span class="zh-knob"></span></span></button></div>
   </div>
@@ -438,7 +454,7 @@
 
     <div class="game hidden" id="game">
       <div class="game-top">
-        <div class="game-title">🎮 开口出招 · 听音抢答</div>
+        <div class="game-title" id="gameTitle">🎮 开口出招 · 听音抢答</div>
         <div class="game-score">⭐ <span id="gameStars">0</span> <span class="game-combo" id="gameCombo"></span></div>
       </div>
       <div class="timerbar"><i id="timerFill"></i></div>
@@ -477,7 +493,7 @@
     <div class="book hidden" id="report" style="z-index:14;">
       <div class="book-head"><span>👨‍👩‍👧 家长报告</span><button class="btn ghost" id="reportClose">关上</button></div>
       <div class="micdiag" id="reportDiag"></div>
-      <div class="rep-sub">第 1 集《开学第一天》· 七上 Unit 1 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。</div>
+      <div class="rep-sub" id="repSub">第 1 集《开学第一天》· 七上 Unit 1 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。</div>
       <div class="rep-summary" id="repSummary"></div>
       <div id="reportBody"></div>
       <p class="book-note">🔒 孩子的录音只存在这台设备上，不会上传到任何地方；换设备或清掉浏览器数据就找不回来了。</p>
@@ -491,8 +507,13 @@
     </div>
 
     <div class="veil" id="startVeil">
-      <h1>🎬 开学第一天 · 第 1 集</h1>
-      <p>Mimi 老师和新同学都在校门口等你。<br>动画演到你的台词会停下来——开口说，剧情才继续！<br>先帮谁、集贴纸，都由你决定。</p>
+      <h1 id="startTitle">🎬 开学第一天 · 第 1 集</h1>
+      <p id="startDesc">Mimi 老师和新同学都在校门口等你。<br>动画演到你的台词会停下来——开口说，剧情才继续！<br>先帮谁、集贴纸，都由你决定。</p>
+      <div class="chapter-pick" id="chapterPick">
+        <div class="chapter-ttl">选一节课 · CHOOSE A LESSON</div>
+        <button class="chapter-card sel" id="chUnit1"><span class="ch-emoji">🏫</span><span class="ch-name">Unit 1 · 开学第一天</span><span class="ch-sub">You and Me · 自我介绍</span></button>
+        <button class="chapter-card" id="chUnit2"><span class="ch-emoji">👨‍👩‍👧</span><span class="ch-name">Unit 2 · 家庭照片日</span><span class="ch-sub">We're Family! · 全家福侦探社</span></button>
+      </div>
       <button class="big" id="startBtn" disabled>加载中…</button>
       <button class="big alt hidden" id="act2DirectBtn">🎬 直接去第二幕：名字保卫战</button>
       <div class="loadwrap" id="loadWrap">
@@ -527,6 +548,36 @@
       <div class="micdiag" id="endDiag2"></div>
     </div>
 
+    <div class="veil hidden" id="endVeilU2" style="z-index:40;">
+      <h1>🎉 第一幕完成！<br>全家福变清晰啦！</h1>
+      <p>你找到照片里的每个人了——小侦探，真厉害！<br>🏆 得到贴纸：<b>全家福侦探贴 🔍</b></p>
+      <div class="btnrow">
+        <button id="u2Act2Btn" class="btn big">🌳 去第二幕 · 家庭树开花了</button>
+        <button id="u2AgainBtn" class="btn">↺ 再上一遍</button>
+        <button id="u2GameBtn" class="btn">🎮 再玩一次</button>
+      </div>
+      <div class="btnrow">
+        <button id="u2ReportBtn" class="btn">📊 家长报告</button>
+        <button id="u2BookBtn" class="btn">📖 贴纸册</button>
+      </div>
+      <div class="micdiag" id="endDiagU2"></div>
+    </div>
+
+    <div class="veil hidden" id="endVeilU2b" style="z-index:40;">
+      <h1>🌳 家庭树开花啦！<br>Unit 2 完成！</h1>
+      <p>你的家庭卡装满了爱——每个家庭都不一样，但都一样快乐！<br>🏆 得到贴纸：<b>家庭树守护者贴 🌳</b></p>
+      <div class="btnrow">
+        <button id="u2Act2AgainBtn" class="btn big">🌳 再看第二幕</button>
+        <button id="u2BackToAct1Btn" class="btn">↺ 回第一幕</button>
+        <button id="u2Act2GameBtn" class="btn">🎮 再玩一次</button>
+      </div>
+      <div class="btnrow">
+        <button id="u2ReportBtn2" class="btn">📊 家长报告</button>
+        <button id="u2BookBtn2" class="btn">📖 贴纸册</button>
+      </div>
+      <div class="micdiag" id="endDiagU2b"></div>
+    </div>
+
     <div class="veil hidden" id="act2LoadVeil" style="z-index:30;">
       <h1>🎬 第二幕马上开始</h1>
       <p>教室还在布置中——等动画都到齐就开演，马上就好。</p>
@@ -550,7 +601,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v22"; /* 第二十二轮：中文开关——英文台词下加中文释义，顶栏开关默认开，状态存 localStorage */
+const BUILD_VERSION = "v23"; /* 第二十三轮：Unit 2 接线——家庭照片日《We're Family!》两幕 44 段原生视频＋章节选择＋Ep2 独立存档；Unit 1 一字不动 */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
    是动态拼接的，单独走正则取名字填进中文句。句型骨架按回合 key 查 ZH_FRAME；游戏词按英文查 WORD_ZH。 */
@@ -645,7 +696,114 @@ const ZH = {
   "Peter bounces a ball: It's tennis! TEN-NIS! This one!": "Peter 拍着球：这是网球！TEN-NIS！就是这个！",
   "Lulu swings her racket: Tennis! Now you: tennis!": "Lulu 挥着球拍：网球！现在轮到你：tennis！",
   "Peter writes it big: HOBBY! What you like doing is your hobby!": "Peter 写得大大的：HOBBY！你喜欢做的事就是你的 hobby！",
-  "Lulu points at the card: Hobby! Say: hobby!": "Lulu 指着卡片：Hobby！说：hobby！"
+  "Lulu points at the card: Hobby! Say: hobby!": "Lulu 指着卡片：Hobby！说：hobby！",
+  /* ===== v23 Unit 2《家庭照片日》 ===== */
+  "Welcome back, detective! Today is Family Photo Day at our school!": "欢迎回来，小侦探！今天是我们学校的家庭照片日！",
+  "Look! Here's a photo of my family! But oh no — the picture is all fuzzy!": "看！这是我家的一张照片！可是糟糕——照片全糊了！",
+  "Detective means family finder! Find everyone in the photo, and it will get clear, piece by piece!": "侦探就是找家人的人！把照片里的人都找出来，照片就会一块一块变清晰！",
+  "One, two, three... seven! Seven people in MY family!": "一、二、三……七！我家有七个人！",
+  "Now, detective — how many people are there in YOUR family?": "小侦探，现在轮到你啦——你们家有几个人？",
+  "Now it's YOUR turn! Show us your family photo. Hold it up high!": "现在轮到你啦！把你们家的全家福亮出来，高高举起来！",
+  "Detective mission! Look at my photo. The tall man with the fishing hat — who is on the left?": "侦探任务！看我的照片。左边那个戴钓鱼帽的高个子男人是谁？",
+  "My turn to ask! The lady with the big smile — who is in the middle of the photo?": "轮到我问啦！照片中间那位笑眯眯的女士是谁？",
+  "And my dad — Mum's husband — is on the right!": "还有我爸爸——妈妈的丈夫——他在右边！",
+  "Shadow time! This shadow wears a pink hat... and it's YOU, from our class photo!": "影子时间到！这个影子戴着一顶粉帽子……那就是你，我们班级合影里的你！",
+  "Who are you? Tell everyone!": "你是谁？告诉大家！",
+  "Whoa! The wind! Two caps fell on the floor!": "哇！起风啦！两顶帽子掉到地板上了！",
+  "Look at these caps. Whose caps are these?": "看这些帽子。这些帽子是谁的？",
+  "Ha! One cap landed on MY head! Now I'M the one with the cap!": "哈！一顶帽子落到我的头上啦！现在戴帽子的人是我！",
+  "My mum plays the piano every day. What about YOUR mum? Does your mother have a piano?": "我妈妈每天都弹钢琴。你们家妈妈呢？你妈妈有钢琴吗？",
+  "Look at that! The photo is CLEAR now!": "看！照片现在变清晰啦！",
+  "You found every person, detective!": "小侦探，你把每个人都找到啦！",
+  "Game time! Shadow Match! Hear a clue... and tap the right shadow! Ready?": "游戏时间到！影子对对碰！听提示，点对的影子！准备好了吗？",
+  "You earned it — the Photo Detective sticker!": "你赢得啦——全家福侦探贴！",
+  "Welcome to the Family Tree! Every family is a tree. Let's make Peter's tree grow!": "欢迎来到家庭树！每个家庭都是一棵树。我们一起让 Peter 的树长大吧！",
+  "This is my family tree! But some leaves are missing... and something is munching them!": "这是我的家庭树！可是有些叶子不见了……还有东西在啃它们！",
+  "My aunt plays the violin on our tree! Every family tree has music!": "我姑姑在我们家的树上拉小提琴！每棵家庭树都有音乐！",
+  "Meet Inchy the caterpillar!": "认识一下毛毛虫 Inchy！",
+  "He eats the WRONG leaves.": "它专吃错叶子。",
+  "Give him right answers, and the tree will bloom!": "答对了，它就把叶子还回来，树就会开花！",
+  "First leaf! Look at the tree. The lady with grey hair and a big smile — who is next to me?": "第一片叶子！看这棵树。那位白头发、笑眯眯的女士——她在我旁边的是谁？",
+  "The smallest leaf is missing! Peter, who is the baby in your family?": "最小的那片叶子不见啦！Peter，你们家那个小宝宝是谁？",
+  "He is my little brother... and my grandparents love him the most!": "他是我的小弟弟……爷爷奶奶最喜欢他了！",
+  "Look at this OLD photo! My grandpa was young and handsome!": "看这张老照片！我爷爷年轻的时候又年轻又帅！",
+  "He plays Chinese chess every day. Does YOUR grandpa play Chinese chess?": "他每天都下中国象棋。你爷爷下中国象棋吗？",
+  "And this is my dad at the lake. He sits there all day... all day... ALL day!": "这是我爸爸在湖边。他坐在那儿一整天……一整天……整整一天！",
+  "Detective, tell us about Peter's dad! He spends...?": "小侦探，告诉我们 Peter 的爸爸！他花很多时间……？",
+  "My mum reads me a story at night, every night! What about YOUR mum?": "我妈妈每天晚上都给我讲故事！你们家妈妈呢？",
+  "The weekend is coming! What does YOUR family do together?": "周末要来啦！你们一家人一起做什么？",
+  "Choose a card — watch films, or go hiking?": "选一张卡——看电影，还是去远足？",
+  "Popcorn is ready! Movie night! What do we do? We": "爆米花准备好啦！电影之夜！我们要做什么？我们……",
+  "Shoes on! Up the hill we go! What do we do? We...?": "穿上鞋！上山去！我们要做什么？我们……？",
+  "Last time, Grandpa hurt his knee on the hill — now he walks very, very slowly!": "上次爷爷在山上摔伤了膝盖——现在他走路非常非常慢！",
+  "Peter's family... Lulu's family... YOUR family... Are they all the same?": "Peter 的家……Lulu 的家……你的家……它们都一样吗？",
+  "We are all... different! But when we are together, we...?": "我们都……不一样！可是我们在一起的时候，我们……？",
+  "What a wonderful family tree, class! It bloomed because of you.": "多么漂亮的家庭树啊，同学们！它是因为你们才开花的。",
+  "Listen! Every family is laughing! We collected all the laughs in one big jar!": "听！每个家庭都在笑！我们把所有的笑声都装进了一个大瓶子里！",
+  "Game time! Leaf Hunt! Hear a word... and find its leaf before Inchy eats it!": "游戏时间到！叶子大搜查！听一个单词……赶在 Inchy 吃掉叶子之前找到它！",
+  "You earned it — the Family Tree Guardian sticker!": "你赢得啦——家庭树守护者贴！",
+  "Unit 2 — complete! Your family card is full of love.": "Unit 2——完成啦！你的家庭卡装满了爱。",
+  "Next time... a tour of our school!": "下次……参观我们的学校！",
+  "Detective choice! A shadow is coming to the wall... and the wind is blowing outside! What first — the shadow game, or catch the caps?": "侦探来选！一个影子要到墙上来了……外面还刮起了风！先玩哪个——影子游戏，还是接帽子？",
+  "Shadow game first! Here it comes... look at the wall!": "先玩影子游戏！它来啦……看墙上！",
+  "Caps first! Hold on to your hats — here comes the wind!": "先接帽子！扶好你们的帽子——风来啦！",
+  "Wow! Your family sounds great!": "哇！你们家听起来真棒！",
+  "Nice! Counting families is fun!": "不错！数家里有几口人真好玩！",
+  "It's OK! Count on your fingers — one, two, three — and tell us the number!": "没关系！用手指头数一数——一、二、三——再告诉我们是几个人！",
+  "Listen: there are four people in my family. Now you — how many people?": "听好：我们家有四个人。现在轮到你——你们家有几个人？",
+  "Great photo! Everyone looks so happy!": "照片真棒！每个人看起来都好开心！",
+  "I love it! Look at all those smiles!": "我喜欢！看那些笑脸！",
+  "Like this! Here's a photo of my family! Now you try!": "像这样！这是我家的一张照片！现在你试试！",
+  "Say it with me: here's a photo of my family.": "跟我一起说：这是我家的一张照片。",
+  "Yes! That's my grandpa! He loves fishing!": "没错！那就是我爷爷！他最喜欢钓鱼了！",
+  "Good eye, detective! That part of the photo is clear now!": "好眼力，小侦探！照片的那一块变清晰啦！",
+  "Look — on the left! It's Grandpa!": "看——在左边！是爷爷！",
+  "Point to the left. Grandpa is on the left. Your turn!": "指指左边。爷爷在左边。轮到你啦！",
+  "Right! And Peter is right next to her!": "对啦！Peter 就在她旁边！",
+  "That's my mum! She plays the piano every day!": "那是我妈妈！她每天都弹钢琴！",
+  "In the middle — that's my mum!": "在中间——那是我妈妈！",
+  "In the middle! Mum is in the middle. Say it!": "在中间！妈妈在中间。说吧！",
+  "Ha! The pink hat looks great on you!": "哈！粉帽子戴在你头上真好看！",
+  "Found you, detective! The shadow is you!": "找到你啦，小侦探！那个影子就是你！",
+  "That's you! Say: I'm the one with the pink hat!": "那就是你！说：我是戴粉帽子的那一个！",
+  "The one with the pink hat — that's you! I'm the one with the pink hat!": "戴粉帽子的那一个——就是你！我是戴粉帽子的那一个！",
+  "Right! Grandma and Grandpa need their caps back!": "对啦！奶奶和爷爷要把帽子拿回去！",
+  "Phew! Thank you, detective!": "呼！谢谢你，小侦探！",
+  "They're Grandma and Grandpa's caps! They're my grandparents'!": "它们是奶奶和爷爷的帽子！它们是我爷爷奶奶的！",
+  "Whose caps are these? They're my grandparents'. Try again!": "这些帽子是谁的？它们是我爷爷奶奶的。再试一次！",
+  "Cool! Then our mums can play together!": "太酷了！那我们俩的妈妈可以一起弹琴啦！",
+  "A piano family! Music everywhere!": "钢琴之家！到处都是音乐！",
+  "That's OK! My mum can play a song for your family!": "没关系！我妈妈可以给你们家弹一首曲子！",
+  "You can say: yes, she does. Or: no, she doesn't. Both answers are great!": "你可以说：是的，她有。或者：不，她没有。两个答案都很棒！",
+  "Does your mother have a piano? Yes, she does... or no, she doesn't?": "你妈妈有钢琴吗？是的，她有……还是不，她没有？",
+  "Yes! Grandma is always next to me!": "没错！奶奶总是在我旁边！",
+  "Pop! A new leaf! The tree is growing!": "啪！一片新叶子！树在长大啦！",
+  "Next to Peter — it's Grandma!": "在 Peter 旁边——是奶奶！",
+  "Next to Peter! Grandma is next to Peter. Your turn!": "在 Peter 旁边！奶奶在 Peter 旁边。轮到你啦！",
+  "Yes! The baby of our family!": "没错！我们家的小宝宝！",
+  "So cute! The smallest leaf is back!": "好可爱！最小的那片叶子回来啦！",
+  "The baby is their grandchild! Say it!": "那个宝宝是他们的孙子／外孙！说吧！",
+  "He is their grandchild. Now you!": "他是他们的孙子／外孙。现在轮到你！",
+  "Chess masters in the family!": "家里有象棋高手！",
+  "That's fine! My grandpa can teach him!": "没关系！我爷爷可以教他！",
+  "Yes, he does — or no, he doesn't. You choose!": "是的，他下——或者不，他不下。你来选！",
+  "Does your grandpa play Chinese chess? Yes, he does... or no, he doesn't?": "你爷爷下中国象棋吗？是的，他下……还是不，他不下？",
+  "Ha! He really does! One time, he caught an old shoe!": "哈！他真的天天钓！有一次，他钓上来一只旧鞋！",
+  "A lot of time fishing... and zero fish!": "花了很多时间钓鱼……一条鱼也没钓到！",
+  "He spends a lot of time fishing! Say it with me!": "他花很多时间钓鱼！跟我一起说！",
+  "He spends a lot of time fishing. Your turn, detective!": "他花很多时间钓鱼。轮到你啦，小侦探！",
+  "Story mums are the best!": "会讲故事的妈妈最棒啦！",
+  "I love bedtime stories too!": "我也喜欢睡前故事！",
+  "She always reads me a story at night! Like this!": "她每天晚上都给我讲故事！就像这样！",
+  "At night! She always reads me a story at night.": "在晚上！她每天晚上都给我讲故事。",
+  "Movie night! I want the BIG popcorn!": "电影之夜！我要大桶爆米花！",
+  "Fresh air! Let's climb to the top!": "新鲜空气！我们爬到山顶去！",
+  "We watch films together! Or — we go hiking together!": "我们一起看电影！或者——我们一起去远足！",
+  "Together! What do you do together?": "一起！你们一起做什么？",
+  "Different families, same fun!": "不同的家庭，同样的快乐！",
+  "That's my favourite sentence in the world!": "这是我最喜欢的一句话！",
+  "We are all different, but we have a lot of fun together!": "我们各不相同，但我们在一起玩得很开心！",
+  "We are all different... but we have a lot of fun together!": "我们各不相同……但我们在一起玩得很开心！"
 };
 /* 句型骨架中文（按回合 key）：骨架本身是英文句型，中文只讲意思，不逐词对译 */
 const ZH_FRAME = {
@@ -661,14 +819,33 @@ const ZH_FRAME = {
   band: "学校乐队（说出这个单词）",
   guitar: "她弹吉他（说出这种乐器）",
   tennis: "这是网球（说出这项运动）",
-  hobby: "我的爱好（说出这个单词）"
+  hobby: "我的爱好（说出这个单词）",
+  /* v23 Unit 2 */
+  howmany: "我们家有……个人（说出你家有几口人）",
+  myphoto: "这是我家的一张照片（亮出你的全家福）",
+  left: "爷爷在左边（说出照片左边是谁）",
+  middle: "妈妈在中间（说出照片中间是谁）",
+  pinkhat: "我是戴粉帽子的那一个",
+  whose: "它们是我爷爷奶奶的帽子",
+  piano: "是的，她有钢琴。／不，她没有。",
+  tree: "奶奶在 Peter 旁边",
+  grandchild: "他是他们的孙子／外孙（说出宝宝是谁）",
+  chess: "是的，他下中国象棋。／不，他不下。",
+  spend: "他花很多时间钓鱼",
+  story: "她每天晚上都给我讲故事",
+  activity: "我们一起看电影。／我们一起去远足。",
+  different: "我们各不相同，但我们在一起玩得很开心。（分两段说）"
 };
 /* 游戏词中文：只在答对/答错揭晓后才显示（出题时不露题，避免泄题） */
 const WORD_ZH = {
   "full name": "全名", "first name": "名字", "last name": "姓", "classmate": "同班同学",
   "grade": "年级", "country": "国家", "same": "一样的", "twin": "双胞胎",
   "band": "乐队", "guitar": "吉他", "tennis": "网球", "hobby": "爱好",
-  "information": "信息", "mistake": "错误", "parrot": "鹦鹉", "hot pot": "火锅"
+  "information": "信息", "mistake": "错误", "parrot": "鹦鹉", "hot pot": "火锅",
+  /* v23 Unit 2 */
+  "family": "家庭", "photo": "照片", "hat": "帽子", "cap": "鸭舌帽", "piano": "钢琴",
+  "violin": "小提琴", "Chinese chess": "中国象棋", "fishing": "钓鱼", "hiking": "远足",
+  "films": "电影", "story": "故事", "grandpa": "爷爷", "grandma": "奶奶"
 };
 let zhOn = true; /* v22 默认开；刷新后保持上次选择 */
 try { const zv = localStorage.getItem("kidsEnglishZh"); if (zv === "0" || zv === "false") zhOn = false; } catch (e) {}
@@ -718,15 +895,22 @@ window.__isIOS = IS_IOS;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- 存档：贴纸 + 封印本（localStorage，刷新不丢） ---------- */
-const SAVE_KEY = "kidsEnglishEp1.v1";
+const SAVE_KEY_U1 = "kidsEnglishEp1.v1";
+const SAVE_KEY_U2 = "kidsEnglishEp2.v1";
+let SAVE_KEY = SAVE_KEY_U1; /* v23：双存档——Unit 1 / Unit 2 各自进度、贴纸、封印本、家长报告互不干扰 */
 let save = loadSave();
-function loadSave() {
+let saveU1 = save, saveU2 = loadSaveKey(SAVE_KEY_U2); /* v23：两单元存档各持一份引用，切换只改指针 */
+function loadSave() { return loadSaveKey(SAVE_KEY); }
+function loadSaveKey(key) {
   try {
-    const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+    const s = JSON.parse(localStorage.getItem(key) || "{}");
     return { sticker1: !!s.sticker1, sticker2: !!s.sticker2, seal: s.seal || {}, best: s.best || 0, turns: s.turns || {} };
   } catch (e) { return { sticker1: false, sticker2: false, seal: {}, best: 0, turns: {} }; }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function persistU2() { /* v23：显式写 Ep2 存档（awardStickerU2 用） */
+  try { localStorage.setItem(SAVE_KEY_U2, JSON.stringify(saveU2)); } catch (e) {}
+}
 
 /* ---------- 反应变体抽取：同种反应不连着重复 ---------- */
 const reactLast = {};
@@ -760,7 +944,52 @@ const SEGFILES = {
   seg12namerescue2: "seg12-namerescue2-native.mp4", seg12branchask: "seg12-branchask-native.mp4",
   seg12agerescue: "seg12-agerescue-native.mp4", seg12fromrescue: "seg12-fromrescue-native.mp4",
   seg12classrescue: "seg12-classrescue-native.mp4", seg12parrot: "seg12-parrot-native.mp4",
-  seg12act2intro: "seg12-act2intro-native.mp4"
+  seg12act2intro: "seg12-act2intro-native.mp4",
+  /* ===== v23 Unit 2（44 段，全部原生音频）===== */
+  "u2-seg1-intro": "u2-seg1-intro-native.mp4",
+  "u2-seg1-photoshow": "u2-seg1-photoshow-native.mp4",
+  "u2-seg1-detective": "u2-seg1-detective-native.mp4",
+  "u2-seg2-howmany-a": "u2-seg2-howmany-a-native.mp4",
+  "u2-seg2-howmany-b": "u2-seg2-howmany-b-native.mp4",
+  "u2-seg2-myphoto": "u2-seg2-myphoto-native.mp4",
+  "u2-seg3-left": "u2-seg3-left-native.mp4",
+  "u2-seg3-middle": "u2-seg3-middle-native.mp4",
+  "u2-seg3-right": "u2-seg3-right-native.mp4",
+  "u2-seg4a-pinkhat-a": "u2-seg4a-pinkhat-a-native.mp4",
+  "u2-seg4a-pinkhat-b": "u2-seg4a-pinkhat-b-native.mp4",
+  "u2-seg4b-wind": "u2-seg4b-wind-native.mp4",
+  "u2-seg4b-whose": "u2-seg4b-whose-native.mp4",
+  "u2-seg4b-gag": "u2-seg4b-gag-native.mp4",
+  "u2-seg5-piano": "u2-seg5-piano-native.mp4",
+  "u2-seg6-clear-r3": "u2-seg6-clear-native-r3.mp4",
+  "u2-seg6-gameintro": "u2-seg6-gameintro-native.mp4",
+  "u2-seg6-sticker": "u2-seg6-sticker-native.mp4",
+  "u2-seg7-act2intro": "u2-seg7-act2intro-native.mp4",
+  "u2-seg7-treeshow": "u2-seg7-treeshow-native.mp4",
+  "u2-seg7-treeintro": "u2-seg7-treeintro-native.mp4",
+  "u2-seg7-inchy-a-r3": "u2-seg7-inchy-a-native-r3.mp4",
+  "u2-seg7-inchy-b": "u2-seg7-inchy-b-native.mp4",
+  "u2-seg8-tree": "u2-seg8-tree-native.mp4",
+  "u2-seg8-grandchildask": "u2-seg8-grandchildask-native.mp4",
+  "u2-seg8-grandchildhint": "u2-seg8-grandchildhint-native.mp4",
+  "u2-seg9-chess-a": "u2-seg9-chess-a-native.mp4",
+  "u2-seg9-chess-b": "u2-seg9-chess-b-native.mp4",
+  "u2-seg9-spend": "u2-seg9-spend-native.mp4",
+  "u2-seg9-spendask": "u2-seg9-spendask-native.mp4",
+  "u2-seg10-story": "u2-seg10-story-native.mp4",
+  "u2-seg10-branch-a": "u2-seg10-branch-a-native.mp4",
+  "u2-seg10-branch-b": "u2-seg10-branch-b-native.mp4",
+  "u2-seg10-films-r3": "u2-seg10-films-native-r3.mp4",
+  "u2-seg10-hiking-r3": "u2-seg10-hiking-native-r3.mp4",
+  "u2-seg10-knee": "u2-seg10-knee-native.mp4",
+  "u2-seg11-differentask": "u2-seg11-differentask-native.mp4",
+  "u2-seg11-different": "u2-seg11-different-native.mp4",
+  "u2-seg11-smith": "u2-seg11-smith-native.mp4",
+  "u2-seg11-laugh": "u2-seg11-laugh-native.mp4",
+  "u2-seg11-gameintro": "u2-seg11-gameintro-native.mp4",
+  "u2-seg11-sticker": "u2-seg11-sticker-native.mp4",
+  "u2-seg11-end-a": "u2-seg11-end-a-native.mp4",
+  "u2-seg11-end-b": "u2-seg11-end-b-native.mp4"
 };
 /* ---------- v20 原生带声：每段语音实测窗与响度归一 ----------
    27 段全部逐段验过（词级转写对版、脸/嘴/场景目视通过；
@@ -780,7 +1009,23 @@ const NATIVE_END = {
   seg9: 9.40, seg10: 9.30, seg11: 8.60,
   seg12ok2: 5.00, seg12ok3: 7.60, seg12nameok: 8.22, seg12namerescue: 5.92, seg12namerescue2: 9.10,
   seg12branchask: 9.04, seg12agerescue: 6.84, seg12fromrescue: 7.38, seg12classrescue: 8.04,
-  seg12parrot: 9.10, seg12act2intro: 5.94
+  seg12parrot: 9.10, seg12act2intro: 5.94,
+  /* ===== v23 Unit 2：语音窗结束点（r3 按新窗取）===== */
+  "u2-seg1-intro": 6.5, "u2-seg1-photoshow": 9.6, "u2-seg1-detective": 7.8,
+  "u2-seg2-howmany-a": 8.0, "u2-seg2-howmany-b": 5.5, "u2-seg2-myphoto": 5.5,
+  "u2-seg3-left": 7.76, "u2-seg3-middle": 7.18, "u2-seg3-right": 5.5,
+  "u2-seg4a-pinkhat-a": 7.18, "u2-seg4a-pinkhat-b": 2.6, "u2-seg4b-wind": 8.1,
+  "u2-seg4b-whose": 7.1, "u2-seg4b-gag": 7.3, "u2-seg5-piano": 8.4,
+  "u2-seg6-clear-r3": 9.66, "u2-seg6-gameintro": 6.8, "u2-seg6-sticker": 3.3,
+  "u2-seg7-act2intro": 7.0, "u2-seg7-treeshow": 8.5, "u2-seg7-treeintro": 8.5,
+  "u2-seg7-inchy-a-r3": 8.52, "u2-seg7-inchy-b": 3.6, "u2-seg8-tree": 9.2,
+  "u2-seg8-grandchildask": 7.4, "u2-seg8-grandchildhint": 7.4,
+  "u2-seg9-chess-a": 7.7, "u2-seg9-chess-b": 8.8, "u2-seg9-spend": 9.8, "u2-seg9-spendask": 9.6,
+  "u2-seg10-story": 6.8, "u2-seg10-branch-a": 4.6, "u2-seg10-branch-b": 4.5,
+  "u2-seg10-films-r3": 6.6, "u2-seg10-hiking-r3": 10.0, "u2-seg10-knee": 6.7,
+  "u2-seg11-differentask": 9.2, "u2-seg11-different": 6.5, "u2-seg11-smith": 8.2,
+  "u2-seg11-laugh": 6.4, "u2-seg11-gameintro": 6.3, "u2-seg11-sticker": 4.0,
+  "u2-seg11-end-a": 7.0, "u2-seg11-end-b": 2.9
 };
 const NATIVE_GAIN = {
   seg1: 1.20, seg2: 0.86, seg3: 1.11, seg4: 1.20, seg5: 0.77, seg6: 1.00, seg7: 1.02,
@@ -788,7 +1033,23 @@ const NATIVE_GAIN = {
   seg9: 1.08, seg10: 1.13, seg11: 1.05,
   seg12ok2: 0.95, seg12ok3: 0.90, seg12nameok: 0.49, seg12namerescue: 1.45, seg12namerescue2: 1.78,
   seg12branchask: 1.02, seg12agerescue: 1.51, seg12fromrescue: 1.01, seg12classrescue: 1.05,
-  seg12parrot: 1.26, seg12act2intro: 1.57
+  seg12parrot: 1.26, seg12act2intro: 1.57,
+  /* ===== v23 Unit 2：ffmpeg volumedetect 实测 mean_volume 归一到 -23.5 dB ===== */
+  "u2-seg1-intro": 2.19, "u2-seg1-photoshow": 1.35, "u2-seg1-detective": 0.8,
+  "u2-seg2-howmany-a": 0.69, "u2-seg2-howmany-b": 1.68, "u2-seg2-myphoto": 1.41,
+  "u2-seg3-left": 0.78, "u2-seg3-middle": 1.23, "u2-seg3-right": 1.45,
+  "u2-seg4a-pinkhat-a": 1.88, "u2-seg4a-pinkhat-b": 2.51, "u2-seg4b-wind": 1.17,
+  "u2-seg4b-whose": 2.72, "u2-seg4b-gag": 1.68, "u2-seg5-piano": 1.17,
+  "u2-seg6-clear-r3": 0.65, "u2-seg6-gameintro": 1.0, "u2-seg6-sticker": 1.48,
+  "u2-seg7-act2intro": 0.65, "u2-seg7-treeshow": 0.83, "u2-seg7-treeintro": 1.05,
+  "u2-seg7-inchy-a-r3": 1.0, "u2-seg7-inchy-b": 3.24, "u2-seg8-tree": 0.73,
+  "u2-seg8-grandchildask": 1.97, "u2-seg8-grandchildhint": 1.23,
+  "u2-seg9-chess-a": 1.46, "u2-seg9-chess-b": 1.78, "u2-seg9-spend": 1.33, "u2-seg9-spendask": 3.67,
+  "u2-seg10-story": 1.45, "u2-seg10-branch-a": 1.36, "u2-seg10-branch-b": 1.26,
+  "u2-seg10-films-r3": 0.87, "u2-seg10-hiking-r3": 0.99, "u2-seg10-knee": 0.72,
+  "u2-seg11-differentask": 1.48, "u2-seg11-different": 1.68, "u2-seg11-smith": 1.01,
+  "u2-seg11-laugh": 0.62, "u2-seg11-gameintro": 0.7, "u2-seg11-sticker": 1.41,
+  "u2-seg11-end-a": 1.36, "u2-seg11-end-b": 2.37
 };
 /* 欢呼/救援台词里已有原生视频的 TTS 音频键 -> 原生段（judge 查这张表路由）。
    text 一律写视频实际说的那句（与音频逐字一致）：
@@ -1073,7 +1334,14 @@ const AUDIO_FILES = ["mimi-hello","mimi-name-ok","mimi-name-retry","mimi-name-re
  "lulu-guitar-ask","model-guitar","lulu-guitar-ok","peter-guitar-ok","lulu-guitar-rescue","peter-guitar-rescue",
  "mimi-tennis-ask","model-tennis","peter-tennis-ok","lulu-tennis-ok","peter-tennis-rescue","lulu-tennis-rescue",
  "mimi-hobby-ask","model-hobby","peter-hobby-ok","lulu-hobby-ok","peter-hobby-rescue","lulu-hobby-rescue",
- "smith-stamp-line","mimi-act2-end"];
+  "smith-stamp-line","mimi-act2-end"];
+/* ===== v23 Unit 2：段表与音频表（95 个 TTS 音频；mimi-branch-u2-ask / mimi-game-end-*-u2 为改名部署，禁覆盖 Unit 1 同名文件）===== */
+const U2_ACT1_SEGS = ["u2-seg1-intro","u2-seg1-photoshow","u2-seg1-detective","u2-seg2-howmany-a","u2-seg2-howmany-b","u2-seg2-myphoto","u2-seg3-left","u2-seg3-middle","u2-seg3-right","u2-seg4a-pinkhat-a","u2-seg4a-pinkhat-b","u2-seg4b-wind","u2-seg4b-whose","u2-seg4b-gag","u2-seg5-piano","u2-seg6-clear-r3","u2-seg6-gameintro","u2-seg6-sticker"];
+const U2_ACT2_SEGS = ["u2-seg7-act2intro","u2-seg7-treeshow","u2-seg7-treeintro","u2-seg7-inchy-a-r3","u2-seg7-inchy-b","u2-seg8-tree","u2-seg8-grandchildask","u2-seg8-grandchildhint","u2-seg9-chess-a","u2-seg9-chess-b","u2-seg9-spend","u2-seg9-spendask","u2-seg10-story","u2-seg10-branch-a","u2-seg10-branch-b","u2-seg10-films-r3","u2-seg10-hiking-r3","u2-seg10-knee","u2-seg11-differentask","u2-seg11-different","u2-seg11-smith","u2-seg11-laugh","u2-seg11-gameintro","u2-seg11-sticker","u2-seg11-end-a","u2-seg11-end-b"];
+const U2_ACT1_AUDIO = ["model-howmany","model-myphoto","model-left","model-middle","model-pinkhat","model-whose","model-piano","model-piano-no","mimi-branch-u2-ask","mimi-branch-shadow","mimi-branch-caps","word-family","word-photo","word-hat","word-cap","word-piano","word-violin","word-chess","word-fishing","word-hiking","word-films","word-story","word-grandpa","word-grandma","peter-howmany-ok","lulu-howmany-ok","lulu-howmany-rescue","mimi-howmany-retry","peter-myphoto-ok","lulu-myphoto-ok","peter-myphoto-rescue","mimi-myphoto-retry","peter-left-ok","lulu-left-ok","lulu-left-rescue","mimi-left-retry","lulu-middle-ok","peter-middle-ok","peter-middle-rescue","mimi-middle-retry","lulu-pinkhat-ok","peter-pinkhat-ok","lulu-pinkhat-rescue","mimi-pinkhat-retry","lulu-whose-ok","peter-whose-ok","lulu-whose-rescue","mimi-whose-retry","peter-piano-ok","lulu-piano-ok","peter-piano-nook","mimi-piano-rescue","mimi-piano-retry","mimi-game-end-good-u2","mimi-game-end-ok-u2"];
+const U2_ACT2_AUDIO = ["model-tree","model-grandchild","model-chess","model-chess-no","model-spend","model-story","model-activity-films","model-activity-hiking","model-different","mimi-branch2-ask","peter-tree-ok","lulu-tree-ok","lulu-tree-rescue","mimi-tree-retry","peter-grandchild-ok","lulu-grandchild-ok","lulu-grandchild-rescue","mimi-grandchild-retry","lulu-chess-ok","peter-chess-nook","mimi-chess-rescue","mimi-chess-retry","peter-spend-ok","lulu-spend-ok","lulu-spend-rescue","mimi-spend-retry","lulu-story-ok","peter-story-ok","peter-story-rescue","mimi-story-retry","peter-activity-ok","lulu-activity-ok","mimi-activity-rescue","mimi-activity-retry","lulu-different-ok","peter-different-ok","lulu-different-rescue","mimi-different-retry","mimi-game2-end-good","mimi-game2-end-ok"];
+const U2_AUDIO_FILES = U2_ACT1_AUDIO.concat(U2_ACT2_AUDIO);
+const U2_FIRST_ROUND_KEYS = ["clips/u2-seg1-intro", "audio/model-howmany"];
 const SFX_FILES = ["ding","pop","zipper","whistle","sparkle","squawk","fanfare"];
 const blobURLs = {}; // "audio/x" / "sfx/x" -> objectURL
 let assetsReady = false;
@@ -1605,6 +1873,17 @@ function phaseRender(ph) {
     if (fill) fill.style.width = ph.pctShown + "%";
     if (txt && !assetsReady) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把动画装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
     renderFailBox(ph, "loadFail", "loadFailList");
+  } else if (ph.name === "u2act1") {
+    if (currentUnit !== 2) return;
+    const fill = $("loadFill"), txt = $("loadTxt");
+    if (fill) fill.style.width = ph.pctShown + "%";
+    if (txt && !u2Act1Ready) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把 Unit 2 第一幕装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
+    renderFailBox(ph, "loadFail", "loadFailList");
+  } else if (ph.name === "u2act2") {
+    const fill = $("act2Fill"), txt = $("act2LoadTxt");
+    if (fill) fill.style.width = ph.pctShown + "%";
+    if (txt && !u2Act2Primed) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在准备家庭树… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
+    renderFailBox(ph, "act2Fail", "act2FailList");
   } else {
     const fill = $("act2Fill"), txt = $("act2LoadTxt");
     if (fill) fill.style.width = ph.pctShown + "%";
@@ -1627,7 +1906,7 @@ async function runPhaseJobs(ph, concurrency) {
   const queue = ph.jobs.filter(j => j.state !== "ok");
   async function worker() {
     while (queue.length) {
-      if (ph.name === "act2") { while (phase2ShouldPause()) { ph.pausedMs = (ph.pausedMs || 0) + 300; await sleep(300); } }
+      if (ph.name === "act2" || ph.name === "u2act2") { while (phase2ShouldPause()) { ph.pausedMs = (ph.pausedMs || 0) + 300; await sleep(300); } }
       const j = queue.shift();
       if (j.state === "ok") continue;
       j.state = "run";
@@ -1658,19 +1937,25 @@ async function runPhaseJobs(ph, concurrency) {
 /* 第十轮：第一回合媒体（seg1 视频＋mimi-hello 配音）是开课底线——第一回合就是
    playSegment("seg1", [mimi-hello])，不是 seg2。排在队首先下，慢网上先下好它们。 */
 const FIRST_ROUND_KEYS = ["clips/seg1", "audio/mimi-hello"];
-function buildJobs(segs, audios, withSfx) {
+function buildJobs(segs, audios, withSfx, priKeys) {
   const jobs = [];
   segs.forEach(k => jobs.push({ key: "clips/" + k, url: "clips/" + SEGFILES[k], seg: k, state: "wait", got: 0, len: 0 }));
   audios.forEach(f => jobs.push({ key: "audio/" + f, url: A(f), state: "wait", got: 0, len: 0 }));
   if (withSfx) SFX_FILES.forEach(n => jobs.push({ key: "sfx/" + n, url: "sfx/" + n + ".mp3", state: "wait", got: 0, len: 0 }));
   /* 旧版 6 个视频在前、mimi-hello 排第 7，慢网上要等前面几个视频下完才轮到它——
      第一回合的文件提到队首，其余保持原顺序。 */
-  const pri = jobs.filter(j => FIRST_ROUND_KEYS.indexOf(j.key) !== -1);
-  const rest = jobs.filter(j => FIRST_ROUND_KEYS.indexOf(j.key) === -1);
+  const pk = priKeys || FIRST_ROUND_KEYS;
+  const pri = jobs.filter(j => pk.indexOf(j.key) !== -1);
+  const rest = jobs.filter(j => pk.indexOf(j.key) === -1);
   return pri.concat(rest);
 }
 const phase1 = makePhase("act1", buildJobs(ACT1_SEGS, ACT1_AUDIO, true));
 const phase2 = makePhase("act2", buildJobs(ACT2_SEGS, ACT2_AUDIO, false));
+/* v23：Unit 2 两幕加载（phase3 第一幕、phase4 第二幕），与 phase1/phase2 同构；音效只在 phase1 里装 */
+const phase3 = makePhase("u2act1", buildJobs(U2_ACT1_SEGS, U2_ACT1_AUDIO, false, U2_FIRST_ROUND_KEYS));
+const phase4 = makePhase("u2act2", buildJobs(U2_ACT2_SEGS, U2_ACT2_AUDIO, false));
+let u2Act1Ready = false, u2Act2Ready = false, u2Act2Primed = false, u2LoadingStarted = false;
+let currentUnit = 1; /* v23：当前单元（1/2），章节选择切换 */
 /* ---------- 开课门：第一回合媒体（第十轮） ----------
    真机根因（代码证实）：第一回合是 seg1 视频＋mimi-hello 配音；旧版开课按钮在
    第一阶段结算后无论失败数都放行（"大部分装好啦"），失败文件第一幕里又没有任何
@@ -1754,6 +2039,15 @@ async function startLoading() {
   });
 }
 $("loadRetryBtn").onclick = async () => {
+  if (currentUnit === 2) { /* v23：Unit 2 重试补下第一幕 */
+    await runPhaseJobs(phase3, 4);
+    await createPhaseAudios(U2_ACT1_AUDIO);
+    phaseRender(phase3);
+    const gate = await ensureU2FirstRoundMedia();
+    if (gate.ok) enableU2Start(gate);
+    else $("loadTxt").textContent = "⚠️ Unit 2 第一课的动画/配音还没下好（" + gate.missing.join("、") + "），再点一次「重新装这几个」。";
+    return;
+  }
   await runPhaseJobs(phase1, 4);
   await createPhaseAudios(ACT1_AUDIO);
   phaseRender(phase1);
@@ -1770,6 +2064,13 @@ $("loadRetryBtn").onclick = async () => {
   }
 };
 $("act2RetryBtn").onclick = async () => {
+  if (currentUnit === 2) { /* v23：Unit 2 第二幕重试 */
+    await runPhaseJobs(phase4, 1);
+    await createPhaseAudios(U2_ACT2_AUDIO);
+    markU2Act2Ready();
+    if (u2Act2Ready && !$("act2LoadVeil").classList.contains("hidden")) showU2Act2Go();
+    return;
+  }
   await runPhaseJobs(phase2, 1);
   await createPhaseAudios(ACT2_AUDIO);
   markAct2Ready();
@@ -1813,6 +2114,25 @@ async function healFailed() {
       if (act2Ready && !$("act2LoadVeil").classList.contains("hidden")) {
         /* 断网恢复是非手势回调：只亮“点一下进入”，绝不直接进第二幕 */
         showAct2Go();
+      }
+    }
+    if (phase3.failed().length) {
+      phase3.jobs.forEach(j => { if (j.state === "fail") j.state = "wait"; });
+      await runPhaseJobs(phase3, 4);
+      await createPhaseAudios(U2_ACT1_AUDIO);
+      phaseRender(phase3);
+      const gate = await ensureU2FirstRoundMedia();
+      if (gate.ok) enableU2Start(gate);
+    }
+    if (phase4.failed().length) {
+      phase4.jobs.forEach(j => { if (j.state === "fail") j.state = "wait"; });
+      await runPhaseJobs(phase4, 1);
+      await createPhaseAudios(U2_ACT2_AUDIO);
+      markU2Act2Ready();
+      phaseRender(phase4);
+      if (u2Act2Ready && !$("act2LoadVeil").classList.contains("hidden")) {
+        /* 断网恢复是非手势回调：只亮“点一下进入”，绝不直接进第二幕 */
+        showU2Act2Go();
       }
     }
   } catch (e) {}
@@ -1864,7 +2184,8 @@ function releaseAct1Audios() {
 function releaseAct1Vids() { return; }
 
 function lightSlot(key, value, helped) {
-  const s = $("slot-" + key);
+  /* v23：家庭卡三格是独立 id（fam-size/fam-photo/fam-members），不带 slot- 前缀 */
+  const s = (key.indexOf("fam-") === 0) ? $(key) : $("slot-" + key);
   if (!s) return;
   s.classList.add("on");
   if (helped) s.classList.add("helped");
@@ -1929,7 +2250,7 @@ function audioDurMs(f) {
 function showStageLoading(text) { const el = $("stageLoading"); if (!el) return; el.textContent = text; el.classList.remove("hidden"); }
 function hideStageLoading() { const el = $("stageLoading"); if (el) el.classList.add("hidden"); }
 function findPhaseJob(key) {
-  for (const ph of [phase1, phase2]) { const j = ph.jobs.find(x => x.key === key); if (j) return { job: j, ph: ph }; }
+  for (const ph of [phase1, phase2, phase3, phase4]) { const j = ph.jobs.find(x => x.key === key); if (j) return { job: j, ph: ph }; }
   return null;
 }
 function diagMediaFail(what, why) {
@@ -2379,7 +2700,339 @@ const TURNS = {
       if (t.includes("hobby")) return { ok: true, value: "hobby" };
       return { ok: false };
     }
+  },
+
+  /* ===== v23 Unit 2《家庭照片日》14 个开口任务（第一幕 7 个＋第二幕 7 个）===== */
+  howmany: {
+    slot: "fam-size",
+    hint: "数一数你家有几口人！告诉 Mimi：<b>There are … people in my family.</b>",
+    frameHTML: "There are <span class='blank'>＿＿</span> people in my family.",
+    exampleHTML: "There are <span class='filled'>four</span> people in my family.",
+    firstWord: "There", model: "model-howmany",
+    chips: ["There", "are", "two", "three", "four", "five", "six", "seven", "eight", "nine", "people", "in", "my", "family"],
+    retryAudio: "mimi-howmany-retry", retryText: "Listen: there are four people in my family. Now you — how many people?",
+    okCheers: [
+      { who: "Peter", audio: "peter-howmany-ok", text: "Wow! Your family sounds great!" },
+      { who: "Lulu", audio: "lulu-howmany-ok", text: "Nice! Counting families is fun!" }
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-howmany-rescue", text: "It's OK! Count on your fingers — one, two, three — and tell us the number!" }
+    ],
+    funny: "pop",
+    cheerSeg: ["u2-seg2-howmany-b", 0, 5.5], rescueSeg: ["u2-seg2-howmany-b", 0, 5.5],
+    check(t) {
+      const NUM = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+      const m = t.match(/\b(two|three|four|five|six|seven|eight|nine)\b/) || t.match(/\b([2-9])\b/);
+      if (!m) return { ok: false };
+      const n = NUM[m[1]] || parseInt(m[1], 10);
+      const words = t.replace(/[^a-z0-9 ]/g, "").trim().split(/\s+/).filter(Boolean);
+      if (t.includes("people") || t.includes("family") || words.length <= 3) return { ok: true, value: n + " people" };
+      return { ok: false };
+    }
+  },
+  myphoto: {
+    slot: "fam-photo",
+    hint: "把全家福亮出来！告诉大家：<b>Here's a photo of my family.</b>",
+    frameHTML: "Here's a photo of <span class='blank'>＿＿</span>.",
+    exampleHTML: "Here's a photo of <span class='filled'>my family</span>.",
+    firstWord: "Here's", model: "model-myphoto",
+    chips: ["Here's", "a", "photo", "of", "my", "family"],
+    retryAudio: "mimi-myphoto-retry", retryText: "Like this! Here's a photo of my family! Now you try!",
+    okCheers: [
+      { who: "Peter", audio: "peter-myphoto-ok", text: "Great photo! Everyone looks so happy!" },
+      { who: "Lulu", audio: "lulu-myphoto-ok", text: "I love it! Look at all those smiles!" }
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-myphoto-rescue", text: "Say it with me: here's a photo of my family." }
+    ],
+    funny: "ding",
+    cheerSeg: ["u2-seg2-myphoto", 0, 5.5], rescueSeg: ["u2-seg2-myphoto", 0, 5.5],
+    check(t) {
+      if (t.includes("photo") && t.includes("family")) return { ok: true, value: "📷" };
+      return { ok: false };
+    }
+  },
+  left: {
+    slot: "fam-members",
+    hint: "照片左边那个戴钓鱼帽的高个子男人是谁？<b>Grandpa is on the left.</b>",
+    frameHTML: "<span class='blank'>＿＿</span> is on the left.",
+    exampleHTML: "<span class='filled'>Grandpa</span> is on the left.",
+    firstWord: "Grandpa", model: "model-left",
+    chips: ["Grandpa", "is", "on", "the", "left"],
+    retryAudio: "mimi-left-retry", retryText: "Look — on the left! It's Grandpa!",
+    okCheers: [
+      { who: "Peter", audio: "peter-left-ok", text: "Yes! That's my grandpa! He loves fishing!" },
+      { who: "Lulu", audio: "lulu-left-ok", text: "Good eye, detective! That part of the photo is clear now!" }
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-left-rescue", text: "Point to the left. Grandpa is on the left. Your turn!" }
+    ],
+    funny: "pop",
+    cheerSeg: ["u2-seg3-left", 2.1, 7.76], rescueSeg: ["u2-seg3-left", 2.1, 7.76],
+    check(t) {
+      if (t.includes("grandpa") && t.includes("left")) return { ok: true, value: "Grandpa" };
+      return { ok: false };
+    }
+  },
+  middle: {
+    slot: "fam-members",
+    hint: "照片中间那位笑眯眯的女士是谁？<b>Mum is in the middle.</b>",
+    frameHTML: "<span class='blank'>＿＿</span> is in the middle.",
+    exampleHTML: "<span class='filled'>Mum</span> is in the middle.",
+    firstWord: "Mum", model: "model-middle",
+    chips: ["Mum", "is", "in", "the", "middle"],
+    retryAudio: "mimi-middle-retry", retryText: "In the middle! Mum is in the middle. Say it!",
+    okCheers: [
+      { who: "Lulu", audio: "lulu-middle-ok", text: "Right! And Peter is right next to her!" },
+      { who: "Peter", audio: "peter-middle-ok", text: "That's my mum! She plays the piano every day!" }
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-middle-rescue", text: "In the middle — that's my mum!" }
+    ],
+    funny: "pop",
+    cheerSeg: ["u2-seg3-middle", 0.98, 7.18], rescueSeg: ["u2-seg3-middle", 0.98, 7.18],
+    check(t) {
+      if ((t.includes("mum") || t.includes("mom") || t.includes("mother")) && t.includes("middle")) return { ok: true, value: "Mum" };
+      return { ok: false };
+    }
+  },
+  pinkhat: {
+    slot: "fam-members",
+    hint: "影子戴着粉帽子——那就是你！告诉大家：<b>I'm the one with the pink hat.</b>",
+    frameHTML: "I'm the one with the <span class='blank'>＿＿</span>.",
+    exampleHTML: "I'm the one with the <span class='filled'>pink hat</span>.",
+    firstWord: "I'm", model: "model-pinkhat",
+    chips: ["I'm", "the", "one", "with", "pink", "hat"],
+    retryAudio: "mimi-pinkhat-retry", retryText: "The one with the pink hat — that's you! I'm the one with the pink hat!",
+    okCheers: [
+      { who: "Lulu", audio: "lulu-pinkhat-ok", text: "Ha! The pink hat looks great on you!" },
+      { who: "Peter", audio: "peter-pinkhat-ok", text: "Found you, detective! The shadow is you!" }
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-pinkhat-rescue", text: "That's you! Say: I'm the one with the pink hat!" }
+    ],
+    funny: "sparkle",
+    cheerSeg: ["u2-seg4a-pinkhat-a", 0, 7.18], rescueSeg: ["u2-seg4a-pinkhat-a", 0, 7.18],
+    check(t) {
+      if (t.includes("pink") && t.includes("hat") && (t.includes("i'm") || t.includes("i am") || t.includes("one"))) return { ok: true, value: "You 🎀" };
+      return { ok: false };
+    }
+  },
+  whose: {
+    slot: "fam-members",
+    hint: "两顶帽子掉地上了——是谁的？<b>They're my grandparents'.</b>",
+    frameHTML: "They're my <span class='blank'>＿＿</span>.",
+    exampleHTML: "They're my <span class='filled'>grandparents'</span>.",
+    firstWord: "They're", model: "model-whose",
+    chips: ["They're", "my", "grandparents'"],
+    retryAudio: "mimi-whose-retry", retryText: "Whose caps are these? They're my grandparents'. Try again!",
+    okCheers: [
+      { who: "Lulu", audio: "lulu-whose-ok", text: "Right! Grandma and Grandpa need their caps back!" },
+      { who: "Peter", audio: "peter-whose-ok", text: "Phew! Thank you, detective!" }
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-whose-rescue", text: "They're Grandma and Grandpa's caps! They're my grandparents'!" }
+    ],
+    funny: "zipper",
+    cheerSeg: ["u2-seg4b-whose", 3.5, 7.1], rescueSeg: ["u2-seg4b-whose", 3.5, 7.1],
+    check(t) {
+      if (t.includes("grandparent")) return { ok: true, value: "Grandparents'" };
+      return { ok: false };
+    }
+  },
+  piano: {
+    slot: "fam-members",
+    hint: "你妈妈有钢琴吗？二选一：<b>Yes, she does. / No, she doesn't.</b>",
+    frameHTML: "<span class='blank'>Yes</span>, she does. / <span class='blank'>No</span>, she doesn't.",
+    exampleHTML: "<span class='filled'>Yes</span>, she does.",
+    firstWord: "Yes", model: "model-piano", modelAlt: "model-piano-no",
+    chips: ["Yes", "she", "does", "No", "doesn't"],
+    retryAudio: "mimi-piano-retry", retryText: "Does your mother have a piano? Yes, she does... or no, she doesn't?",
+    okCheersYes: [
+      { who: "Peter", audio: "peter-piano-ok", text: "Cool! Then our mums can play together!" },
+      { who: "Lulu", audio: "lulu-piano-ok", text: "A piano family! Music everywhere!" }
+    ],
+    okCheersNo: [
+      { who: "Peter", audio: "peter-piano-nook", text: "That's OK! My mum can play a song for your family!" }
+    ],
+    rescues: [
+      { who: "Mimi", audio: "mimi-piano-rescue", text: "You can say: yes, she does. Or: no, she doesn't. Both answers are great!" }
+    ],
+    funny: "ding",
+    cheerSeg: ["u2-seg5-piano", 2.2, 8.4], rescueSeg: ["u2-seg5-piano", 2.2, 8.4],
+    check(t) {
+      if (/doesn.?t|does not/.test(t)) return { ok: true, value: "No", yn: "no" };
+      if (/\byes\b/.test(t)) return { ok: true, value: "Yes", yn: "yes" };
+      if (/\bno\b/.test(t)) return { ok: true, value: "No", yn: "no" };
+      return { ok: false };
+    }
+  },
+  tree: {
+    slot: "fam-members",
+    hint: "家庭树上，白头发笑眯眯的女士在 Peter 旁边——她是谁？<b>Grandma is next to Peter.</b>",
+    frameHTML: "<span class='blank'>＿＿</span> is next to Peter.",
+    exampleHTML: "<span class='filled'>Grandma</span> is next to Peter.",
+    firstWord: "Grandma", model: "model-tree",
+    chips: ["Grandma", "is", "next", "to", "Peter"],
+    retryAudio: "mimi-tree-retry", retryText: "Next to Peter! Grandma is next to Peter. Your turn!",
+    okCheers: [
+      { who: "Peter", audio: "peter-tree-ok", text: "Yes! Grandma is always next to me!" },
+      { who: "Lulu", audio: "lulu-tree-ok", text: "Pop! A new leaf! The tree is growing!" }
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-tree-rescue", text: "Next to Peter — it's Grandma!" }
+    ],
+    funny: "pop",
+    cheerSeg: ["u2-seg8-tree", 2.9, 9.2], rescueSeg: ["u2-seg8-tree", 2.9, 9.2],
+    check(t) {
+      if (t.includes("grandma") && t.includes("next")) return { ok: true, value: "Grandma" };
+      return { ok: false };
+    }
+  },
+  grandchild: {
+    slot: "fam-members",
+    hint: "最小的那片叶子不见了——你们家那个小宝宝是谁家的孙子？<b>He is their grandchild.</b>",
+    frameHTML: "He is their <span class='blank'>＿＿</span>.",
+    exampleHTML: "He is their <span class='filled'>grandchild</span>.",
+    firstWord: "grandchild", model: "model-grandchild",
+    chips: ["He", "is", "their", "grandchild"],
+    retryAudio: "mimi-grandchild-retry", retryText: "He is their grandchild. Now you!",
+    okCheers: [
+      { who: "Peter", audio: "peter-grandchild-ok", text: "Yes! The baby of our family!" },
+      { who: "Lulu", audio: "lulu-grandchild-ok", text: "So cute! The smallest leaf is back!" }
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-grandchild-rescue", text: "The baby is their grandchild! Say it!" }
+    ],
+    funny: "sparkle",
+    cheerSeg: ["u2-seg8-grandchildask", 0.88, 7.4], rescueSeg: ["u2-seg8-grandchildask", 0.88, 7.4],
+    check(t) {
+      if (t.includes("grandchild")) return { ok: true, value: "Baby" };
+      return { ok: false };
+    }
+  },
+  chess: {
+    slot: "fam-members",
+    hint: "你爷爷下中国象棋吗？二选一：<b>Yes, he does. / No, he doesn't.</b>",
+    frameHTML: "<span class='blank'>Yes</span>, he does. / <span class='blank'>No</span>, he doesn't.",
+    exampleHTML: "<span class='filled'>Yes</span>, he does.",
+    firstWord: "Yes", model: "model-chess", modelAlt: "model-chess-no",
+    chips: ["Yes", "he", "does", "No", "doesn't"],
+    retryAudio: "mimi-chess-retry", retryText: "Does your grandpa play Chinese chess? Yes, he does... or no, he doesn't?",
+    okCheersYes: [
+      { who: "Lulu", audio: "lulu-chess-ok", text: "Chess masters in the family!" }
+    ],
+    okCheersNo: [
+      { who: "Peter", audio: "peter-chess-nook", text: "That's fine! My grandpa can teach him!" }
+    ],
+    rescues: [
+      { who: "Mimi", audio: "mimi-chess-rescue", text: "Yes, he does — or no, he doesn't. You choose!" }
+    ],
+    funny: "ding",
+    cheerSeg: ["u2-seg9-chess-b", 0.3, 8.8], rescueSeg: ["u2-seg9-chess-b", 0.3, 8.8],
+    check(t) {
+      if (/doesn.?t|does not/.test(t)) return { ok: true, value: "No", yn: "no" };
+      if (/\byes\b/.test(t)) return { ok: true, value: "Yes", yn: "yes" };
+      if (/\bno\b/.test(t)) return { ok: true, value: "No", yn: "no" };
+      return { ok: false };
+    }
+  },
+  spend: {
+    slot: "fam-members",
+    hint: "Peter 的爸爸在湖边坐一整天干什么？<b>He spends a lot of time fishing.</b>",
+    frameHTML: "He spends a lot of time <span class='blank'>＿＿</span>.",
+    exampleHTML: "He spends a lot of time <span class='filled'>fishing</span>.",
+    firstWord: "He", model: "model-spend",
+    chips: ["He", "spends", "a", "lot", "of", "time", "fishing"],
+    retryAudio: "mimi-spend-retry", retryText: "He spends a lot of time fishing. Your turn, detective!",
+    okCheers: [
+      { who: "Peter", audio: "peter-spend-ok", text: "Ha! He really does! One time, he caught an old shoe!" },
+      { who: "Lulu", audio: "lulu-spend-ok", text: "A lot of time fishing... and zero fish!" }
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-spend-rescue", text: "He spends a lot of time fishing! Say it with me!" }
+    ],
+    funny: "squawk",
+    cheerSeg: ["u2-seg9-spendask", 0.3, 9.6], rescueSeg: ["u2-seg9-spendask", 0.3, 9.6],
+    check(t) {
+      if (t.includes("fishing") || (t.includes("spend") && t.includes("fish"))) return { ok: true, value: "Dad 🎣" };
+      return { ok: false };
+    }
+  },
+  story: {
+    slot: "fam-members",
+    hint: "妈妈每天晚上给你讲故事吗？<b>She always reads me a story at night.</b>",
+    frameHTML: "She always reads me a story <span class='blank'>＿＿</span>.",
+    exampleHTML: "She always reads me a story <span class='filled'>at night</span>.",
+    firstWord: "She", model: "model-story",
+    chips: ["She", "always", "reads", "me", "a", "story", "at", "night"],
+    retryAudio: "mimi-story-retry", retryText: "At night! She always reads me a story at night.",
+    okCheers: [
+      { who: "Lulu", audio: "lulu-story-ok", text: "Story mums are the best!" },
+      { who: "Peter", audio: "peter-story-ok", text: "I love bedtime stories too!" }
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-story-rescue", text: "She always reads me a story at night! Like this!" }
+    ],
+    funny: "sparkle",
+    cheerSeg: ["u2-seg10-story", 0.2, 6.8], rescueSeg: ["u2-seg10-story", 0.2, 6.8],
+    check(t) {
+      if (t.includes("story") && (t.includes("night") || t.includes("read"))) return { ok: true, value: "Mum 📖" };
+      return { ok: false };
+    }
+  },
+  activity: {
+    slot: "fam-members",
+    hint: "周末你们一家人一起做什么？<b>We watch films together. / We go hiking together.</b>",
+    frameHTML: "We <span class='blank'>＿＿</span> together.",
+    exampleHTML: "We <span class='filled'>watch films</span> together.",
+    firstWord: "We", model: "model-activity-films",
+    chips: ["We", "watch", "films", "go", "hiking", "together"],
+    retryAudio: "mimi-activity-retry", retryText: "Together! What do you do together?",
+    okCheers: [
+      { who: "Peter", audio: "peter-activity-ok", text: "Movie night! I want the BIG popcorn!" },
+      { who: "Lulu", audio: "lulu-activity-ok", text: "Fresh air! Let's climb to the top!" }
+    ],
+    rescues: [
+      { who: "Mimi", audio: "mimi-activity-rescue", text: "We watch films together! Or — we go hiking together!" }
+    ],
+    funny: "fanfare",
+    cheerSeg: ["u2-seg10-films-r3", 0, 6.6], rescueSeg: ["u2-seg10-films-r3", 0, 6.6],
+    check(t) {
+      if (t.includes("watch") && t.includes("film")) return { ok: true, value: "Films 🎬" };
+      if (t.includes("hik")) return { ok: true, value: "Hiking 🥾" };
+      return { ok: false };
+    }
+  },
+  different: {
+    slot: "fam-members",
+    hint: "全课收束句，分两段说：<b>We are all different, but we have a lot of fun together.</b>",
+    frameHTML: "We are all <span class='blank'>＿＿</span>, but we have a lot of fun <span class='blank'>＿＿</span>.",
+    exampleHTML: "We are all <span class='filled'>different</span>, but we have a lot of fun <span class='filled'>together</span>.",
+    partialHTML: "We are all <span class='filled'>different</span> ✅, but we have a lot of fun <span class='blank'>＿＿</span>.",
+    firstWord: "We", model: "model-different",
+    chips: ["We", "are", "all", "different", "but", "we", "have", "a", "lot", "of", "fun", "together"],
+    retryAudio: "mimi-different-retry", retryText: "We are all different... but we have a lot of fun together!",
+    okCheers: [
+      { who: "Lulu", audio: "lulu-different-ok", text: "Different families, same fun!" },
+      { who: "Peter", audio: "peter-different-ok", text: "That's my favourite sentence in the world!" }
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-different-rescue", text: "We are all different, but we have a lot of fun together!" }
+    ],
+    funny: "fanfare",
+    cheerSeg: ["u2-seg11-different", 0.6, 6.5], rescueSeg: ["u2-seg11-different", 0.6, 6.5],
+    check(t) {
+      const p1 = t.includes("we are all different") || (t.includes("different") && t.includes("we are all"));
+      const p2 = t.includes("have a lot of fun together") || t.includes("a lot of fun together");
+      if (p1 && p2) return { ok: true, value: "Different, same fun!" };
+      if (p1 && !this._part1) { this._part1 = true; return { ok: false, partial: true }; }
+      if (this._part1 && p2) return { ok: true, value: "Different, same fun!" };
+      if (this._part1 && p1) return { ok: false, partial: true };
+      return { ok: false };
+    }
   }
+
 };
 function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
@@ -2409,6 +3062,7 @@ function childTurn(key) {
   return new Promise(resolve => {
     currentTurn = TURNS[key];
     currentTurn.key = key;
+    if ("_part1" in currentTurn) currentTurn._part1 = false; /* v23：different 长句分段状态每回合复位 */
     /* 2026-11-27 第五轮：回合一开始就预热本回合答对/答错要重播的片段首帧，
        庆祝切段时不再现挂现解（seg2–seg6 在进第二幕后已被卸 src） */
     if (currentTurn.cheerSeg) warmSeg(currentTurn.cheerSeg[0], currentTurn.cheerSeg[1]);
@@ -2463,7 +3117,9 @@ $("hintBtn").onclick = () => {
     hintStars.textContent = "★★★";
     hintNote.textContent = "听 Mimi 念一遍，跟上她 🎧 再点一次可以重听";
     teardownMic(); /* v20：示范音播出前停麦，免得边录边播走电话音量 */
-    playAudio(currentTurn.model);
+    const _mp = playAudio(currentTurn.model);
+    /* v23：二选一回合（piano/chess）双示范音——Yes 遍播完再播 No 遍 */
+    if (currentTurn.modelAlt && _mp && _mp.then) _mp.then(() => { try { playAudio(currentTurn.modelAlt); } catch (e) {} });
   }
 };
 function renderChips() {
@@ -2505,6 +3161,14 @@ async function judge(raw) {
   if (t) state.lastSentence = raw;
   const cfg = currentTurn;
   const r = cfg.check(t);
+  if (r.partial) {
+    /* v23：长句分段判定（different）——前半句过即点亮骨架前半句，后段可单独重试；不计失败次数，回合继续开着 */
+    heardEl.textContent = "前半句对啦！再说后半句 👏";
+    heardEl.classList.add("got");
+    heardEl.classList.remove("loud");
+    if (cfg.partialHTML) frameTxt.innerHTML = cfg.partialHTML;
+    return;
+  }
   if (r.ok) {
     heardEl.textContent = "听到啦：" + (raw.length > 30 ? raw.slice(0, 30) + "…" : raw);
     heardEl.classList.add("got");
@@ -2525,8 +3189,10 @@ async function judge(raw) {
     ttSound(); /* 首次出声：答对反馈从这里开始响 */
     playSfx("ding"); stageBounce(); confetti(14);
     if (cb) cb();
-    if (cfg.okCheers) {
-      const c = pickVar(cfg.key + "Ok", cfg.okCheers);
+    /* v23：二选一回合（piano/chess）Yes/No 两路不同庆祝（check 回填 r.yn）；其余回合走 okCheers */
+    const cheers = (r.yn && cfg["okCheers" + (r.yn === "yes" ? "Yes" : "No")]) ? cfg["okCheers" + (r.yn === "yes" ? "Yes" : "No")] : cfg.okCheers;
+    if (cheers) {
+      const c = pickVar(cfg.key + "Ok" + (r.yn || ""), cheers);
       const nat = NATIVE_AUDIO[c.audio];
       if (nat) await playNative(nat.seg, c.who, nat.text);
       else if (cfg.cheerSeg) await speakOver(cfg.cheerSeg[0], c.who, c.text, c.audio, cfg.cheerSeg[1], cfg.cheerSeg[2]);
@@ -2564,7 +3230,7 @@ async function judge(raw) {
       await playAudio(rv.audio);
     }
     /* 第二幕词卡回合：两次没说对，词进封印本（与第一幕同一本、同一 localStorage） */
-    if (cfg.sealId && WORDS.some(w => w.id === cfg.sealId)) {
+    if (cfg.sealId && GAME_WORDS.some(w => w.id === cfg.sealId)) {
       const wasSealed = save.seal[cfg.sealId] && save.seal[cfg.sealId].sealed;
       sealWord(cfg.sealId);
       if (!wasSealed) pop("📕 这个词被收进封印本啦");
@@ -2864,7 +3530,7 @@ function renderDiag() {
     之前“上轮耗时”只写在回合面板的角标里，游戏阶段全程看不到 */
   /* 2026-11-27 第四轮：结算幕（endVeil/endVeil2）与家长报告页之前完全没有诊断行，
     复验到那儿就核对不了音频失败数与耗时——三处与回合面板/游戏写同一份文本 */
-  ["endDiag", "endDiag2", "reportDiag"].forEach(id => { const d = $(id); if (d) d.textContent = txt; });
+  ["endDiag", "endDiag2", "endDiagU2", "endDiagU2b", "reportDiag"].forEach(id => { const d = $(id); if (d) d.textContent = txt; });
   window.__micDiag = micDiag;
 }
 function diagTurn(key) { micDiag.turn = key; micDiag.events = []; renderDiag(); }
@@ -2941,9 +3607,23 @@ function micFailLoud(msg) {
 $("turnHint").onclick = () => chipsEl.classList.toggle("show");
 /* ---------- 分支：先帮谁，孩子说了算 ---------- */
 let choiceResolve = null;
-function childChoice() {
+function childChoice(opts) {
+  /* v23：opts 缺省走 Unit 1 原标题与两卡；传 opts 改写标题与两卡（Unit 2 分支用） */
   return new Promise(res => {
     choiceResolve = res;
+    if (opts) {
+      if (opts.title) document.querySelector("#choice .choice-ttl").textContent = opts.title;
+      if (opts.a) { $("choicePeter").querySelector(".ce").textContent = opts.a.emoji; $("choicePeter").querySelector(".ct").textContent = opts.a.zh; $("choicePeter").querySelector(".cs").textContent = opts.a.en; }
+      if (opts.b) { $("choiceLulu").querySelector(".ce").textContent = opts.b.emoji; $("choiceLulu").querySelector(".ct").textContent = opts.b.zh; $("choiceLulu").querySelector(".cs").textContent = opts.b.en; }
+    } else {
+      document.querySelector("#choice .choice-ttl").textContent = "🗺️ 先去找谁？你来决定！";
+      $("choicePeter").querySelector(".ce").textContent = "🎒";
+      $("choicePeter").querySelector(".ct").textContent = "先帮 Peter 解书包";
+      $("choicePeter").querySelector(".cs").textContent = "Help Peter first!";
+      $("choiceLulu").querySelector(".ce").textContent = "🎾";
+      $("choiceLulu").querySelector(".ct").textContent = "先和 Lulu 打招呼";
+      $("choiceLulu").querySelector(".cs").textContent = "Say hi to Lulu first!";
+    }
     $("choice").classList.remove("hidden");
   });
 }
@@ -3009,9 +3689,21 @@ const WORDS = [
   { id: "information", en: "information", icon: "ℹ️" }, { id: "mistake", en: "mistake", icon: "😅" },
   { id: "parrot", en: "parrot", icon: "🦜" }, { id: "hotpot", en: "hot pot", icon: "🍲" }
 ];
+/* ===== v23 Unit 2 抢答词（13 词）===== */
+const WORDS_U2 = [
+  { id: "family", en: "family", icon: "👨‍👩‍👧" }, { id: "photo", en: "photo", icon: "📷" },
+  { id: "hat", en: "hat", icon: "🎩" }, { id: "cap", en: "cap", icon: "🧢" },
+  { id: "piano", en: "piano", icon: "🎹" }, { id: "violin", en: "violin", icon: "🎻" },
+  { id: "chess", en: "Chinese chess", icon: "♟️" }, { id: "fishing", en: "fishing", icon: "🎣" },
+  { id: "hiking", en: "hiking", icon: "🥾" }, { id: "films", en: "films", icon: "🎬" },
+  { id: "story", en: "story", icon: "📖" }, { id: "grandpa", en: "grandpa", icon: "👴" },
+  { id: "grandma", en: "grandma", icon: "👵" }
+];
+let GAME_WORDS = WORDS; /* v23：抢答词表跟当前单元走（runGame 开头切换） */
+let gameEndKind = "u1"; /* v23：游戏结算音跟幕走（u1 / u2g1 / u2g2） */
 function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
 function sealEntry(id) {
-  if (!save.seal[id]) { const w = WORDS.find(x => x.id === id); save.seal[id] = { id: id, label: w ? w.en : id, stars: 0, sealed: false, ever: false }; }
+  if (!save.seal[id]) { const w = GAME_WORDS.find(x => x.id === id) || WORDS.find(x => x.id === id) || WORDS_U2.find(x => x.id === id); save.seal[id] = { id: id, label: w ? w.en : id, stars: 0, sealed: false, ever: false }; }
   return save.seal[id];
 }
 function sealWord(id) {
@@ -3073,17 +3765,17 @@ async function ensureWordBuffers(onProgress) {
   /* 抢答准备时把 16 个词一次解好；个别失败不拦开局（点按时按需重试），
      全部失败则整局退回旧 <audio> 路。 */
   const ctx = ensureWordCtx();
-  if (!ctx) return { ok: false, failed: WORD_FILES.map(f => f.slice(5)) };
+  if (!ctx) return { ok: false, failed: gameWordFiles().map(f => f.slice(5)) };
   let done = 0, failed = [];
-  for (const f of WORD_FILES) {
+  for (const f of gameWordFiles()) {
     const id = f.slice(5);
-    if (wordBuffers[id]) { done++; if (onProgress) onProgress(done, WORD_FILES.length); continue; }
+    if (wordBuffers[id]) { done++; if (onProgress) onProgress(done, gameWordFiles().length); continue; }
     const err = await decodeWordBuffer(id);
     done++;
     if (err) failed.push(id);
-    if (onProgress) onProgress(done, WORD_FILES.length);
+    if (onProgress) onProgress(done, gameWordFiles().length);
   }
-  if (failed.length >= WORD_FILES.length) { wordBackend = "htmlaudio"; window.__wordBackend = wordBackend; return { ok: false, failed }; }
+  if (failed.length >= gameWordFiles().length) { wordBackend = "htmlaudio"; window.__wordBackend = wordBackend; return { ok: false, failed }; }
   return { ok: true, failed };
 }
 function playWordBuffer(id) {
@@ -3175,7 +3867,7 @@ async function playGameWordNow(id) {
 }
 /* 抢答单词的文件名表（"word-" 前缀已带，缓存键就是 f 本身）。第十一轮起单词
    改走 Web Audio，<audio> 元素的静音点火（primeGameWords）已整体删除。 */
-const WORD_FILES = WORDS.map(w => "word-" + w.id);
+function gameWordFiles() { return GAME_WORDS.map(w => "word-" + w.id); } /* v23：抢答词文件跟当前单元走 */
 function gameWordFailed(seq) {
   const g = gameState;
   if (!g || g.over || g.locked) return;
@@ -3192,7 +3884,7 @@ function gameWordFailed(seq) {
    2s → 重试 → 换直连重建 → 看门狗最长 12s，点一下十几秒没反应或直接失败。
    修法：进抢答先补下缺失的词（可见进度，下好再开局；下不下来明说、点喇叭重试）。 */
 async function ensureWordBlobs(onProgress) {
-  const missing0 = WORD_FILES.filter(f => !blobURLs["audio/" + f]);
+  const missing0 = gameWordFiles().filter(f => !blobURLs["audio/" + f]);
   if (!missing0.length) return { ok: true, missing: [] };
   let done = 0;
   const total = missing0.length;
@@ -3208,7 +3900,7 @@ async function ensureWordBlobs(onProgress) {
   /* 最多等 20 秒：还下不完的就先报缺失、给重试，别让孩子干等；没下完的下载
      还在后台跑，点重试时可能已经好了 */
   await Promise.race([Promise.all(jobs), sleep(20000)]);
-  const stillMissing = WORD_FILES.filter(f => !blobURLs["audio/" + f]);
+  const stillMissing = gameWordFiles().filter(f => !blobURLs["audio/" + f]);
   return { ok: !stillMissing.length, missing: stillMissing };
 }
 async function startWordPrep() {
@@ -3239,7 +3931,13 @@ async function startWordPrep() {
     if (lb) lb.classList.add("listen-pulse");
   }
 }
-function runGame() {
+function runGame(kind) {
+  /* v23：kind=u1/u2g1/u2g2（游戏结算音＋标题跟幕走）；词表跟当前单元走 */
+  if (kind) gameEndKind = kind;
+  else if (currentUnit === 1) gameEndKind = "u1";
+  GAME_WORDS = currentUnit === 2 ? WORDS_U2 : WORDS;
+  const _gt = $("gameTitle");
+  if (_gt) _gt.textContent = gameEndKind === "u2g1" ? "🎮 影子对对碰 · Shadow Match" : gameEndKind === "u2g2" ? "🎮 叶子大搜查 · Leaf Hunt" : "🎮 开口出招 · 听音抢答";
   return new Promise(resolve => {
     gameState = { stars: 0, combo: 0, correct: 0, sealedNew: 0, unsealedNew: 0, target: null, wrongs: 0, locked: false, over: false, resolve: resolve, timer: null, deadline: 0, roundSeq: 0, wordHeard: false, wordClaimed: false, wordsReady: false, prepping: false };
     $("game").classList.remove("hidden");
@@ -3272,7 +3970,7 @@ function startGameRound0() {
 }
 function pickTarget() {
   const pool = [];
-  WORDS.forEach(w => { const s = save.seal[w.id]; const wt = (s && s.sealed) ? 3 : 1; for (let i = 0; i < wt; i++) pool.push(w); });
+  GAME_WORDS.forEach(w => { const s = save.seal[w.id]; const wt = (s && s.sealed) ? 3 : 1; for (let i = 0; i < wt; i++) pool.push(w); });
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function nextRound() {
@@ -3283,7 +3981,7 @@ function nextRound() {
   const seq = g.roundSeq;
   const t = pickTarget();
   g.target = t;
-  const cards = shuffle([t].concat(shuffle(WORDS.filter(w => w.id !== t.id)).slice(0, 3)));
+  const cards = shuffle([t].concat(shuffle(GAME_WORDS.filter(w => w.id !== t.id)).slice(0, 3)));
   const box = $("gameCards");
   box.innerHTML = "";
   cards.forEach(w => {
@@ -3404,7 +4102,8 @@ function endGame() {
     "历史最佳 ⭐ " + save.best;
   /* 2026-11-26 第三轮：5 星即高分播表扬句（mimi-game-end-good），低于 5 星才播鼓励句
      （mimi-game-end-ok 的“Good try…”台词）；旧门槛 8 星让拿 5 星的孩子也听到“下次再来” */
-  playAudio(g.stars >= 5 ? "mimi-game-end-good" : "mimi-game-end-ok");
+  /* v23：游戏结算音跟幕走——Unit 2 第一幕用改名后的 game-end-u2，第二幕用 game2-end */
+  playAudio(gameEndKind === "u2g1" ? (g.stars >= 5 ? "mimi-game-end-good-u2" : "mimi-game-end-ok-u2") : gameEndKind === "u2g2" ? (g.stars >= 5 ? "mimi-game2-end-good" : "mimi-game2-end-ok") : (g.stars >= 5 ? "mimi-game-end-good" : "mimi-game-end-ok"));
   $("gameEnd").classList.remove("hidden");
 }
 $("gameAgain").onclick = () => { unlockAudio(); if (gameState) startGameRound0(); };
@@ -3416,7 +4115,7 @@ $("gameDone").onclick = () => {
 };
 
 /* ---------- 贴纸册 + 封印本 ---------- */
-function sealedCount() { return WORDS.filter(w => save.seal[w.id] && save.seal[w.id].sealed).length; }
+function sealedCount() { const ws = currentUnit === 2 ? WORDS_U2 : WORDS; return ws.filter(w => save.seal[w.id] && save.seal[w.id].sealed).length; }
 function updateSealBadge() {
   const n = sealedCount();
   $("sealBadge").textContent = n ? " · 封印 " + n : "";
@@ -3424,14 +4123,22 @@ function updateSealBadge() {
 function renderBook() {
   const sg = $("stickerGrid");
   let html = "";
-  if (save.sticker1) html += "<div class='sticker got'><span class='st-emoji'>🏫</span><span class='st-name'>校门口纪念贴</span><span class='st-sub'>第 1 集 · 已到手</span></div>";
+  /* v23：贴纸册 6 格——Unit 1 两格（读 saveU1）＋ Unit 2 两格（读 saveU2）＋ 2 格锁定 */
+  if (saveU1.sticker1) html += "<div class='sticker got'><span class='st-emoji'>🏫</span><span class='st-name'>校门口纪念贴</span><span class='st-sub'>第 1 集 · 已到手</span></div>";
   else html += "<div class='sticker lock'><span class='st-emoji'>🏫</span><span class='st-name'>校门口纪念贴</span><span class='st-sub'>通关第一幕解锁</span></div>";
-  if (save.sticker2) html += "<div class='sticker got'><span class='st-emoji'>🛡️</span><span class='st-name'>名字保卫者贴</span><span class='st-sub'>第 2 集 · 已到手</span></div>";
+  if (saveU1.sticker2) html += "<div class='sticker got'><span class='st-emoji'>🛡️</span><span class='st-name'>名字保卫者贴</span><span class='st-sub'>第 2 集 · 已到手</span></div>";
   else html += "<div class='sticker lock'><span class='st-emoji'>🛡️</span><span class='st-name'>名字保卫者贴</span><span class='st-sub'>通关第二幕解锁</span></div>";
-  for (let i = 0; i < 4; i++) html += "<div class='sticker lock'><span class='st-emoji'>🔒</span><span class='st-name'>???</span><span class='st-sub'>下一集…</span></div>";
+  if (saveU2.sticker1) html += "<div class='sticker got'><span class='st-emoji'>🔍</span><span class='st-name'>全家福侦探贴</span><span class='st-sub'>Unit 2 第一幕 · 已到手</span></div>";
+  else html += "<div class='sticker lock'><span class='st-emoji'>🔍</span><span class='st-name'>全家福侦探贴</span><span class='st-sub'>Unit 2 通关第一幕解锁</span></div>";
+  if (saveU2.sticker2) html += "<div class='sticker got'><span class='st-emoji'>🌳</span><span class='st-name'>家庭树守护者贴</span><span class='st-sub'>Unit 2 第二幕 · 已到手</span></div>";
+  else html += "<div class='sticker lock'><span class='st-emoji'>🌳</span><span class='st-name'>家庭树守护者贴</span><span class='st-sub'>Unit 2 通关第二幕解锁</span></div>";
+  for (let i = 0; i < 2; i++) html += "<div class='sticker lock'><span class='st-emoji'>🔒</span><span class='st-name'>???</span><span class='st-sub'>下一集…</span></div>";
   sg.innerHTML = html;
-  $("sealGrid").innerHTML = WORDS.map(w => {
-    const s = save.seal[w.id];
+  /* 封印格按当前单元词表＋对应存档渲染 */
+  const ws = currentUnit === 2 ? WORDS_U2 : WORDS;
+  const sv = currentUnit === 2 ? saveU2 : saveU1;
+  $("sealGrid").innerHTML = ws.map(w => {
+    const s = sv.seal[w.id];
     let cls = "", txt = "✨ 未封印";
     if (s && s.sealed) { cls = "sealed"; txt = "🔒 封印中 · 解封进度 ⭐ " + s.stars + "/3"; }
     else if (s && s.ever) { cls = "free"; txt = "🔓 已解封"; }
@@ -3447,12 +4154,13 @@ $("bookClose").onclick = () => $("book").classList.add("hidden");
    每回合只留最近一次答对的那段。IDB 不可用/存失败一律静默跳过，绝不打断游玩 */
 const VoiceDB = {
   db: null,
+  dbName: "kidsEnglishEp1", /* v23：Unit 2 用 kidsEnglishEp2，原声按单元分库 */
   open() {
     if (VoiceDB.db) return Promise.resolve(true);
     return new Promise(res => {
       if (!window.indexedDB) return res(false);
       try {
-        const rq = indexedDB.open("kidsEnglishEp1", 1);
+        const rq = indexedDB.open(VoiceDB.dbName, 1);
         rq.onupgradeneeded = () => { try { rq.result.createObjectStore("voices"); } catch (e) {} };
         rq.onsuccess = () => { VoiceDB.db = rq.result; res(true); };
         rq.onerror = () => res(false);
@@ -3519,30 +4227,55 @@ async function playRepVoice(key, btn) {
   a.src = repAudioURL;
   a.play().catch(() => {});
 }
+/* ===== v23 Unit 2 家长报告（14 个开口任务）===== */
+const REPORT_ITEMS_U2 = [
+  { key: "howmany", act: 1, en: "There are … people in my family.", zh: "说出自己家有几口人" },
+  { key: "myphoto", act: 1, en: "Here's a photo of my family.", zh: "亮出自己的全家福" },
+  { key: "left", act: 1, en: "Grandpa is on the left.", zh: "说出照片左边是谁" },
+  { key: "middle", act: 1, en: "Mum is in the middle.", zh: "说出照片中间是谁" },
+  { key: "pinkhat", act: 1, en: "I'm the one with the pink hat.", zh: "认领戴粉帽子的自己" },
+  { key: "whose", act: 1, en: "They're my grandparents'.", zh: "说出帽子是谁的" },
+  { key: "piano", act: 1, en: "Yes, she does. / No, she doesn't.", zh: "说妈妈有没有钢琴（二选一）" },
+  { key: "tree", act: 2, en: "Grandma is next to Peter.", zh: "说出奶奶在 Peter 旁边" },
+  { key: "grandchild", act: 2, en: "He is their grandchild.", zh: "说出宝宝是谁家的孙子" },
+  { key: "chess", act: 2, en: "Yes, he does. / No, he doesn't.", zh: "说爷爷下不下中国象棋（二选一）" },
+  { key: "spend", act: 2, en: "He spends a lot of time fishing.", zh: "说 Peter 的爸爸花很多时间钓鱼" },
+  { key: "story", act: 2, en: "She always reads me a story at night.", zh: "说妈妈每天晚上给自己讲故事" },
+  { key: "activity", act: 2, en: "We watch films / go hiking together.", zh: "说周末一家人一起做的事" },
+  { key: "different", act: 2, en: "We are all different, but we have a lot of fun together.", zh: "全课收束句（分两段说）" }
+];
 async function renderReport() {
   const voiceKeys = new Set(await VoiceDB.keys());
   const stCls = r => !r ? "st-none" : r.rank >= 4 ? "st-good" : r.rank >= 2 ? "st-mid" : "st-low";
   let done = 0, clean = 0;
+  /* v23：报告按当前单元走（任务表／存档／词表） */
+  const items = currentUnit === 2 ? REPORT_ITEMS_U2 : REPORT_ITEMS;
+  const sv = currentUnit === 2 ? saveU2 : saveU1;
+  const ws = currentUnit === 2 ? WORDS_U2 : WORDS;
   const rowFor = it => {
-    const r = save.turns[it.key];
+    const r = sv.turns[it.key];
     if (r) { done++; if (r.rank >= 4) clean++; }
     return "<div class='rep-row' data-key='" + it.key + "'><div class='rep-main'><div class='rep-en'>" + it.en + "</div><div class='rep-zh'>" + it.zh + "</div></div>" +
       "<span class='rep-status " + stCls(r) + "'>" + (r ? r.label : "还没练到") + "</span>" +
       (voiceKeys.has(it.key) ? "<button class='rep-play' data-k='" + it.key + "'>▶ 原声</button>" : "") + "</div>";
   };
-  let html = "<div class='rep-sec'>🎬 第一幕 · 自我介绍</div>" + REPORT_ITEMS.filter(i => i.act === 1).map(rowFor).join("");
-  html += "<div class='rep-sec'>🎬 第二幕 · 名字保卫战</div>" + REPORT_ITEMS.filter(i => i.act === 2).map(rowFor).join("");
+  const sec1 = currentUnit === 2 ? "🎬 第一幕 · 全家福侦探社" : "🎬 第一幕 · 自我介绍";
+  const sec2 = currentUnit === 2 ? "🎬 第二幕 · 家庭树开花了" : "🎬 第二幕 · 名字保卫战";
+  let html = "<div class='rep-sec'>" + sec1 + "</div>" + items.filter(i => i.act === 1).map(rowFor).join("");
+  html += "<div class='rep-sec'>" + sec2 + "</div>" + items.filter(i => i.act === 2).map(rowFor).join("");
   html += "<div class='rep-sec'>📕 封印本（听音抢答里认错的词）</div>";
-  html += WORDS.map(w => {
-    const s = save.seal[w.id];
+  html += ws.map(w => {
+    const s = sv.seal[w.id];
     let cls = "st-none", txt = "✨ 还没被封印过";
     if (s && s.sealed) { cls = "st-low"; txt = "🔒 封印中 · 解封进度 ⭐ " + s.stars + "/3"; }
     else if (s && s.ever) { cls = "st-good"; txt = "🔓 已解封"; }
     return "<div class='rep-row'><div class='rep-main'><div class='rep-en'>" + w.icon + " " + w.en + "</div></div><span class='rep-status " + cls + "'>" + txt + "</span></div>";
   }).join("");
   $("reportBody").innerHTML = html;
-  $("repSummary").textContent = "本课共 " + REPORT_ITEMS.length + " 个开口任务，已完成 " + done + " 个，其中一次答对 " + clean + " 个。" +
-    (done < REPORT_ITEMS.length ? "剩下的下次接着练。" : "全部完成了，太棒了！");
+  $("repSummary").textContent = "本课共 " + items.length + " 个开口任务，已完成 " + done + " 个，其中一次答对 " + clean + " 个。" +
+    (done < items.length ? "剩下的下次接着练。" : "全部完成了，太棒了！");
+  const rs = $("repSub");
+  if (rs) rs.textContent = currentUnit === 2 ? "第 2 集《家庭照片日》· 七上 Unit 2 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。" : "第 1 集《开学第一天》· 七上 Unit 1 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。";
   $("reportBody").querySelectorAll(".rep-play").forEach(b => { b.onclick = () => playRepVoice(b.dataset.k, b); });
 }
 async function openReport() { stopRepAudio(); await renderReport(); $("report").classList.remove("hidden"); }
@@ -3650,6 +4383,18 @@ async function playAct1() {
   $("endVeil").classList.remove("hidden");
 }
 $("startBtn").onclick = async () => {
+  if (currentUnit === 2) { /* v23：Unit 2 开课走 U2 第一幕 */
+    unlockAllMedia(U2_ACT1_SEGS, U2_ACT1_AUDIO);
+    if (!u2Act1Ready) return;
+    const btn = $("startBtn");
+    btn.disabled = true;
+    btn.textContent = "准备中…";
+    await primeMedia();
+    btn.disabled = false;
+    btn.textContent = "开始上课 · Unit 2";
+    playU2Act1();
+    return;
+  }
   unlockAllMedia(ACT1_SEGS, ACT1_AUDIO); /* v14：手势同步段全量解锁（任何 await 之前） */
   if (!assetsReady) return;
   const btn = $("startBtn");
@@ -3774,8 +4519,8 @@ async function playAct2() {
   $("endVeil2").classList.remove("hidden");
 }
 $("act2Btn").onclick = playAct2;
-$("act2DirectBtn").onclick = playAct2;
-$("bookAct2Btn").onclick = playAct2;
+$("act2DirectBtn").onclick = () => { if (currentUnit === 2) playU2Act2(); else playAct2(); };
+$("bookAct2Btn").onclick = () => { if (currentUnit === 2) playU2Act2(); else playAct2(); };
 /* 第二幕已装齐、等一次点按再进：所有 prime 必须发生在新手势的同步段里，
    下载完成/断网恢复这些非手势回调里绝不能直接进第二幕（会整段没声）。
    2026-11-27 第六轮：playAct2 里等 phase2.promise 的分支、断网自愈、重试
@@ -3788,9 +4533,9 @@ function showAct2Go() {
 }
 $("act2GoBtn").onclick = () => {
   $("act2GoBtn").classList.add("hidden");
-  playAct2();
+  if (currentUnit === 2) playU2Act2(); else playAct2();
 };
-$("act2CancelBtn").onclick = () => { act2WaitToken++; $("act2LoadVeil").classList.add("hidden"); $("endVeil2").classList.remove("hidden"); /* v21：取消加载回结束菜单（playAct2 开头已先收了它） */ };
+$("act2CancelBtn").onclick = () => { act2WaitToken++; $("act2LoadVeil").classList.add("hidden"); if (currentUnit === 2) { $("endVeilU2").classList.remove("hidden"); } else { $("endVeil2").classList.remove("hidden"); } /* v21：取消加载回结束菜单（playAct2 开头已先收了它） */ };
 $("act2AgainBtn").onclick = playAct2;
 $("backToAct1Btn").onclick = () => { $("endVeil2").classList.add("hidden"); /* v21：双保险，点下立刻收菜单 */ unlockAllMedia(ACT1_SEGS, ACT1_AUDIO); exitAct2Chrome(); playAct1(); };
 $("act2GameBtn").onclick = async () => {
@@ -3799,6 +4544,362 @@ $("act2GameBtn").onclick = async () => {
   await runGame();
   $("endVeil2").classList.remove("hidden");
 };
+
+/* ================= v23 Unit 2《家庭照片日》 ================= */
+const U2_ACT1_TTL = "家庭照片日 · 第 2 集 <small>七上 Unit 2《We're Family!》第一幕 · 全家福侦探社</small>";
+const U2_ACT2_TTL = "家庭照片日 · 第 2 集 <small>七上 Unit 2《We're Family!》第二幕 · 家庭树开花了</small>";
+function setFamSlots() {
+  ["fam-size", "fam-photo", "fam-members"].forEach(id => {
+    const s = $(id);
+    if (!s) return;
+    s.classList.remove("on", "helped");
+    s.querySelector(".v").textContent = "?";
+  });
+}
+function setActiveUnit(u) {
+  currentUnit = u;
+  if (u === 2) {
+    SAVE_KEY = SAVE_KEY_U2; save = saveU2;
+    try { VoiceDB.dbName = "kidsEnglishEp2"; VoiceDB.db = null; } catch (e) {}
+  } else {
+    SAVE_KEY = SAVE_KEY_U1; save = saveU1;
+    try { VoiceDB.dbName = "kidsEnglishEp1"; VoiceDB.db = null; } catch (e) {}
+  }
+  GAME_WORDS = u === 2 ? WORDS_U2 : WORDS;
+  updateSealBadge();
+}
+function selectChapter(u) {
+  setActiveUnit(u);
+  $("chUnit1").classList.toggle("sel", u === 1);
+  $("chUnit2").classList.toggle("sel", u === 2);
+  const btn = $("startBtn");
+  if (u === 2) {
+    $("startTitle").textContent = "🎬 家庭照片日 · 第 2 集";
+    $("startDesc").innerHTML = "Mimi 老师的家庭照片日到了——照片全糊了！<br>当一回小侦探，把照片里的人都找出来，照片就会变清晰！<br>再去家庭树上找叶子，赶在 Inchy 吃掉它们之前！";
+    $("ttlMain").innerHTML = U2_ACT1_TTL;
+    $("famCard").classList.remove("hidden");
+    $("act2DirectBtn").textContent = "🌳 直接去第二幕：家庭树开花了";
+    if (saveU2.sticker1) $("act2DirectBtn").classList.remove("hidden"); else $("act2DirectBtn").classList.add("hidden");
+    if (!u2LoadingStarted) startU2Loading();
+    if (u2Act1Ready) { btn.disabled = false; btn.textContent = "开始上课 · Unit 2"; }
+    else { btn.disabled = true; btn.textContent = "Unit 2 第一课还在装…"; }
+  } else {
+    $("startTitle").textContent = "🎬 开学第一天 · 第 1 集";
+    $("startDesc").innerHTML = "Mimi 老师和新同学都在校门口等你。<br>动画演到你的台词会停下来——开口说，剧情才继续！<br>先帮谁、集贴纸，都由你决定。";
+    $("ttlMain").innerHTML = ACT1_TTL;
+    $("famCard").classList.add("hidden");
+    $("act2DirectBtn").textContent = "🎬 直接去第二幕：名字保卫战";
+    if (saveU1.sticker1) $("act2DirectBtn").classList.remove("hidden"); else $("act2DirectBtn").classList.add("hidden");
+    if (assetsReady) { btn.disabled = false; btn.textContent = "开始上课"; }
+    else { btn.disabled = true; btn.textContent = "第一课还没装好"; }
+  }
+  renderBook();
+}
+$("chUnit1").onclick = () => selectChapter(1);
+$("chUnit2").onclick = () => selectChapter(2);
+
+/* Unit 2 加载门与后台装载（仿 ensureFirstRoundMedia / startLoading） */
+function u2FirstRoundJobs() { return phase3.jobs.filter(j => U2_FIRST_ROUND_KEYS.indexOf(j.key) !== -1); }
+async function ensureU2FirstRoundMedia() {
+  const jobs = u2FirstRoundJobs().filter(j => !blobURLs[j.key]);
+  if (!jobs.length) return { ok: true, missing: [] };
+  const total = jobs.length;
+  let done = 0;
+  const txt = $("loadTxt");
+  const show = (extra) => { if (txt) txt.textContent = "正在准备 Unit 2 第一课… " + done + "/" + total + (extra ? " " + extra : "") + "（动画和第一句配音，好了马上开课）"; };
+  show();
+  await Promise.all(jobs.map(async j => {
+    const name = j.url.split("/").pop();
+    const ok = await fetchJobBlob(j, (got, len) => { show(name + " " + fmtKB(got) + (len ? "/" + fmtKB(len) : "")); });
+    if (ok) { done++; show(); }
+  }));
+  phaseRender(phase3);
+  const missing = u2FirstRoundJobs().filter(j => !blobURLs[j.key]);
+  return { ok: !missing.length, missing: missing.map(j => j.url.split("/").pop()) };
+}
+function enableU2Start(gate) {
+  u2Act1Ready = true;
+  const btn = $("startBtn");
+  btn.disabled = false;
+  btn.textContent = "开始上课 · Unit 2";
+  $("loadTxt").textContent = phase3.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+}
+async function startU2Loading() {
+  if (u2LoadingStarted) return;
+  u2LoadingStarted = true;
+  await runPhaseJobs(phase3, 4);
+  await createPhaseAudios(U2_ACT1_AUDIO);
+  primeDlgBuffers(U2_ACT1_AUDIO.map(f => "audio/" + f));
+  const gate = await ensureU2FirstRoundMedia();
+  if (gate.ok) enableU2Start(gate);
+  else {
+    const btn = $("startBtn");
+    btn.disabled = true;
+    btn.textContent = "Unit 2 第一课还没装好";
+    $("loadTxt").textContent = "⚠️ Unit 2 第一课的动画/配音还没下好（" + gate.missing.join("、") + "），点下面「重新装这几个」再试一次——先别开课，不然会黑屏没声。";
+  }
+  phaseRender(phase3);
+  /* 第二幕后台继续装（单并发＋让路节流） */
+  runPhaseJobs(phase4, 1).then(async () => {
+    await createPhaseAudios(U2_ACT2_AUDIO);
+    primeDlgBuffers(U2_ACT2_AUDIO.map(f => "audio/" + f));
+    markU2Act2Ready();
+  });
+}
+function markU2Act2Ready() {
+  /* v17 口径：按 blob 是否下好判定第二幕就绪 */
+  u2Act2Ready = U2_ACT2_SEGS.every(k => !!blobURLs["clips/" + k]);
+  window.__u2Act2Ready = u2Act2Ready;
+}
+function showU2Act2Go() {
+  $("act2LoadTxt").textContent = "✅ 家庭树准备好了，点一下进入！";
+  const f = $("act2Fail"); if (f) f.classList.add("hidden");
+  const b = $("act2GoBtn");
+  if (b) b.classList.remove("hidden");
+}
+function releaseU2Act1Audios() {
+  U2_ACT1_AUDIO.forEach(f => {
+    if (f.indexOf("word-") === 0) return;
+    const a = AC[f];
+    if (!a) return;
+    try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) {}
+    delete AC[f];
+  });
+}
+async function awardStickerU2(act) {
+  if (act === 1) {
+    if (saveU2.sticker1) return;
+    saveU2.sticker1 = true; persistU2(); renderBook();
+    $("awardBadge").textContent = "🔍";
+    $("awardName").textContent = "全家福侦探贴 · Unit 2 第一幕";
+  } else {
+    if (saveU2.sticker2) return;
+    saveU2.sticker2 = true; persistU2(); renderBook();
+    $("awardBadge").textContent = "🌳";
+    $("awardName").textContent = "家庭树守护者贴 · Unit 2 第二幕";
+  }
+  playSfx("fanfare"); confetti(36);
+  $("award").classList.remove("hidden");
+  await sleep(2800);
+  $("award").classList.add("hidden");
+  $("awardBadge").textContent = "🏫";
+  $("awardName").textContent = "校门口纪念贴 · 第 1 集";
+}
+
+/* 分支 1：影子游戏 */
+async function u2ShadowTurn() {
+  showCaption("Mimi", "Shadow game first! Here it comes... look at the wall!");
+  await playAudio("mimi-branch-shadow");
+  await playNative("u2-seg4a-pinkhat-a", "Mimi", "Shadow time! This shadow wears a pink hat... and it's YOU, from our class photo!");
+  await playNative("u2-seg4a-pinkhat-b", "Mimi", "Who are you? Tell everyone!");
+  await childTurn("pinkhat");
+}
+/* 分支 1：接帽子 */
+async function u2CapsTurn() {
+  showCaption("Mimi", "Caps first! Hold on to your hats — here comes the wind!");
+  await playAudio("mimi-branch-caps");
+  await playNative("u2-seg4b-wind", "Mimi", "Whoa! The wind! Two caps fell on the floor!");
+  await playNative("u2-seg4b-whose", "Mimi", "Look at these caps. Whose caps are these?");
+  await childTurn("whose");
+  await playNative("u2-seg4b-gag", "Mimi", "Ha! One cap landed on MY head! Now I'M the one with the cap!");
+}
+
+/* Unit 2 第一幕《全家福侦探社》 */
+async function playU2Act1() {
+  setActiveUnit(2);
+  $("startVeil").classList.add("hidden");
+  $("endVeilU2").classList.add("hidden");
+  $("endVeilU2b").classList.add("hidden");
+  unlockAllMedia(U2_ACT1_SEGS, U2_ACT1_AUDIO);
+  $("ttlMain").innerHTML = U2_ACT1_TTL;
+  setFamSlots();
+
+  /* 1 · 家庭照片日开场 */
+  await playNative("u2-seg1-intro", "Mimi", "Welcome back, detective! Today is Family Photo Day at our school!");
+  await playNative("u2-seg1-photoshow", "Mimi", "Look! Here's a photo of my family! But oh no — the picture is all fuzzy!");
+  await playNative("u2-seg1-detective", "Mimi", "Detective means family finder! Find everyone in the photo, and it will get clear, piece by piece!");
+
+  /* T1 · 数家里有几口人（两段：数数＋提问） */
+  await playNative("u2-seg2-howmany-a", "Mimi", "One, two, three... seven! Seven people in MY family!");
+  await playNative("u2-seg2-howmany-b", "Mimi", "Now, detective — how many people are there in YOUR family?");
+  await childTurn("howmany");
+
+  /* T2 · 亮出全家福 */
+  await playNative("u2-seg2-myphoto", "Mimi", "Now it's YOUR turn! Show us your family photo. Hold it up high!");
+  await childTurn("myphoto");
+
+  /* T3 · 左边是谁 */
+  await playNative("u2-seg3-left", "Mimi", "Detective mission! Look at my photo. The tall man with the fishing hat — who is on the left?");
+  await childTurn("left");
+
+  /* T4 · 中间是谁（答完再播右边） */
+  await playNative("u2-seg3-middle", "Mimi", "My turn to ask! The lady with the big smile — who is in the middle of the photo?");
+  await childTurn("middle");
+  await playNative("u2-seg3-right", "Mimi", "And my dad — Mum's husband — is on the right!");
+
+  /* 分支 1 · 影子游戏 ↔ 接帽子（顺序孩子定，两序都走） */
+  showCaption("Mimi", "Detective choice! A shadow is coming to the wall... and the wind is blowing outside! What first — the shadow game, or catch the caps?");
+  await playAudio("mimi-branch-u2-ask");
+  const branch1 = await childChoice({
+    title: "🔍 侦探来选！先玩哪个？",
+    a: { emoji: "👤", zh: "影子游戏", en: "Shadow game" },
+    b: { emoji: "🧢", zh: "接帽子", en: "Catch the caps" }
+  });
+  if (branch1 === "peter") { await u2ShadowTurn(); await u2CapsTurn(); }
+  else { await u2CapsTurn(); await u2ShadowTurn(); }
+
+  /* T7 · 妈妈有钢琴吗（二选一） */
+  await playNative("u2-seg5-piano", "Mimi", "My mum plays the piano every day. What about YOUR mum? Does your mother have a piano?");
+  await childTurn("piano");
+
+  /* 照片变清晰了＋游戏＋贴纸 */
+  await playNative("u2-seg6-clear-r3", "Mimi", "Look at that! The photo is CLEAR now!", { caps: [[2.54, "Mimi", "Look at that! The photo is CLEAR now!"], [7.64, "Mimi", "You found every person, detective!"]] });
+  await playNative("u2-seg6-gameintro", "Mimi", "Game time! Shadow Match! Hear a clue... and tap the right shadow! Ready?");
+  await runGame("u2g1");
+  await playNative("u2-seg6-sticker", "Mimi", "You earned it — the Photo Detective sticker!");
+  await awardStickerU2(1);
+  confetti();
+  pop("全家福侦探贴到手 🔍");
+  await sleep(1000);
+  $("endVeilU2").classList.remove("hidden");
+}
+
+/* Unit 2 第二幕《家庭树开花了》（仿 playAct2 的 priming 结构） */
+async function playU2Act2() {
+  setActiveUnit(2);
+  /* v21：点下立刻收菜单，不等 priming */
+  $("startVeil").classList.add("hidden");
+  $("endVeilU2").classList.add("hidden");
+  $("endVeilU2b").classList.add("hidden");
+  unlockAllMedia(U2_ACT2_SEGS, U2_ACT2_AUDIO);
+  if (!u2Act2Primed) {
+    const myToken = ++act2WaitToken;
+    if (!u2Act2Ready) {
+      phaseRender(phase4);
+      $("act2LoadVeil").classList.remove("hidden");
+      await phase4.promise;
+      markU2Act2Ready();
+      if (myToken !== act2WaitToken) return;
+      if (!u2Act2Ready) { phaseRender(phase4); return; }
+      showU2Act2Go();
+      return;
+    } else {
+      $("act2LoadTxt").textContent = "正在把家庭树准备好…";
+      $("act2LoadVeil").classList.remove("hidden");
+    }
+    await primeAudios(U2_ACT2_AUDIO);
+    primeSfx();
+    await primeVids(U2_ACT2_SEGS);
+    $("act2LoadVeil").classList.add("hidden");
+    if (myToken !== act2WaitToken) return;
+    u2Act2Primed = true;
+  }
+  releaseU2Act1Audios();
+  $("startVeil").classList.add("hidden");
+  $("endVeilU2").classList.add("hidden");
+  $("endVeilU2b").classList.add("hidden");
+  $("book").classList.add("hidden");
+  $("ttlMain").innerHTML = U2_ACT2_TTL;
+  /* 家庭卡跨幕保留，不复位 */
+
+  /* 1 · 家庭树开场 */
+  await playNative("u2-seg7-act2intro", "Mimi", "Welcome to the Family Tree! Every family is a tree. Let's make Peter's tree grow!");
+  await playNative("u2-seg7-treeshow", "Mimi", "This is my family tree! But some leaves are missing... and something is munching them!");
+  await playNative("u2-seg7-treeintro", "Mimi", "My aunt plays the violin on our tree! Every family tree has music!");
+  await playNative("u2-seg7-inchy-a-r3", "Mimi", "Meet Inchy the caterpillar!", { caps: [[0, "Mimi", "Meet Inchy the caterpillar!"], [5.66, "Mimi", "He eats the WRONG leaves."]] });
+  await playNative("u2-seg7-inchy-b", "Mimi", "Give him right answers, and the tree will bloom!");
+
+  /* T1 · 奶奶在 Peter 旁边 */
+  await playNative("u2-seg8-tree", "Mimi", "First leaf! Look at the tree. The lady with grey hair and a big smile — who is next to me?");
+  await childTurn("tree");
+
+  /* T2 · 最小的叶子（问＋提示两段） */
+  await playNative("u2-seg8-grandchildask", "Mimi", "The smallest leaf is missing! Peter, who is the baby in your family?");
+  await playNative("u2-seg8-grandchildhint", "Mimi", "He is my little brother... and my grandparents love him the most!");
+  await childTurn("grandchild");
+
+  /* T3 · 爷爷下象棋吗（二选一，两段：老照片＋提问） */
+  await playNative("u2-seg9-chess-a", "Peter", "Look at this OLD photo! My grandpa was young and handsome!");
+  await playNative("u2-seg9-chess-b", "Peter", "He plays Chinese chess every day. Does YOUR grandpa play Chinese chess?");
+  await childTurn("chess");
+
+  /* T4 · 爸爸花很多时间钓鱼（两段：湖边＋提问） */
+  await playNative("u2-seg9-spend", "Peter", "And this is my dad at the lake. He sits there all day... all day... ALL day!");
+  await playNative("u2-seg9-spendask", "Mimi", "Detective, tell us about Peter's dad! He spends...?");
+  await childTurn("spend");
+
+  /* T5 · 妈妈每晚讲故事 */
+  await playNative("u2-seg10-story", "Mimi", "My mum reads me a story at night, every night! What about YOUR mum?");
+  await childTurn("story");
+
+  /* 分支 2 · 电影 ↔ 远足（顺序孩子定，两路都走；分支前按路重设 activity 回合） */
+  await playNative("u2-seg10-branch-a", "Mimi", "The weekend is coming! What does YOUR family do together?");
+  await playNative("u2-seg10-branch-b", "Mimi", "Choose a card — watch films, or go hiking?");
+  const branch2 = await childChoice({
+    title: "🎬 周末到了！一家人一起做什么？",
+    a: { emoji: "🎬", zh: "看电影", en: "Watch films" },
+    b: { emoji: "🥾", zh: "去远足", en: "Go hiking" }
+  });
+  if (branch2 === "peter") {
+    await playNative("u2-seg10-films-r3", "Peter", "Popcorn is ready! Movie night! What do we do? We");
+    TURNS.activity.model = "model-activity-films";
+    TURNS.activity.exampleHTML = "We <span class='filled'>watch films</span> together.";
+    TURNS.activity.cheerSeg = ["u2-seg10-films-r3", 0, 6.6];
+    TURNS.activity.rescueSeg = ["u2-seg10-films-r3", 0, 6.6];
+  } else {
+    await playNative("u2-seg10-hiking-r3", "Peter", "Shoes on! Up the hill we go! What do we do? We...?");
+    await playNative("u2-seg10-knee", "Peter", "Last time, Grandpa hurt his knee on the hill — now he walks very, very slowly!");
+    TURNS.activity.model = "model-activity-hiking";
+    TURNS.activity.exampleHTML = "We <span class='filled'>go hiking</span> together.";
+    TURNS.activity.cheerSeg = ["u2-seg10-hiking-r3", 3.5, 10.0];
+    TURNS.activity.rescueSeg = ["u2-seg10-hiking-r3", 3.5, 10.0];
+  }
+  await childTurn("activity");
+
+  /* T7 · 全课收束句（分两段说） */
+  await playNative("u2-seg11-differentask", "Mimi", "Peter's family... Lulu's family... YOUR family... Are they all the same?");
+  await playNative("u2-seg11-different", "Mimi", "We are all... different! But when we are together, we...?");
+  await childTurn("different");
+
+  /* 家庭树开花＋游戏＋贴纸＋收尾 */
+  await playNative("u2-seg11-smith", "Mr Smith", "What a wonderful family tree, class! It bloomed because of you.");
+  await playNative("u2-seg11-laugh", "Mimi", "Listen! Every family is laughing! We collected all the laughs in one big jar!");
+  await playNative("u2-seg11-gameintro", "Mimi", "Game time! Leaf Hunt! Hear a word... and find its leaf before Inchy eats it!");
+  await runGame("u2g2");
+  await playNative("u2-seg11-sticker", "Mimi", "You earned it — the Family Tree Guardian sticker!");
+  await awardStickerU2(2);
+  await playNative("u2-seg11-end-a", "Mimi", "Unit 2 — complete! Your family card is full of love.");
+  await playNative("u2-seg11-end-b", "Mimi", "Next time... a tour of our school!");
+  confetti();
+  pop("家庭树守护者贴到手 🌳");
+  await sleep(1000);
+  $("endVeilU2b").classList.remove("hidden");
+}
+
+/* Unit 2 结束菜单按钮 */
+$("u2Act2Btn").onclick = playU2Act2;
+$("u2AgainBtn").onclick = () => { $("endVeilU2").classList.add("hidden"); unlockAllMedia(U2_ACT1_SEGS, U2_ACT1_AUDIO); playU2Act1(); };
+$("u2GameBtn").onclick = async () => {
+  unlockAllMedia(U2_ACT1_SEGS, U2_ACT1_AUDIO);
+  $("endVeilU2").classList.add("hidden");
+  await runGame("u2g1");
+  $("endVeilU2").classList.remove("hidden");
+};
+$("u2ReportBtn").onclick = () => { setActiveUnit(2); openReport(); };
+$("u2BookBtn").onclick = () => { renderBook(); $("book").classList.remove("hidden"); };
+$("u2Act2AgainBtn").onclick = playU2Act2;
+$("u2BackToAct1Btn").onclick = () => { $("endVeilU2b").classList.add("hidden"); unlockAllMedia(U2_ACT1_SEGS, U2_ACT1_AUDIO); playU2Act1(); };
+$("u2Act2GameBtn").onclick = async () => {
+  unlockAllMedia(U2_ACT2_SEGS, U2_ACT2_AUDIO);
+  $("endVeilU2b").classList.add("hidden");
+  await runGame("u2g2");
+  $("endVeilU2b").classList.remove("hidden");
+};
+$("u2ReportBtn2").onclick = () => { setActiveUnit(2); openReport(); };
+$("u2BookBtn2").onclick = () => { renderBook(); $("book").classList.remove("hidden"); };
+/* v21 补：bfcache 恢复时收掉 U2 两张结束菜单（resetVeilsToStart 本体不动） */
+window.addEventListener("pageshow", e => { if (e.persisted) { $("endVeilU2").classList.add("hidden"); $("endVeilU2b").classList.add("hidden"); } });
+
 renderBook();
 startLoading();
 resetVeilsToStart(); /* v21：初始化复位到开始界面（刷新回初始菜单） */
