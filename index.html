@@ -537,7 +537,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v20"; /* 第二十轮：每次发版改这个串，诊断行带版本，截图一眼可辨 */
+const BUILD_VERSION = "v21"; /* 第二十一轮：每次发版改这个串，诊断行带版本，截图一眼可辨 */
 const $ = id => document.getElementById(id);
 const caption = $("caption"), capWho = $("capWho"), capLine = $("capLine");
 const turnEl = $("turn"), heardEl = $("heard"), micBtn = $("micBtn"), micNote = $("micNote");
@@ -3412,6 +3412,8 @@ async function luluScene() {
 async function playAct1() {
   $("startVeil").classList.add("hidden");
   $("endVeil").classList.add("hidden");
+  $("endVeil2").classList.add("hidden"); /* v21：回第一幕也要收第二幕结束菜单 */
+  $("act2LoadVeil").classList.add("hidden"); /* v21：防加载幕残留 */
   ["name", "age", "from", "class"].forEach(k => {
     const s = $("slot-" + k);
     s.classList.remove("on", "helped");
@@ -3491,6 +3493,10 @@ function exitAct2Chrome() { setSlots(ACT1_SLOTS, ACT1_TTL); }
 let act2WaitToken = 0;
 let act2Primed = false;
 async function playAct2() {
+  /* v21：点下立刻收菜单，不等 priming——endVeil2 原先要等 priming 完才藏，加载期间一直盖着 */
+  $("startVeil").classList.add("hidden");
+  $("endVeil").classList.add("hidden");
+  $("endVeil2").classList.add("hidden");
   unlockAllMedia(ACT2_SEGS, ACT2_AUDIO); /* v14：手势同步段全量解锁（任何 await 之前） */
   if (!act2Primed) {
     const myToken = ++act2WaitToken;
@@ -3588,9 +3594,9 @@ $("act2GoBtn").onclick = () => {
   $("act2GoBtn").classList.add("hidden");
   playAct2();
 };
-$("act2CancelBtn").onclick = () => { act2WaitToken++; $("act2LoadVeil").classList.add("hidden"); };
+$("act2CancelBtn").onclick = () => { act2WaitToken++; $("act2LoadVeil").classList.add("hidden"); $("endVeil2").classList.remove("hidden"); /* v21：取消加载回结束菜单（playAct2 开头已先收了它） */ };
 $("act2AgainBtn").onclick = playAct2;
-$("backToAct1Btn").onclick = () => { unlockAllMedia(ACT1_SEGS, ACT1_AUDIO); exitAct2Chrome(); playAct1(); };
+$("backToAct1Btn").onclick = () => { $("endVeil2").classList.add("hidden"); /* v21：双保险，点下立刻收菜单 */ unlockAllMedia(ACT1_SEGS, ACT1_AUDIO); exitAct2Chrome(); playAct1(); };
 $("act2GameBtn").onclick = async () => {
   unlockAllMedia(ACT1_SEGS, ACT1_AUDIO); /* v14：手势同步段全量解锁 */
   $("endVeil2").classList.add("hidden");
