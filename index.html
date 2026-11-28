@@ -693,6 +693,24 @@ let activeVid = stageVid;   /* 始终指向单元素（与旧代码的 activeVid
 let stageSegKey = null;     /* 单元素当前挂的是哪一段（src 对应用） */
 const vids = {};            /* 兼容旧调用：vids[key] 恒为单元素 */
 for (const k in SEGFILES) vids[k] = stageVid;
+/* v21：刷新回初始菜单——页面加载初始化时把各幕复位到开始界面，课从头开始，
+   不恢复到刷新前的进行中位置。存档（localStorage 贴纸／封印本、IndexedDB 家长
+   报告）一律不动，只复位界面与当节课流程。另补 pageshow：bfcache 恢复时脚
+   本不重跑，靠它复位。 */
+function resetVeilsToStart() {
+  $("startVeil").classList.remove("hidden");
+  ["endVeil", "endVeil2", "act2LoadVeil"].forEach(id => $(id).classList.add("hidden"));
+  /* 顺带收掉进行中的浮层，免得开始菜单上还叠着旧回合／游戏／报告 */
+  turnEl.classList.remove("show");
+  caption.classList.remove("show");
+  chipsEl.classList.remove("show");
+  ["game", "choice", "parrot", "book", "report"].forEach(id => $(id).classList.add("hidden"));
+  /* 舞台停在干净帧，不留旧画面 */
+  try { stageVid.pause(); } catch (e) {}
+  stageVid.classList.remove("on");
+  try { stageVid.currentTime = 0; } catch (e) {}
+}
+window.addEventListener("pageshow", e => { if (e.persisted) resetVeilsToStart(); });
 /* 过渡保护窗（2026-11-27 第五轮）：切段淡变与看门狗硬恢复、后台下载在此窗内让路 */
 let transitionUntil = 0;
 function waitEvent(el, name, ms) {
@@ -3605,6 +3623,7 @@ $("act2GameBtn").onclick = async () => {
 };
 renderBook();
 startLoading();
+resetVeilsToStart(); /* v21：初始化复位到开始界面（刷新回初始菜单） */
 </script>
 </body>
 </html>
