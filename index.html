@@ -83,6 +83,8 @@
   .caption.show { opacity:1; }
   .caption .who { font-size:11px; font-weight:700; color:#ffd97a; letter-spacing:1px; }
   .caption .line { font-size:17px; line-height:1.45; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .caption .line-zh { font-size:14px; line-height:1.5; color:#ffe9a8; margin-top:2px; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  body.zh-off .zh-line { display:none !important; } /* v22：中文开关关 = 所有中文释义行隐藏，只留英文 */
   /* 孩子回合面板 */
   .turn {
     position:absolute; left:0; right:0; bottom:0; z-index:7;
@@ -164,6 +166,15 @@
   .volrow .volico { font-size:14px; }
   .volrow input[type=range] { flex:1; accent-color:#2e7d5b; height:28px; margin:0; }
   .volrow .volpct { min-width:38px; text-align:right; font-weight:800; color:#2e7d5b; }
+  /* v22 中文开关（顶栏音量条旁）：文字＋拨动开关，默认开 */
+  .zhtoggle { display:flex; align-items:center; gap:6px; border:2px solid #bfe3d2; background:#fff; border-radius:999px; padding:4px 8px 4px 10px; font-size:13px; font-weight:800; color:#2e7d5b; cursor:pointer; flex:none; }
+  .zhtoggle .zh-track { width:36px; height:20px; border-radius:999px; background:#cbd5cf; position:relative; transition:background .2s; flex:none; }
+  .zhtoggle .zh-knob { position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:left .2s; }
+  .zhtoggle[aria-checked="true"] .zh-track { background:#2e7d5b; }
+  .zhtoggle[aria-checked="true"] .zh-knob { left:18px; }
+  .zhtoggle[aria-checked="false"] { color:#8a97a5; }
+  .frame-zh { font-size:13px; color:#8a6d1f; margin-top:3px; line-height:1.4; }
+  .game-msg-zh { font-size:13px; color:#7a6a45; margin-top:4px; }
   /* 对话播出失败提示（2026-11-27 第六轮）：置顶横幅，盖过所有幕布，点一下就在手势里重解锁、重播那句 */
   .audioretry { position:fixed; top:10px; left:12px; right:12px; z-index:50; padding:13px 10px; font-size:16px; font-weight:900; color:#fff; background:#c0392b; border:none; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.45); }
   .audioretry:active { transform:translateY(2px); }
@@ -367,7 +378,7 @@
       <div class="slot" id="slot-from"><div class="k">FROM 来自</div><div class="v">?</div></div>
       <div class="slot" id="slot-class"><div class="k">CLASS 班级</div><div class="v">?</div></div>
     </div>
-    <div class="volrow" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="150" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span></div>
+    <div class="volrow" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="150" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span><button class="zhtoggle" id="zhToggle" role="switch" aria-checked="true" aria-label="中文释义开关"><span>中文</span><span class="zh-track"><span class="zh-knob"></span></span></button></div>
   </div>
 
   <div class="stage" id="stage">
@@ -375,7 +386,7 @@
     <div class="stageloading hidden" id="stageLoading">正在加载…</div>
     <div class="pop" id="pop"></div>
     <div class="confetti" id="confetti"></div>
-    <div class="caption" id="caption"><div class="who" id="capWho"></div><div class="line" id="capLine"></div></div>
+    <div class="caption" id="caption"><div class="who" id="capWho"></div><div class="line" id="capLine"></div><div class="line-zh zh-line" id="capZh"></div></div>
 
     <div class="turn" id="turn">
       <span class="badge">轮到你啦 · YOUR TURN</span>
@@ -383,6 +394,7 @@
         <span class="fairy">🧚</span>
         <div class="frame-main">
           <div class="frame-txt" id="frameTxt"></div>
+          <div class="frame-zh zh-line" id="frameZh"></div>
           <div class="wordpop" id="wordPop"></div>
         </div>
         <button class="hintbtn" id="hintBtn">🪄 提示棒<span class="stars" id="hintStars">☆☆☆</span></button>
@@ -438,6 +450,7 @@
         </div>
         <div class="game-cards" id="gameCards"></div>
         <div class="game-msg" id="gameMsg">听清楚，点对的词卡！</div>
+        <div class="game-msg-zh zh-line" id="gameMsgZh"></div>
       </div>
       <div class="game-end hidden" id="gameEnd">
         <div class="game-end-title" id="gameEndTitle"></div>
@@ -537,9 +550,154 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v21"; /* 第二十一轮：每次发版改这个串，诊断行带版本，截图一眼可辨 */
+const BUILD_VERSION = "v22"; /* 第二十二轮：中文开关——英文台词下加中文释义，顶栏开关默认开，状态存 localStorage */
+/* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
+   zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
+   是动态拼接的，单独走正则取名字填进中文句。句型骨架按回合 key 查 ZH_FRAME；游戏词按英文查 WORD_ZH。 */
+const ZH = {
+  "Ha ha! The parrot copied you! Your English is famous at this school now!": "哈哈！鹦鹉学你说话啦！你的英语现在全校出名了！",
+  "Oh no... my bag! And — who are you? Are you new here?": "哎呀……我的书包！还有——你是谁呀？你是新来的吗？",
+  "Tell me — what's your name?": "告诉我——你叫什么名字？",
+  "Nice name! I'm Peter. How old are you? Tell me!": "名字真好听！我是 Peter。你几岁啦？告诉我！",
+  "Me too! We are BOTH 12!": "我也是！我们都 12 岁！",
+  "Are you from... hmm. Where are you from?": "你是来自……嗯，你来自哪里呀？",
+  "China! Me too! We are from the same country!": "中国！我也是！我们来自同一个国家！",
+  "Hey hey hey! New friend! What class are you in? Peter and I are in Class 1, Grade 7!": "嘿嘿嘿！新朋友！你在哪个班呀？我和 Peter 都在七年级 1 班！",
+  "The SAME class! We are classmates now!": "同一个班！我们现在是同班同学啦！",
+  "Yay! Class 1, Grade 7 — together every day!": "太棒了！七年级 1 班——每天都在一起！",
+  "Come on! Peter is over there — his bag is stuck! Let's go and help him!": "快来！Peter 在那边——他的书包卡住了！我们去帮他吧！",
+  "Hey! You made it! First day at our school. I'm Mimi. What's YOUR name, new friend?": "嘿！你来啦！在我们学校的第一天。我是 Mimi。新朋友，你叫什么名字呀？",
+  "Look! Peter's bag is stuck over there — and here comes Lulu with her tennis racket! Who do you want to meet first?": "看！Peter 的书包卡在那边了——Lulu 拿着网球拍走过来了！你想先见谁？",
+  "Game time! Listen to the word, and catch the right card! Ready? Go!": "游戏时间到！听单词，抢对的卡片！准备好了吗？开始！",
+  "Quick! Into the classroom! Mr Smith is calling the roll!": "快！进教室！Smith 老师要点名啦！",
+  "Good morning, class! I am Mr Smith. Let's see who is here today!": "同学们早上好！我是 Smith 老师。看看今天谁来了！",
+  "Peter?": "Peter？",
+  "I'm here!": "我在这儿！（到！）",
+  "Lulu?": "Lulu？",
+  "And... our new friend? Are you here?": "还有……我们的新朋友？你来了吗？",
+  "Oh no! The parrot mixed up ALL the name cards! Mr Smith can't read them!": "糟了！鹦鹉把所有的名字牌都弄乱了！Smith 老师都认不出来了！",
+  "Name Battle! Peter and Lulu are the referees. Say the right names — save the cards!": "名字保卫战！Peter 和 Lulu 是裁判。说对名字——救回卡片！",
+  "This card is Peter's! The parrot says his name is... Banana Peter?! NO! His family name is Wang. Say his FULL name!": "这张卡是 Peter 的！鹦鹉说他叫……香蕉 Peter？！不对！他的姓是 Wang。说出他的全名！",
+  "Now the parrot has YOUR card! It says your name is... Pizza?! Is that you? Tell Mr Smith: That's me!": "现在鹦鹉拿走了你的卡！上面说你叫……Pizza？！是你吗？告诉 Smith 老师：那就是我！",
+  "Look! This is my brother! Same birthday, same face!": "看！这是我弟弟！同一天生日，长得一模一样！",
+  "He is my...? What is the word? Help me!": "他是我的……？这个词怎么说？帮帮我！",
+  "I play the guitar in the school...? What's the word?": "我在学校的……里弹吉他？这个词怎么说？",
+  "And what do I play? Look!": "那我弹的是什么？看！",
+  "One more card! Lulu's favourite sport — she is holding a racket! What is it?": "还有一张卡！Lulu 最喜欢的运动——她手里拿着球拍！是什么运动？",
+  "Last card! The card asks: What do you like doing? That is your...?": "最后一张卡！卡片问：你喜欢做什么？那就是你的……？",
+  "Wonderful! Every name is safe. You are a Name Hero!": "太棒了！每个名字都安全了。你是名字大英雄！",
+  "You did it! You saved ALL the names!": "你做到了！你救回了所有的名字！",
+  "Say it like this: My name is Leo! Now you — what's YOUR name?": "像这样说：My name is Leo！现在轮到你——你叫什么名字？",
+  "Say it like this: My name is Leo!": "像这样说：My name is Leo！",
+  "You ARE 12! And I am 12. Both! Say it: I'm 12 years old.": "你就是 12 岁！我也是 12 岁。都一样！说：I'm 12 years old.",
+  "Say it like this: I'm from China! Now you — where are YOU from?": "像这样说：I'm from China！现在轮到你——你来自哪里？",
+  "Say it: I'm in Class 1, Grade 7!": "说：I'm in Class 1, Grade 7！",
+  "Say it like this: I'm here! Now you — are you here?": "像这样说：I'm here！现在轮到你——你来了吗？",
+  "Listen: Wang Peter! Wang is his family name. Say his full name!": "听好：Wang Peter！Wang 是他的姓。说出他的全名！",
+  "Say it: That's me! That's YOU — not Pizza!": "说：That's me！那就是你——不是 Pizza！",
+  "Two pandas, same face — they are twins! Say: twin!": "两只熊猫，长得一样——它们是双胞胎！说：twin！",
+  "The school band! Music at school is a band. Your turn: band!": "学校乐队！学校里的音乐队就是 band。轮到你了：band！",
+  "Look at her hands — it's a guitar! Say: guitar!": "看她的手——那是吉他！说：guitar！",
+  "A racket and a ball. It's tennis! Say: tennis!": "一个球拍，一个球。这就是网球！说：tennis！",
+  "What you like doing is your hobby! Say: hobby!": "你喜欢做的事就是你的 hobby！说：hobby！",
+  "Hooray! What a nice name! I like it!": "太好了！名字真好听！我喜欢！",
+  "Hello, hello! Great to meet you!": "你好，你好！很高兴认识你！",
+  "Yes! My bag is free! You saved it! Thank you!": "好耶！我的书包解开了！是你救了它！谢谢你！",
+  "It worked! Pop! The strap is free! You're my hero!": "成功了！啪！带子解开了！你是我的英雄！",
+  "Referee Lulu says: GOAL! You are HERE!": "裁判 Lulu 说：进球啦！你到啦！",
+  "Referee Peter blows the whistle: present and correct!": "裁判 Peter 吹哨：到齐啦，全对！",
+  "GOAL! Referee Lulu waves the green flag: Wang Peter is back!": "进球啦！裁判 Lulu 挥起绿旗：Wang Peter 回来啦！",
+  "That's ME! Wang Peter! You saved my name!": "那就是我！Wang Peter！你救回了我的名字！",
+  "Referee Peter: YES! That's my friend! Not Pizza!": "裁判 Peter：没错！那是我的朋友！不是 Pizza！",
+  "Lulu giggles: That's you! Pizza is a food, not a friend!": "Lulu 咯咯笑：那就是你！Pizza 是吃的，不是朋友！",
+  "YES! My TWIN brother! Two Peters — double fun!": "没错！我的双胞胎弟弟！两个 Peter——双倍快乐！",
+  "Referee Lulu counts: one, two — TWINS! Goal!": "裁判 Lulu 数着：一，二——双胞胎！进球！",
+  "YES! The school BAND! Music, music!": "没错！学校乐队！音乐，音乐！",
+  "Referee Peter dances: Band! Band! Best music in school!": "裁判 Peter 跳起舞：乐队！乐队！学校里最棒的音乐！",
+  "My GUITAR! Strum strum! You got it!": "我的吉他！弹弹弹！你答对了！",
+  "Referee Peter: Guitar! GOAL! What a star!": "裁判 Peter：吉他！进球啦！真是个小明星！",
+  "Referee Peter: TENNIS! GOAL! You saved the card!": "裁判 Peter：网球！进球啦！你救回了卡片！",
+  "That's my TENNIS! Thank you, name hero!": "那是我的网球！谢谢你，名字大英雄！",
+  "Referee Peter: HOBBY! The last card is safe!": "裁判 Peter：爱好！最后一张卡安全了！",
+  "HOBBY! You saved every card!": "爱好！你救回了所有的卡片！",
+  "Nice name! Let's go and meet Peter!": "名字真好听！我们去见 Peter 吧！",
+  "It's OK! Names are tricky. Listen — let's meet Peter together!": "没关系！名字有点难。听好——我们一起去见 Peter！",
+  "Mimi tells Peter your name — the strap pops open!": "Mimi 把你的名字告诉 Peter——带子啪地弹开了！",
+  "Oh no — my zipper is stuck AGAIN! Silly bag! Never mind! I'm Peter, and YOU are my new friend!": "哎呀——我的拉链又卡住了！笨书包！没关系！我是 Peter，你是我的新朋友！",
+  "Peter says: We are both 12! Great!": "Peter 说：我们都 12 岁！太棒了！",
+  "Oops! My bag strap is stuck again! Ha ha! I am 12 years old — and you are 12 too!": "哎呀！我的书包带子又卡住了！哈哈！我 12 岁——你也是 12 岁！",
+  "Peter says: You are from China. Me too!": "Peter 说：你来自中国。我也是！",
+  "Wait — my bag is dancing! Ha ha! I am from China. You too, right?": "等等——我的书包在跳舞！哈哈！我来自中国。你也是，对吧？",
+  "Lulu says: You are in Class 1, Grade 7 — the SAME class!": "Lulu 说：你在七年级 1 班——同一个班！",
+  "Oops! My tennis ball ran away! Never mind — we are in Class 1, Grade 7. The SAME class!": "哎呀！我的网球跑掉了！没关系——我们在七年级 1 班，同一个班！",
+  "Peter jumps up: My friend is here! HERE! Mr Smith, my friend is here!": "Peter 跳起来：我的朋友来啦！在这儿！Smith 老师，我的朋友来啦！",
+  "Lulu waves your card: Here! My friend is here, Mr Smith!": "Lulu 挥着你的卡：到！我的朋友来啦，Smith 老师！",
+  "Peter shouts it himself: I am Wang Peter! WANG PETER! See? Like that!": "Peter 自己大声喊：我是 Wang Peter！WANG PETER！看，就这样！",
+  "Don't worry! Mimi writes it for you: Wang Peter. Safe and sound!": "别担心！Mimi 帮你写下来：Wang Peter。安安全全！",
+  "Lulu holds your card high: Mr Smith! That's my friend! THAT'S my friend!": "Lulu 高高举起你的卡：Smith 老师！那是我的朋友！那就是我的朋友！",
+  "Peter points at you: That's my friend! Not Pizza — my FRIEND!": "Peter 指着你：那是我的朋友！不是 Pizza——是我的朋友！",
+  "The twins hug: We are twins! T-W-I-N, twins! Say it with us!": "双胞胎抱在一起：我们是双胞胎！T-W-I-N，twins！跟我们一起说！",
+  "Lulu runs in: They are TWINS! Same face, same birthday — twins!": "Lulu 跑进来：他们是双胞胎！一样的脸，同一天生日——双胞胎！",
+  "Lulu plays a big chord: This is my band! B, A, N, D. Band!": "Lulu 弹了一个大和弦：这是我的乐队！B，A，N，D。Band！",
+  "Peter claps: It's the school band! Band! Now you say it: band!": "Peter 拍着手：这是学校乐队！Band！现在你来说：band！",
+  "Lulu holds it high: This is a GUITAR! Say it with me: guitar!": "Lulu 高高举起它：这是吉他！跟我一起说：guitar！",
+  "Peter mimes strumming: Guitar! Gui-tar! Like this!": "Peter 假装弹着：吉他！Gui-tar！就像这样！",
+  "Peter bounces a ball: It's tennis! TEN-NIS! This one!": "Peter 拍着球：这是网球！TEN-NIS！就是这个！",
+  "Lulu swings her racket: Tennis! Now you: tennis!": "Lulu 挥着球拍：网球！现在轮到你：tennis！",
+  "Peter writes it big: HOBBY! What you like doing is your hobby!": "Peter 写得大大的：HOBBY！你喜欢做的事就是你的 hobby！",
+  "Lulu points at the card: Hobby! Say: hobby!": "Lulu 指着卡片：Hobby！说：hobby！"
+};
+/* 句型骨架中文（按回合 key）：骨架本身是英文句型，中文只讲意思，不逐词对译 */
+const ZH_FRAME = {
+  name: "我的名字是……（说出你的名字）",
+  name2: "我的名字是……（再说一次你的名字）",
+  age: "我……岁（说出你的年龄）",
+  from: "我来自……（说出你来自哪里）",
+  class: "我在七年级 1 班（说出你的班级）",
+  here: "我在这儿！（点名答到）",
+  fullname: "姓＋名（说出 Peter 的全名）",
+  thatme: "那就是我！（认领自己的名字牌）",
+  twin: "他是 Peter 的双胞胎兄弟（说出这个单词）",
+  band: "学校乐队（说出这个单词）",
+  guitar: "她弹吉他（说出这种乐器）",
+  tennis: "这是网球（说出这项运动）",
+  hobby: "我的爱好（说出这个单词）"
+};
+/* 游戏词中文：只在答对/答错揭晓后才显示（出题时不露题，避免泄题） */
+const WORD_ZH = {
+  "full name": "全名", "first name": "名字", "last name": "姓", "classmate": "同班同学",
+  "grade": "年级", "country": "国家", "same": "一样的", "twin": "双胞胎",
+  "band": "乐队", "guitar": "吉他", "tennis": "网球", "hobby": "爱好",
+  "information": "信息", "mistake": "错误", "parrot": "鹦鹉", "hot pot": "火锅"
+};
+let zhOn = true; /* v22 默认开；刷新后保持上次选择 */
+try { const zv = localStorage.getItem("kidsEnglishZh"); if (zv === "0" || zv === "false") zhOn = false; } catch (e) {}
+function zhOf(en) {
+  if (!en) return null;
+  if (ZH[en] != null) return ZH[en];
+  const m = /^Nice to meet you, (.+)! This card is yours\. By the end of today, it will be FULL of you!$/.exec(en);
+  if (m) return "很高兴认识你，" + m[1] + "！这张卡是你的了。今天结束时，上面会写满你的故事！";
+  return null;
+}
+function gameWordZhText(en) {
+  const z = WORD_ZH[en];
+  return z ? "\u201c" + en + "\u201d的意思：" + z : "";
+}
+let lastCaptionLine = "", lastFrameKey = null, lastGameWordEn = null;
+function applyZh() {
+  try { document.body.classList.toggle("zh-off", !zhOn); } catch (e) {}
+  const cz = (typeof capZh !== "undefined" && capZh) ? capZh : document.getElementById("capZh");
+  if (cz) { const zh = zhOf(lastCaptionLine); cz.textContent = zh || ""; cz.style.display = (zh && zhOn) ? "" : "none"; }
+  const fz = (typeof frameZh !== "undefined" && frameZh) ? frameZh : document.getElementById("frameZh");
+  if (fz) { const t = lastFrameKey ? (ZH_FRAME[lastFrameKey] || "") : ""; fz.textContent = t; fz.style.display = (t && zhOn) ? "" : "none"; }
+  const gz = (typeof gameMsgZh !== "undefined" && gameMsgZh) ? gameMsgZh : document.getElementById("gameMsgZh");
+  if (gz) { const t = lastGameWordEn ? gameWordZhText(lastGameWordEn) : ""; gz.textContent = t; gz.style.display = (t && zhOn) ? "" : "none"; }
+}
+function setGameWordZh(en) { lastGameWordEn = en; applyZh(); }
+
 const $ = id => document.getElementById(id);
 const caption = $("caption"), capWho = $("capWho"), capLine = $("capLine");
+const capZh = $("capZh"), frameZh = $("frameZh"), gameMsgZh = $("gameMsgZh");
 const turnEl = $("turn"), heardEl = $("heard"), micBtn = $("micBtn"), micNote = $("micNote");
 const chipsEl = $("chips"), chipRow = $("chipRow"), builtEl = $("built");
 const frameTxt = $("frameTxt"), wordPop = $("wordPop"), hintNote = $("hintNote"), hintStars = $("hintStars");
@@ -684,6 +842,20 @@ function applyMasterVol() {
   };
   sl.addEventListener("input", sync);
   if (pc) pc.textContent = sl.value + "%";
+})();
+/* v22 中文开关：点一下翻一面，状态存 localStorage（kidsEnglishZh），刷新保持；只显隐中文释义 */
+(function initZhToggle() {
+  const btn = document.getElementById("zhToggle");
+  if (!btn) return;
+  const syncBtn = () => btn.setAttribute("aria-checked", zhOn ? "true" : "false");
+  btn.addEventListener("click", () => {
+    zhOn = !zhOn;
+    try { localStorage.setItem("kidsEnglishZh", zhOn ? "1" : "0"); } catch (e) {}
+    syncBtn();
+    applyZh();
+  });
+  syncBtn();
+  applyZh();
 })();
 const stageVid = document.createElement("video");
 stageVid.muted = true; stageVid.setAttribute("muted", ""); stageVid.setAttribute("playsinline", "");
@@ -1723,6 +1895,8 @@ let captionTimer = null;
 function showCaption(who, line, holdMs) {
   capWho.textContent = who.toUpperCase();
   capLine.textContent = line;
+  lastCaptionLine = line; /* v22：记下本句英文，开关拨动时重算中文行 */
+  if (capZh) { const zh = zhOf(line); capZh.textContent = zh || ""; capZh.style.display = (zh && zhOn) ? "" : "none"; }
   caption.classList.add("show");
   clearTimeout(captionTimer);
   captionTimer = setTimeout(() => caption.classList.remove("show"), (holdMs && holdMs > 0) ? holdMs : 6000);
@@ -2252,6 +2426,8 @@ function childTurn(key) {
     heardEl.classList.remove("got", "loud");
     micNote.innerHTML = "点麦克风开始说，<br>说完会自动停，也可以点一下 🎤";
     $("turnHint").innerHTML = currentTurn.hint;
+    lastFrameKey = key; /* v22：句型骨架中文跟回合走 */
+    applyZh();
     /* 提示系统复位：骨架卡回空白态，提示棒三星清空 */
     hintLevel = 0;
     frameTxt.innerHTML = currentTurn.frameHTML;
@@ -2314,6 +2490,7 @@ function syncSayBuilt() { $("sayBuilt").disabled = state.built.length === 0; }
    真机上要等/滚动才刷新出新词块；清掉后滑下去的是空面板，不可能再出现旧词块 */
 function clearTurnUI() {
   chipRow.innerHTML = ""; frameTxt.innerHTML = ""; builtEl.textContent = "";
+  lastFrameKey = null; applyZh(); /* v22：回合结束清掉骨架中文 */
   state.built = []; syncSayBuilt();
 }
 $("clearBuilt").onclick = () => {
@@ -3121,6 +3298,7 @@ function nextRound() {
   if (s && s.sealed) { tag.textContent = "📕 封印中的词！答对解封 +1 星（" + s.stars + "/3）"; tag.classList.add("show"); }
   else tag.classList.remove("show");
   $("gameMsg").textContent = "听一听，点出你听到的词！";
+  lastGameWordEn = null; applyZh(); /* v22：新一轮清掉上一轮揭晓的词义 */
   if (g.firstRound) {
     /* 首轮：不自动播，等孩子点小喇叭（手势内播一定能响）；小喇叭抖起来提示 */
     $("gameMsg").textContent = "点一下 🔊 听一听，先听一遍！";
@@ -3180,13 +3358,13 @@ function gameTap(id, el) {
         s.sealed = false; s.stars = 3; g.unsealedNew++;
         playSfx("fanfare");
         playAudio("mimi-seal-star");
-        $("gameMsg").textContent = "🔓 “" + t.en + "” 解封啦！它飞回公告板了！";
+        $("gameMsg").textContent = "🔓 “" + t.en + "” 解封啦！它飞回公告板了！"; setGameWordZh(t.en);
       } else {
-        $("gameMsg").textContent = "⭐ 答对啦！封印松动了（" + s.stars + "/3），再对 " + (3 - s.stars) + " 次解封！";
+        $("gameMsg").textContent = "⭐ 答对啦！封印松动了（" + s.stars + "/3），再对 " + (3 - s.stars) + " 次解封！"; setGameWordZh(t.en);
       }
       persist(); updateSealBadge();
     } else {
-      $("gameMsg").textContent = "⭐ 答对啦！就是 “" + t.en + "”！";
+      $("gameMsg").textContent = "⭐ 答对啦！就是 “" + t.en + "”！"; setGameWordZh(t.en);
     }
     g.roundSeq++; /* 本轮已答完：挂起的自动播出作废，不许旧词漏进下一轮；下一轮 300ms 自动播靠手势里已 resume 的 Web Audio 上下文 */
     setTimeout(nextRound, 1000);
@@ -3201,13 +3379,13 @@ function gameTap(id, el) {
   if (!wasSealed) { sealWord(t.id); g.sealedNew++; }
   if (g.wrongs >= 2) {
     g.locked = true;
-    $("gameMsg").textContent = "“" + t.en + "” 被收进封印本啦 📕 记住它，下次把它救出来！";
+    $("gameMsg").textContent = "“" + t.en + "” 被收进封印本啦 📕 记住它，下次把它救出来！"; setGameWordZh(t.en);
     const right = $("gameCards").querySelector("[data-id='" + t.id + "']");
     if (right) right.classList.add("answer");
     g.roundSeq++; /* 本轮已结束：挂起的自动播出作废；下一轮 300ms 自动播靠手势里已 resume 的 Web Audio 上下文 */
     setTimeout(nextRound, 1500);
   } else {
-    $("gameMsg").textContent = "不是这个哦，再听一遍，救出 “" + t.en + "” 之前先认对它！";
+    $("gameMsg").textContent = "不是这个哦，再听一遍，救出 “" + t.en + "” 之前先认对它！"; setGameWordZh(t.en);
   }
 }
 function endGame() {
