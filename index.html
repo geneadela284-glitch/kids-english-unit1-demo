@@ -159,6 +159,11 @@
   .mic.preparing { background:#ffe1a8; animation:none; transform:scale(.93); }
   .micnote { font-size:12px; color:#7a6a45; line-height:1.5; }
   .micdiag { font-size:10px; color:#7a8890; margin-top:5px; min-height:13px; letter-spacing:.2px; } /* 2026-11-27 第四轮：旧色 #b9c2c9 在浅色面板上几乎看不见，Mac 复演在所有状态都没找到诊断区——加深到浅底深底都可读 */
+  /* v20：课程音量条（顶栏；控视频原生音＋对白/单词/音效的 Web Audio 主增益；与录音电平条 volbar 是两回事） */
+  .volrow { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12px; color:#5c6b73; }
+  .volrow .volico { font-size:14px; }
+  .volrow input[type=range] { flex:1; accent-color:#2e7d5b; height:28px; margin:0; }
+  .volrow .volpct { min-width:38px; text-align:right; font-weight:800; color:#2e7d5b; }
   /* 对话播出失败提示（2026-11-27 第六轮）：置顶横幅，盖过所有幕布，点一下就在手势里重解锁、重播那句 */
   .audioretry { position:fixed; top:10px; left:12px; right:12px; z-index:50; padding:13px 10px; font-size:16px; font-weight:900; color:#fff; background:#c0392b; border:none; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.45); }
   .audioretry:active { transform:translateY(2px); }
@@ -362,6 +367,7 @@
       <div class="slot" id="slot-from"><div class="k">FROM 来自</div><div class="v">?</div></div>
       <div class="slot" id="slot-class"><div class="k">CLASS 班级</div><div class="v">?</div></div>
     </div>
+    <div class="volrow" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="150" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span></div>
   </div>
 
   <div class="stage" id="stage">
@@ -531,7 +537,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v19"; /* 第十八轮：每次发版改这个串，诊断行带版本，截图一眼可辨 */
+const BUILD_VERSION = "v20"; /* 第二十轮：每次发版改这个串，诊断行带版本，截图一眼可辨 */
 const $ = id => document.getElementById(id);
 const caption = $("caption"), capWho = $("capWho"), capLine = $("capLine");
 const turnEl = $("turn"), heardEl = $("heard"), micBtn = $("micBtn"), micNote = $("micNote");
@@ -580,13 +586,105 @@ function pickVar(key, arr) {
    拉不到（rs=0），而同一份文件在 diag.html（单元素）直连和 blob 都能出帧。
    修法：舞台只留一个 <video>；切段就是换这个元素的 src；段数据只存在
    blobURLs 里（下载器不再往元素上挂 src），不再每个段占一个元素。 */
+/* v20：故事段全部换成原生带声重出（27 段，672x1344，h264+aac）。
+   seg8 拆成 6 段（按回合）、seg12 拆成 11 段（按使用点）；旧 seg8/seg12
+   单文件已退役（备份在 qa-playback/native-audio-full/old-clips-backup/）。 */
 const SEGFILES = {
-  seg1: "seg1-mimi-hello.mp4", seg2: "seg2-peter-bag.mp4", seg3: "seg3-peter-age.mp4",
-  seg4: "seg4-peter-from.mp4", seg5: "seg5-peter-fromok.mp4", seg6: "seg6-lulu-class.mp4",
-  seg7: "seg7-smith-rollcall.mp4", seg8: "seg8-parrot-chaos.mp4", seg9: "seg9-peter-twin.mp4",
-  seg10: "seg10-lulu-band.mp4", seg11: "seg11-smith-stamp.mp4",
-  seg12: "seg12-mimi-react.mp4"
+  seg1: "seg1-native.mp4", seg2: "seg2-native.mp4", seg3: "seg3-native.mp4",
+  seg4: "seg4-native.mp4", seg5: "seg5-native.mp4", seg6: "seg6-native.mp4",
+  seg7: "seg7-native.mp4", seg9: "seg9-native.mp4",
+  seg10: "seg10-native.mp4", seg11: "seg11-native.mp4",
+  seg8chaos: "seg8-chaos-native.mp4", seg8defend: "seg8-defend-native.mp4",
+  seg8fullname: "seg8-fullname-native.mp4", seg8thatme: "seg8-thatme-native.mp4",
+  seg8tennis: "seg8-tennis-native.mp4", seg8hobby: "seg8-hobby-native.mp4",
+  seg12ok2: "seg12-ok2-native.mp4", seg12ok3: "seg12-ok3-native.mp4",
+  seg12nameok: "seg12-nameok-native.mp4", seg12namerescue: "seg12-namerescue-native.mp4",
+  seg12namerescue2: "seg12-namerescue2-native.mp4", seg12branchask: "seg12-branchask-native.mp4",
+  seg12agerescue: "seg12-agerescue-native.mp4", seg12fromrescue: "seg12-fromrescue-native.mp4",
+  seg12classrescue: "seg12-classrescue-native.mp4", seg12parrot: "seg12-parrot-native.mp4",
+  seg12act2intro: "seg12-act2intro-native.mp4"
 };
+/* ---------- v20 原生带声：每段语音实测窗与响度归一 ----------
+   27 段全部逐段验过（词级转写对版、脸/嘴/场景目视通过；
+   见 qa-playback/native-audio-full/report-group-*.md，12 份报告）。
+   end = 该段语音结束时刻（秒）——播到这里就进孩子开口环节，不等视频
+   10 秒播满（seg3/seg5 尾部 2.6-2.8s 静音、ok2 的 5 秒后静帧都在 end
+   之后，直接跳过；seg3 句间 2.7s 停顿、seg8-tennis 中段 1.8s 等待停顿、
+   ok3 两句之间 2.6s 间隔都在 end 之内，原样播出）。
+   gain = 响度归一线性增益：以 mean -23.5 dB 为基准，按每段实测
+   mean_volume（ffmpeg volumedetect，现测与各组报告一致）补齐；
+   nameok 偏响约 6dB（0.49）、act2intro 偏轻约 4dB（1.57）、
+   namerescue2 偏低约 5dB（1.78）。播出音量 = 0.6（基底，留出上行余量）
+   x gain x 课程音量条（默认 1.0，可到 1.5）。 */
+const NATIVE_END = {
+  seg1: 7.70, seg2: 9.60, seg3: 7.20, seg4: 9.60, seg5: 7.40, seg6: 9.50, seg7: 9.40,
+  seg8chaos: 8.86, seg8defend: 8.72, seg8fullname: 9.66, seg8thatme: 9.68, seg8tennis: 9.58, seg8hobby: 10.00,
+  seg9: 9.40, seg10: 9.30, seg11: 8.60,
+  seg12ok2: 5.00, seg12ok3: 7.60, seg12nameok: 8.22, seg12namerescue: 5.92, seg12namerescue2: 9.10,
+  seg12branchask: 9.04, seg12agerescue: 6.84, seg12fromrescue: 7.38, seg12classrescue: 8.04,
+  seg12parrot: 9.10, seg12act2intro: 5.94
+};
+const NATIVE_GAIN = {
+  seg1: 1.20, seg2: 0.86, seg3: 1.11, seg4: 1.20, seg5: 0.77, seg6: 1.00, seg7: 1.02,
+  seg8chaos: 0.94, seg8defend: 1.20, seg8fullname: 1.38, seg8thatme: 1.17, seg8tennis: 0.65, seg8hobby: 0.72,
+  seg9: 1.08, seg10: 1.13, seg11: 1.05,
+  seg12ok2: 0.95, seg12ok3: 0.90, seg12nameok: 0.49, seg12namerescue: 1.45, seg12namerescue2: 1.78,
+  seg12branchask: 1.02, seg12agerescue: 1.51, seg12fromrescue: 1.01, seg12classrescue: 1.05,
+  seg12parrot: 1.26, seg12act2intro: 1.57
+};
+/* 欢呼/救援台词里已有原生视频的 TTS 音频键 -> 原生段（judge 查这张表路由）。
+   text 一律写视频实际说的那句（与音频逐字一致）：
+   注意 name2 回合的 mimi-name-rescue——旧字幕 "Mimi tells Peter your name — the
+   strap pops open!" 与音频（"Nice name! Let's go and meet Peter!"）本就不一致，
+   v20 原生播出时字幕改用实际说的那句，不再字音两张皮。 */
+const NATIVE_AUDIO = {
+  "mimi-name-ok2": { seg: "seg12ok2", text: "Hooray! What a nice name! I like it!" },
+  "mimi-name-ok3": { seg: "seg12ok3", text: "Hello, hello! Great to meet you!" },
+  "mimi-name-rescue": { seg: "seg12namerescue", text: "Nice name! Let's go and meet Peter!" },
+  "mimi-name-rescue2": { seg: "seg12namerescue2", text: "It's OK! Names are tricky. Listen — let's meet Peter together!" },
+  "mimi-age-rescue": { seg: "seg12agerescue", text: "Peter says: We are both 12! Great!" },
+  "mimi-from-rescue": { seg: "seg12fromrescue", text: "Peter says: You are from China. Me too!" },
+  "mimi-class-rescue": { seg: "seg12classrescue", text: "Lulu says: You are in Class 1, Grade 7 — the SAME class!" }
+};
+/* ---------- v20 音量：课程音量条 + 每段响度归一 + Web Audio 主增益 ----------
+   音量修复（华哥 2026-11-29 02:04：iPhone 上调音量出电话音量、声音过小）：
+   播出前停麦（见 playNative/speakOver 的 teardownMic）让 iOS 音频会话回到
+   媒体播放模式；视频与 Web Audio 输出走扬声器；再加页内音量条兜底。
+   注意：桌面浏览器验不了 iOS 的通话/媒体音量分流，音量键须华哥真机验。 */
+let masterVol = 1.0; /* 课程音量条：0-1.5，默认 1.0 */
+try { const sv = parseFloat(localStorage.getItem("kidsEnglishVol") || "1"); if (isFinite(sv) && sv >= 0 && sv <= 1.5) masterVol = sv; } catch (e) {}
+let masterGainNode = null;
+function getMasterGain() {
+  const ctx = ensureWordCtx();
+  if (!ctx) return null;
+  if (!masterGainNode) {
+    try { masterGainNode = ctx.createGain(); masterGainNode.gain.value = masterVol; masterGainNode.connect(ctx.destination); }
+    catch (e) { return null; }
+  }
+  return masterGainNode;
+}
+function applyVidGain() {
+  const v = stageVid; if (!v) return;
+  const g = NATIVE_GAIN[stageSegKey] || 1;
+  try { v.volume = Math.max(0, Math.min(1, 0.6 * g * masterVol)); } catch (e) {}
+}
+function applyMasterVol() {
+  try { if (masterGainNode) masterGainNode.gain.value = masterVol; } catch (e) {}
+  applyVidGain();
+}
+(function initVolSlider() {
+  const sl = document.getElementById("volSlider"), pc = document.getElementById("volPct");
+  if (!sl) return;
+  sl.value = String(Math.round(masterVol * 100));
+  const sync = () => {
+    masterVol = (parseInt(sl.value, 10) || 100) / 100;
+    if (pc) pc.textContent = sl.value + "%";
+    try { localStorage.setItem("kidsEnglishVol", String(masterVol)); } catch (e) {}
+    applyMasterVol();
+  };
+  sl.addEventListener("input", sync);
+  if (pc) pc.textContent = sl.value + "%";
+})();
 const stageVid = document.createElement("video");
 stageVid.muted = true; stageVid.setAttribute("muted", ""); stageVid.setAttribute("playsinline", "");
 stageVid.preload = "auto";
@@ -639,6 +737,7 @@ async function kickLoad(v, ms) {
    不许只 load 不 play。 */
 async function showSeg(key, t) {
   const v = stageVid;
+  try { v.muted = true; } catch (e) {} /* v20：切段先静音——kickLoad 的预播不出声；开声只由 playNative 在拨回起点后做 */
   const target = (t == null ? 0 : t);
   /* 成功后清掉本段的失败标志（v15 的粘性标志须由成功来擦除，只清本段的） */
   const clearVidFail = () => {
@@ -924,7 +1023,7 @@ function playDlgBuffer(key) {
       try {
         src = ctx.createBufferSource();
         src.buffer = buf;
-        src.connect(ctx.destination);
+        src.connect(getMasterGain() || ctx.destination);
       } catch (e) { resolve({ ok: false, reason: "start-throw:" + ((e && e.name) || String(e)), ms: Math.round(performance.now() - startedAt) }); return; }
       let done = false;
       const fin = (ok, reason) => {
@@ -1226,8 +1325,8 @@ function unlockAllMedia(segKeys, audioFiles) {
 /* ---------- 分幕加载：第一幕先装好就能玩，第二幕在后台悄悄装 ----------
    每个文件：流式下载＋15 秒无进度判死＋自动重试；最终失败会列名＋可重试，
    视频退回直连地址兜底，绝不无限转圈假死。进度＝文件数＋真实字节双口径。 */
-const ACT1_SEGS = ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6", "seg12"];
-const ACT2_SEGS = ["seg7", "seg8", "seg9", "seg10", "seg11"];
+const ACT1_SEGS = ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6", "seg12ok2", "seg12ok3", "seg12nameok", "seg12namerescue", "seg12namerescue2", "seg12branchask", "seg12parrot", "seg12act2intro"];
+const ACT2_SEGS = ["seg7", "seg8chaos", "seg8defend", "seg8fullname", "seg8thatme", "seg8tennis", "seg8hobby", "seg9", "seg10", "seg11"];
 const ACT2_AUDIO_FROM = AUDIO_FILES.indexOf("smith-morning");
 const ACT1_AUDIO = ACT2_AUDIO_FROM > 0 ? AUDIO_FILES.slice(0, ACT2_AUDIO_FROM) : AUDIO_FILES.slice();
 const ACT2_AUDIO = ACT2_AUDIO_FROM > 0 ? AUDIO_FILES.slice(ACT2_AUDIO_FROM) : [];
@@ -1603,12 +1702,12 @@ function stageBounce() { stageEl.classList.remove("bounce"); void stageEl.offset
 function stageWiggle() { stageEl.classList.remove("wiggle"); void stageEl.offsetWidth; stageEl.classList.add("wiggle"); setTimeout(() => stageEl.classList.remove("wiggle"), 650); }
 
 let captionTimer = null;
-function showCaption(who, line) {
+function showCaption(who, line, holdMs) {
   capWho.textContent = who.toUpperCase();
   capLine.textContent = line;
   caption.classList.add("show");
   clearTimeout(captionTimer);
-  captionTimer = setTimeout(() => caption.classList.remove("show"), 6000);
+  captionTimer = setTimeout(() => caption.classList.remove("show"), (holdMs && holdMs > 0) ? holdMs : 6000);
 }
 function hideCaption() { caption.classList.remove("show"); }
 
@@ -1716,6 +1815,7 @@ async function playSegment(segKey, lines) {
 }
 /* 反应台词专用：垫上说话角色本人的动画重播（可指定循环窗口），嘴动着说，不再对着静帧说话 */
 async function speakOver(segKey, who, text, audio, fromT, loopToT) {
+  teardownMic(); /* v20 音量修复：TTS 播出前也停掉麦克风流，iOS 音频会话回媒体模式 */
   await ensureSegReady(segKey); /* 第十轮：本段视频没备齐先现拉，拉不到也不切黑屏 */
   const v = await showSeg(segKey, fromT || 0);
   setBreathe(v, false);
@@ -1733,6 +1833,62 @@ async function speakOver(segKey, who, text, audio, fromT, loopToT) {
   else showAudioRetry(audio, "not-ready");
   if (loopTimer) clearInterval(loopTimer);
   freezeFrame(v);
+}
+/* ---------- v20 原生带声播出：视频自带对白音，不再叠 TTS ----------
+   流程：停麦（iOS 会话回媒体模式）→ 备齐本段 blob → showSeg（静音预播，
+   kickLoad 保帧）→ 拨回起点再开声（kickLoad 预播已往前走了几百毫秒，
+   不拨回会吃掉每段第一句——fullname/ok2 等段语音 0.00s 即起）→ 按本段
+   响度归一设音量 → 播到语音结束（NATIVE_END）即定格，不等视频 10 秒播满。
+   字幕按原生时间戳切换（opts.caps：[视频秒, 说话人, 台词]）。循环窗不再适用
+   原生段（播完即停，不重播同一句）。TTS 路径（speakOver）播出时视频保持静音，
+   两路绝不同时出声。 */
+async function waitVidUntil(v, until) {
+  const deadline = performance.now() + until * 1000 + 4000;
+  for (;;) {
+    try { if (v.ended || v.currentTime >= until - 0.05) return true; }
+    catch (e) { return false; }
+    if (performance.now() > deadline) return false;
+    await sleep(100);
+  }
+}
+async function playNative(segKey, who, text, opts) {
+  opts = opts || {};
+  const from = (opts.from != null) ? opts.from : 0;
+  const until = (opts.until != null) ? opts.until : (NATIVE_END[segKey] != null ? NATIVE_END[segKey] : 10);
+  teardownMic(); /* v20 音量修复：播视频/对白时停掉麦克风流，只在孩子开口那一刻再取麦 */
+  hideCaption();
+  turnEl.classList.remove("show");
+  await ensureSegReady(segKey);
+  const v = await showSeg(segKey, from);
+  setBreathe(v, false);
+  try {
+    v.pause();
+    if (Math.abs(v.currentTime - from) > 0.05) { v.currentTime = from; await waitEvent(v, "seeked", 1200); }
+  } catch (e) {}
+  applyVidGain(); /* 本段响度归一 x 课程音量条 */
+  try { v.muted = false; } catch (e) {}
+  try { resumeWordCtx(); } catch (e) {} /* Web Audio 上下文续上（TTS/单词与视频同享媒体会话） */
+  armWatchdog(v);
+  await playVid(v);
+  const caps = (opts.caps && opts.caps.length) ? opts.caps : [[from, who, text]];
+  const timers = [];
+  caps.forEach((c, i) => {
+    const at = c[0], nextAt = (i + 1 < caps.length) ? caps[i + 1][0] : until;
+    const delay = Math.max(0, (at - from) * 1000);
+    const hold = Math.max(1200, Math.min(15000, (nextAt - at) * 1000));
+    timers.push(setTimeout(() => showCaption(c[1], c[2], hold), delay));
+  });
+  window.__v20 = window.__v20 || { nativePlays: [] };
+  const rec = { seg: segKey, from: from, until: until, t0: Math.round(performance.now()) };
+  window.__v20.nativePlays.push(rec);
+  try { rec.vol = v.volume; rec.muted = v.muted; } catch (e) {}
+  const ok = await waitVidUntil(v, until);
+  timers.forEach(clearTimeout);
+  try { rec.t1 = Math.round(performance.now()); rec.stalled = !ok; rec.endCt = +v.currentTime.toFixed(2); } catch (e) {}
+  if (!ok) { try { micDiag.vidFail = "seg-" + segKey + " native-stall"; renderDiag(); } catch (e) {} }
+  freezeFrame(v);
+  try { v.muted = true; } catch (e) {} /* 归还静音态：下一段 kickLoad 与 TTS 路径都不受影响 */
+  try { rec.mutedEnd = v.muted; } catch (e) {}
 }
 /* ---------- 孩子回合 ---------- */
 const TURNS = {
@@ -1753,7 +1909,6 @@ const TURNS = {
       { who: "Mimi", audio: "mimi-name-rescue2", text: "It's OK! Names are tricky. Listen — let's meet Peter together!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg12", 0, 5.0],
     check(t) {
       const m = t.match(/(?:my name is|name is|i am|i'm)\s+([a-z]+)/);
       if (m) return { ok: true, value: cap(m[1]) };
@@ -1779,8 +1934,8 @@ const TURNS = {
       { who: "Peter", audio: "peter-bag-rescue2", text: "Oh no — my zipper is stuck AGAIN! Silly bag! Never mind! I'm Peter, and YOU are my new friend!" }
     ],
     funny: "zipper",
-    cheerSeg: ["seg2", 3.3, 6.42],
-    rescueSeg: ["seg2", 3.3, 6.42],
+    cheerSeg: ["seg2", 2.6, 9.6],
+    rescueSeg: ["seg2", 2.6, 9.6],
     check(t) { return TURNS.name.check(t); },
     onOk() { pop("啪！书包解开了 🎒"); }
   },
@@ -1797,7 +1952,7 @@ const TURNS = {
       { who: "Peter", audio: "peter-age-rescue2", text: "Oops! My bag strap is stuck again! Ha ha! I am 12 years old — and you are 12 too!" }
     ],
     funny: "zipper",
-    rescueSeg: ["seg3", 2.4, 5.0],
+    rescueSeg: ["seg3", 0.2, 7.2],
     check(t) {
       const nums = { seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15 };
       let v = null;
@@ -1821,7 +1976,7 @@ const TURNS = {
       { who: "Peter", audio: "peter-from-rescue2", text: "Wait — my bag is dancing! Ha ha! I am from China. You too, right?" }
     ],
     funny: "zipper",
-    rescueSeg: ["seg4", 3.1, 6.83],
+    rescueSeg: ["seg4", 0.6, 9.6],
     check(t) {
       const m = t.match(/from\s+([a-z ]+?)(?:\.|$)/);
       if (m) return { ok: true, value: cap(m[1].trim()) };
@@ -1842,7 +1997,7 @@ const TURNS = {
       { who: "Lulu", audio: "lulu-class-rescue2", text: "Oops! My tennis ball ran away! Never mind — we are in Class 1, Grade 7. The SAME class!" }
     ],
     funny: "whistle",
-    rescueSeg: ["seg6", 1.5, 6.0],
+    rescueSeg: ["seg6", 2.0, 9.5],
     check(t) {
       if (t.includes("class") && (t.includes("grade") || /\b1\b/.test(t) || t.includes("one"))) return { ok: true, value: "Class 1, Grade 7" };
       return { ok: false };
@@ -1866,7 +2021,7 @@ const TURNS = {
       { who: "Lulu", audio: "lulu-here-rescue", text: "Lulu waves your card: Here! My friend is here, Mr Smith!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg7", 3.4, 6.2], rescueSeg: ["seg7", 3.4, 6.2],
+    cheerSeg: ["seg7", 0.2, 9.4], rescueSeg: ["seg7", 0.2, 9.4],
     check(t) {
       if (t.includes("here") && (t.includes("i'm") || t.includes("i am") || t.includes("im") || t.trim() === "here")) return { ok: true, value: "I'm here!" };
       return { ok: false };
@@ -1889,7 +2044,7 @@ const TURNS = {
       { who: "Mimi", audio: "mimi-fullname-rescue", text: "Don't worry! Mimi writes it for you: Wang Peter. Safe and sound!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg8", 6.5, 8.5], rescueSeg: ["seg8", 6.5, 8.5],
+    cheerSeg: ["seg8fullname", 0, 9.66], rescueSeg: ["seg8fullname", 0, 9.66],
     check(t) {
       if (t.includes("wang") && t.includes("peter")) return { ok: true, value: "Wang Peter" };
       return { ok: false };
@@ -1912,7 +2067,7 @@ const TURNS = {
       { who: "Peter", audio: "peter-thatme-rescue", text: "Peter points at you: That's my friend! Not Pizza — my FRIEND!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg8", 6.5, 8.5], rescueSeg: ["seg8", 6.5, 8.5],
+    cheerSeg: ["seg8thatme", 0, 9.68], rescueSeg: ["seg8thatme", 0, 9.68],
     check(t) {
       if ((t.includes("that") && /\bme\b/.test(t)) || t.includes("that is me")) return { ok: true, value: "That's me!" };
       return { ok: false };
@@ -1935,7 +2090,7 @@ const TURNS = {
       { who: "Lulu", audio: "lulu-twin-rescue", text: "Lulu runs in: They are TWINS! Same face, same birthday — twins!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg9", 0.3, 4.6], rescueSeg: ["seg9", 0.3, 4.6],
+    cheerSeg: ["seg9", 0.1, 9.4], rescueSeg: ["seg9", 0.1, 9.4],
     check(t) {
       if (t.includes("twin")) return { ok: true, value: "twin" };
       return { ok: false };
@@ -1958,7 +2113,7 @@ const TURNS = {
       { who: "Peter", audio: "peter-band-rescue", text: "Peter claps: It's the school band! Band! Now you say it: band!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg10", 4.5, 6.5], rescueSeg: ["seg10", 4.5, 6.5],
+    cheerSeg: ["seg10", 1.2, 9.3], rescueSeg: ["seg10", 1.2, 9.3],
     check(t) {
       if (t.includes("band")) return { ok: true, value: "band" };
       return { ok: false };
@@ -1981,7 +2136,7 @@ const TURNS = {
       { who: "Peter", audio: "peter-guitar-rescue", text: "Peter mimes strumming: Guitar! Gui-tar! Like this!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg10", 4.5, 6.5], rescueSeg: ["seg10", 4.5, 6.5],
+    cheerSeg: ["seg10", 1.2, 9.3], rescueSeg: ["seg10", 1.2, 9.3],
     check(t) {
       if (t.includes("guitar")) return { ok: true, value: "guitar" };
       return { ok: false };
@@ -2004,7 +2159,7 @@ const TURNS = {
       { who: "Lulu", audio: "lulu-tennis-rescue", text: "Lulu swings her racket: Tennis! Now you: tennis!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg8", 6.5, 8.5], rescueSeg: ["seg8", 6.5, 8.5],
+    cheerSeg: ["seg8tennis", 0, 9.58], rescueSeg: ["seg8tennis", 0, 9.58],
     check(t) {
       if (t.includes("tennis")) return { ok: true, value: "tennis" };
       return { ok: false };
@@ -2027,7 +2182,7 @@ const TURNS = {
       { who: "Lulu", audio: "lulu-hobby-rescue", text: "Lulu points at the card: Hobby! Say: hobby!" }
     ],
     funny: "whistle",
-    cheerSeg: ["seg8", 6.5, 8.5], rescueSeg: ["seg8", 6.5, 8.5],
+    cheerSeg: ["seg8hobby", 0, 10.0], rescueSeg: ["seg8hobby", 0, 10.0],
     check(t) {
       if (t.includes("hobby")) return { ok: true, value: "hobby" };
       return { ok: false };
@@ -2113,6 +2268,7 @@ $("hintBtn").onclick = () => {
   } else {
     hintStars.textContent = "★★★";
     hintNote.textContent = "听 Mimi 念一遍，跟上她 🎧 再点一次可以重听";
+    teardownMic(); /* v20：示范音播出前停麦，免得边录边播走电话音量 */
     playAudio(currentTurn.model);
   }
 };
@@ -2176,7 +2332,9 @@ async function judge(raw) {
     if (cb) cb();
     if (cfg.okCheers) {
       const c = pickVar(cfg.key + "Ok", cfg.okCheers);
-      if (cfg.cheerSeg) await speakOver(cfg.cheerSeg[0], c.who, c.text, c.audio, cfg.cheerSeg[1], cfg.cheerSeg[2]);
+      const nat = NATIVE_AUDIO[c.audio];
+      if (nat) await playNative(nat.seg, c.who, nat.text);
+      else if (cfg.cheerSeg) await speakOver(cfg.cheerSeg[0], c.who, c.text, c.audio, cfg.cheerSeg[1], cfg.cheerSeg[2]);
       else { showCaption(c.who, c.text); await playAudio(c.audio); }
     } else {
       await sleep(500);
@@ -2198,9 +2356,10 @@ async function judge(raw) {
     ttSound(); /* 首次出声：圆场反馈从这里开始响 */
     if (cfg.funny) { playSfx(cfg.funny); stageWiggle(); }
     const rv = pickVar(cfg.key + "Rescue", cfg.rescues);
-    if (rv.audio.indexOf("mimi-") === 0) {
-      /* Mimi 的圆场台词：改走新出的 Mimi 反应段循环窗，嘴动着说（v19） */
-      await speakOver("seg12", rv.who, rv.text, rv.audio, 0, 5.0);
+    const natRv = NATIVE_AUDIO[rv.audio];
+    if (natRv) {
+      /* v20：该救援句已有原生视频——直接播原生（字幕用视频实际说的那句） */
+      await playNative(natRv.seg, rv.who, natRv.text);
     } else if (cfg.rescueSeg) {
       /* 角色本人的圆场台词：垫他的动画重播，嘴动着说 */
       await speakOver(cfg.rescueSeg[0], rv.who, rv.text, rv.audio, cfg.rescueSeg[1], cfg.rescueSeg[2]);
@@ -2639,7 +2798,7 @@ async function parrotEvent() {
   }
   $("parrot").classList.add("hidden");
   if (!parrotSkipped) {
-    await speakOver("seg12", "Mimi", "Ha ha! The parrot copied you! Your English is famous at this school now!", "mimi-parrot-react", 0, 5.0);
+    await playNative("seg12parrot", "Mimi", "Ha ha! The parrot copied you! Your English is famous at this school now!");
   }
 }
 
@@ -2746,7 +2905,7 @@ function playWordBuffer(id) {
       try {
         src = ctx.createBufferSource();
         src.buffer = buf;
-        src.connect(ctx.destination);
+        src.connect(getMasterGain() || ctx.destination);
       } catch (e) { resolve({ ok: false, reason: "start-throw:" + ((e && e.name) || String(e)), ms: Math.round(performance.now() - startedAt) }); return; }
       let done = false;
       const fin = (ok, reason) => {
@@ -3218,17 +3377,12 @@ async function awardSticker2() {
 /* ---------- 主流程：第一幕（双分支汇合） ---------- */
 async function peterRoute() {
   /* Peter 书包被挂住（两句与挣扎→转头特写的节奏原样对齐，不加偏移） */
-  await playSegment("seg2", [
-    { who: "Peter", text: "Oh no... my bag! And — who are you? Are you new here?", audio: "peter-bag" },
-    { who: "Peter", text: "Tell me — what's your name?", audio: "peter-name" }
-  ]);
+  await playNative("seg2", "Peter", "Oh no... my bag! And — who are you? Are you new here?", { caps: [[2.6, "Peter", "Oh no... my bag! And — who are you? Are you new here?"], [8.4, "Peter", "Tell me — what's your name?"]] });
   await childTurn("name2");
   await maybeParrot("afterName2");
 
   /* Peter 问年龄（配音 +250ms：第一句落在特写嘴动窗口里） */
-  await playSegment("seg3", [
-    { who: "Peter", text: "Nice name! I'm Peter. How old are you? Tell me!", audio: "peter-age", delay: 250 }
-  ]);
+  await playNative("seg3", "Peter", "Nice name! I'm Peter. How old are you? Tell me!");
   await childTurn("age");
   await maybeParrot("afterAge");
 
@@ -3236,32 +3390,24 @@ async function peterRoute() {
   const ageOk = pickVar("ageOkSeg", [
     { audio: "peter-age-ok", text: "Me too! We are BOTH 12!" }
   ]);
-  await playSegment("seg4", [
-    { who: "Peter", text: ageOk.text, audio: ageOk.audio, delay: 500 },
-    { who: "Peter", text: "Are you from... hmm. Where are you from?", audio: "peter-from", at: 3020 }
-  ]);
+  await playNative("seg4", "Peter", ageOk.text, { caps: [[0.6, "Peter", ageOk.text], [4.3, "Peter", "Are you from... hmm. Where are you from?"]] });
   await childTurn("from");
   await maybeParrot("afterFrom");
 
   /* Peter 同国庆祝（台词二选一；+250ms 对齐嘴动窗口） */
-  const fromOk = pickVar("fromOkSeg", [
-    { audio: "peter-from-ok", text: "China! Me too! We are from the same country!" },
-    { audio: "peter-from-ok2", text: "Same country, same class — best friends forever!" }
-  ]);
-  await playSegment("seg5", [
-    { who: "Peter", text: fromOk.text, audio: fromOk.audio, delay: 250 }
-  ]);
+  /* v20：原生 seg5 只说了第一句（"China! Me too! …"），第二变体无原生视频——
+     锁定第一句；变体 2 的 TTS 不再用（嘴会对不上）。 */
+  const fromOk = { audio: "peter-from-ok", text: "China! Me too! We are from the same country!" };
+  await playNative("seg5", "Peter", fromOk.text);
 }
 async function luluScene() {
-  await playSegment("seg6", [
-    { who: "Lulu", text: "Hey hey hey! New friend! What class are you in? Peter and I are in Class 1, Grade 7!", audio: "lulu-class", delay: 500 }
-  ]);
+  await playNative("seg6", "Lulu", "Hey hey hey! New friend! What class are you in? Peter and I are in Class 1, Grade 7!");
   await childTurn("class");
   const ok = pickVar("luluOk", [
     { audio: "lulu-class-ok", text: "The SAME class! We are classmates now!" },
     { audio: "lulu-class-ok2", text: "Yay! Class 1, Grade 7 — together every day!" }
   ]);
-  await speakOver("seg6", "Lulu", ok.text, ok.audio, 1.5, 6.0);
+  await speakOver("seg6", "Lulu", ok.text, ok.audio, 2.0, 9.5);
 }
 async function playAct1() {
   $("startVeil").classList.add("hidden");
@@ -3274,18 +3420,19 @@ async function playAct1() {
   planParrot();
 
   /* 1 · Mimi 校门口迎新（配音 +150ms：等第一个张嘴动作起来） */
-  await playSegment("seg1", [
-    { who: "Mimi", text: "Hey! You made it! First day at our school. I'm Mimi. What's YOUR name, new friend?", audio: "mimi-hello", delay: 1200 }
-  ]);
+  await playNative("seg1", "Mimi", "Hey! You made it! First day at our school. I'm Mimi. What's YOUR name, new friend?");
   await childTurn("name");
-  await speakOver("seg12", "Mimi", "Nice to meet you, " + state.name + "! This card is yours. By the end of today, it will be FULL of you!", "mimi-name-ok", 0, 5.0);
+  /* v20：name-ok 走原生 seg12-nameok。注意：视频里说的是占位名 "Leo"，孩子名字
+     不是 Leo 时，耳听 "Leo" 与字幕上的孩子真名会对不上——已报父级定夺；
+     此处先按原生接，勿擅自改回 TTS。 */
+  await playNative("seg12nameok", "Mimi", "Nice to meet you, " + state.name + "! This card is yours. By the end of today, it will be FULL of you!");
 
   /* 2 · 分支点：先帮谁，孩子决定 */
-  await speakOver("seg12", "Mimi", "Look! Peter's bag is stuck over there — and here comes Lulu with her tennis racket! Who do you want to meet first?", "mimi-branch-ask", 0, 5.0);
+  await playNative("seg12branchask", "Mimi", "Look! Peter's bag is stuck over there — and here comes Lulu with her tennis racket! Who do you want to meet first?");
   const branch = await childChoice();
   if (branch === "lulu") {
     await luluScene();
-    await speakOver("seg6", "Lulu", "Come on! Peter is over there — his bag is stuck! Let's go and help him!", "lulu-help-peter", 1.5, 6.0);
+    await speakOver("seg6", "Lulu", "Come on! Peter is over there — his bag is stuck! Let's go and help him!", "lulu-help-peter", 2.0, 9.5);
     await peterRoute();
   } else {
     await peterRoute();
@@ -3293,7 +3440,7 @@ async function playAct1() {
   }
 
   /* 3 · 结尾小游戏：听音抢答 */
-  await speakOver("seg1", "Mimi", "Game time! Listen to the word, and catch the right card! Ready? Go!", "mimi-game-intro", 0, 5.0);
+  await speakOver("seg1", "Mimi", "Game time! Listen to the word, and catch the right card! Ready? Go!", "mimi-game-intro", 0, 7.7);
   await runGame();
 
   /* 4 · 贴纸奖励 + 收尾 */
@@ -3378,62 +3525,46 @@ async function playAct2() {
   enterAct2Chrome();
 
   /* 桥：Mimi 招呼进教室 */
-  await speakOver("seg12", "Mimi", "Quick! Into the classroom! Mr Smith is calling the roll!", "mimi-act2-intro", 0, 5.0);
+  await playNative("seg12act2intro", "Mimi", "Quick! Into the classroom! Mr Smith is calling the roll!");
   releaseAct1Vids(); /* 桥已过，第一幕片段的解码器可以还给系统了 */
 
   /* 1 · Mr Smith 点名：Peter、Lulu 先答到，最后点到孩子 */
-  await playSegment("seg7", [
-    { who: "Mr Smith", text: "Good morning, class! I am Mr Smith. Let's see who is here today!", audio: "smith-morning", delay: 200 },
-    { who: "Mr Smith", text: "Peter?", audio: "smith-call-peter", at: 3300 },
-    { who: "Peter", text: "I'm here!", audio: "peter-here", at: 3950 },
-    { who: "Mr Smith", text: "Lulu?", audio: "smith-call-lulu", at: 5900 },
-    { who: "Lulu", text: "I'm here!", audio: "lulu-here", at: 6300 }
-  ]);
-  await speakOver("seg7", "Mr Smith", "And... our new friend? Are you here?", "smith-call-you", 0, 2.6);
+  await playNative("seg7", "Mr Smith", "Good morning, class! I am Mr Smith. Let's see who is here today!", { caps: [[0.2, "Mr Smith", "Good morning, class! I am Mr Smith. Let's see who is here today!"], [5.7, "Mr Smith", "Peter?"], [6.7, "Peter", "I'm here!"], [7.7, "Mr Smith", "Lulu?"], [8.6, "Lulu", "I'm here!"]] });
+  await speakOver("seg7", "Mr Smith", "And... our new friend? Are you here?", "smith-call-you", 0.2, 4.8);
   await childTurn("here");
 
   /* 2 · 鹦鹉大闹名字牌，名字保卫战开场（裁判：Peter + Lulu） */
   playSfx("squawk");
-  await playSegment("seg8", [
-    { who: "Mimi", text: "Oh no! The parrot mixed up ALL the name cards! Mr Smith can't read them!", audio: "mimi-chaos", delay: 4250 }
-  ]);
-  await speakOver("seg8", "Mimi", "Name Battle! Peter and Lulu are the referees. Say the right names — save the cards!", "mimi-defend", 6.5, 8.5);
+  await playNative("seg8chaos", "Mimi", "Oh no! The parrot mixed up ALL the name cards! Mr Smith can't read them!");
+  await playNative("seg8defend", "Mimi", "Name Battle! Peter and Lulu are the referees. Say the right names — save the cards!");
 
   /* 3 · 保卫 Peter 的全名（Banana Peter 梗） */
-  await speakOver("seg8", "Mimi", "This card is Peter's! The parrot says his name is... Banana Peter?! NO! His family name is Wang. Say his FULL name!", "mimi-fullname-ask", 6.5, 8.5);
+  await playNative("seg8fullname", "Mimi", "This card is Peter's! The parrot says his name is... Banana Peter?! NO! His family name is Wang. Say his FULL name!");
   await childTurn("fullname");
 
   /* 4 · 保卫孩子自己的名字（Pizza 梗） */
   playSfx("squawk");
-  await speakOver("seg8", "Mimi", "Now the parrot has YOUR card! It says your name is... Pizza?! Is that you? Tell Mr Smith: That's me!", "mimi-thatme-ask", 6.5, 8.5);
+  await playNative("seg8thatme", "Mimi", "Now the parrot has YOUR card! It says your name is... Pizza?! Is that you? Tell Mr Smith: That's me!");
   await childTurn("thatme");
 
   /* 5 · 双胞胎词卡（错词进封印本） */
-  await playSegment("seg9", [
-    { who: "Peter", text: "Look! This is my brother! Same birthday, same face!", audio: "peter-twin-intro", delay: 200 }
-  ]);
-  await speakOver("seg9", "Peter", "He is my...? What is the word? Help me!", "peter-twin-ask", 0.3, 4.6);
+  await playNative("seg9", "Peter", "Look! This is my brother! Same birthday, same face!", { caps: [[0.1, "Peter", "Look! This is my brother! Same birthday, same face!"], [5.3, "Peter", "He is my...? What is the word? Help me!"]] });
   await childTurn("twin");
 
   /* 6 · 乐队 + 吉他词卡 */
-  await playSegment("seg10", [
-    { who: "Lulu", text: "I play the guitar in the school...? What's the word?", audio: "lulu-band-ask", delay: 4400 }
-  ]);
+  await playNative("seg10", "Lulu", "I play the guitar in the school...? What's the word?", { until: 4.8 });
   await childTurn("band");
-  await speakOver("seg10", "Lulu", "And what do I play? Look!", "lulu-guitar-ask", 4.5, 6.5);
+  await playNative("seg10", "Lulu", "And what do I play? Look!", { from: 7.0, until: 9.3 });
   await childTurn("guitar");
 
   /* 7 · 最后两张词卡：网球 + 爱好 */
-  await speakOver("seg8", "Mimi", "One more card! Lulu's favourite sport — she is holding a racket! What is it?", "mimi-tennis-ask", 6.5, 8.5);
+  await playNative("seg8tennis", "Mimi", "One more card! Lulu's favourite sport — she is holding a racket! What is it?");
   await childTurn("tennis");
-  await speakOver("seg8", "Mimi", "Last card! The card asks: What do you like doing? That is your...?", "mimi-hobby-ask", 6.5, 8.5);
+  await playNative("seg8hobby", "Mimi", "Last card! The card asks: What do you like doing? That is your...?");
   await childTurn("hobby");
 
   /* 8 · Mr Smith 盖章认证 + 第 2 枚贴纸 */
-  await playSegment("seg11", [
-    { who: "Mr Smith", text: "Wonderful! Every name is safe. You are a Name Hero!", audio: "smith-stamp-line", delay: 4000 }
-  ]);
-  await speakOver("seg11", "Mimi", "You did it! You saved ALL the names!", "mimi-act2-end", 4.2, 6.0);
+  await playNative("seg11", "Mr Smith", "Wonderful! Every name is safe. You are a Name Hero!", { caps: [[1.2, "Mr Smith", "Wonderful! Every name is safe. You are a Name Hero!"], [5.6, "Mimi", "You did it! You saved ALL the names!"]] });
   await awardSticker2();
   confetti();
   pop("名字保卫战胜利 🛡️");
