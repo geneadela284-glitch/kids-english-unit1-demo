@@ -39,7 +39,9 @@
   }
   #homeBtn:active { background:#256b4d; transform:scale(.94); box-shadow:0 1px 0 #1e5c46, 0 1px 3px rgba(0,0,0,.18); }
   #homeBtn:focus-visible { outline:3px solid #ffd77a; outline-offset:2px; }
-  #ttlMain { flex:1; min-width:0; text-align:center; }
+  #ttlMain { flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
+  #settingsBtn { flex:none; border:2px solid #d9cba6; background:#fff; color:#5c6b73; font-size:12px; font-weight:800; border-radius:999px; padding:4px 10px; cursor:pointer; }
+  #settingsBtn:active { background:#f0e4c8; }
   #sealBadge { color:#c0392b; }
   .card {
     margin-top:6px; display:flex; gap:6px;
@@ -55,9 +57,12 @@
   .slot.helped { border-color:#7fc8a9; }
   /* 舞台：视频池双层轮换 */
   .stage { position:relative; flex:1; background:#000; overflow:hidden; }
+  /* v26：视频源 672x1344 固定 1:2，舞台只改排版——视频按 1:2 整帧显示（contain，不裁不拉伸），
+     高度占满舞台、宽度按比例来，margin:auto 居中（不用 translate，免得被 breathe 的 transform 覆盖） */
   .stage video {
-    position:absolute; inset:0; width:100%; height:100%;
-    object-fit:cover; opacity:0; z-index:1; visibility:hidden;
+    position:absolute; top:0; bottom:0; left:0; right:0; margin:auto;
+    height:100%; width:auto; max-width:100%; aspect-ratio:1/2;
+    object-fit:contain; opacity:0; z-index:1; visibility:hidden;
     transition:opacity .18s ease, visibility 0s linear .18s;
     pointer-events:none;
   }
@@ -85,7 +90,7 @@
   }
   /* 电影字幕条 */
   .caption {
-    position:absolute; left:0; right:0; bottom:0; z-index:4;
+    position:absolute; left:0; right:0; margin:0 auto; max-width:min(100%, max(220px, calc((100dvh - 170px) / 2))); bottom:0; z-index:4;
     padding:26px 16px 12px;
     background:linear-gradient(transparent, rgba(10,18,15,.78) 45%);
     color:#fff; opacity:0; transition:opacity .3s; pointer-events:none;
@@ -99,7 +104,7 @@
   .turn {
     position:absolute; left:0; right:0; bottom:0; z-index:7;
     background:linear-gradient(transparent, rgba(253,248,236,.97) 22%);
-    padding:30px 14px 12px; transform:translateY(110%); transition:transform .45s cubic-bezier(.2,.9,.25,1);
+    padding:16px 14px 12px; transform:translateY(110%); transition:transform .45s cubic-bezier(.2,.9,.25,1);
     pointer-events:none; /* 2026-11-27 第四轮：面板未滑入时不可点——旧版滑出 450ms 里仍能点到上一回合的词块，
       点进 built 的句子会被下一回合的 childTurn 清掉，「说好了！」就变灰点不了；滑入动画里点到的已是新词块，无妨 */
     /* 2026-11-26 第三轮：面板内容超出舞台时（矮视口/拼句展开），滚轮与触摸都能在面板内滚动，
@@ -197,7 +202,9 @@
   .chips { margin-top:10px; display:none; }
   .chips.show { display:block; }
   .chips .lbl { font-size:12px; color:#7a6a45; margin-bottom:6px; }
-  .chiprow { display:flex; flex-wrap:wrap; gap:7px; }
+  .chiprow { display:flex; flex-wrap:nowrap; gap:7px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+  .chiprow .chip { flex:none; }
+  .chips-toggle { margin-top:8px; }
   .chip {
     background:#fff; border:2px solid #1e9e75; color:#1e5c46; font-weight:700;
     font-size:15px; padding:7px 13px; border-radius:999px; cursor:pointer;
@@ -401,13 +408,27 @@
   .famcard { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0; }
   .famcard .slot { flex:1; min-width:90px; }
   .famcard .slot .v { font-size:18px; }
+  /* v26：书本主页封面（书名只一句，不堆副标题） */
+  .book-cover { width:100%; background:linear-gradient(160deg,#2e7d5b,#1e5c46); border:3px solid #ffd77a; border-radius:14px; padding:22px 14px; margin:8px 0 6px; box-shadow:0 6px 18px rgba(0,0,0,.35); text-align:center; }
+  .book-cover-title { font-size:22px; font-weight:900; color:#fff; line-height:1.4; text-shadow:0 2px 6px rgba(0,0,0,.35); }
+  /* v26：翻书过场遮罩层（独立层，只做视觉过场，不动 veil 的 hidden 逻辑；只用 transform/opacity，-webkit 前缀＋will-change，iOS 顺滑） */
+  .pageflip { position:absolute; inset:0; z-index:60; perspective:900px; -webkit-perspective:900px; pointer-events:none; background:rgba(29,43,38,.18); }
+  .pageflip.show { pointer-events:auto; }
+  .flip-page { position:absolute; inset:0; background:linear-gradient(105deg,#fdf8ec 88%,#e9dcbd 100%); transform-origin:left center; -webkit-transform-origin:left center; will-change:transform,opacity; box-shadow:8px 0 24px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; border-right:4px solid #d9cba6; }
+  .flip-title { font-size:20px; font-weight:900; color:#1e5c46; }
+  .flip-page.fwd { animation:flipFwd .7s ease-in-out forwards; -webkit-animation:flipFwd .7s ease-in-out forwards; }
+  .flip-page.back { animation:flipBack .7s ease-in-out forwards; -webkit-animation:flipBack .7s ease-in-out forwards; }
+  @keyframes flipFwd { 0%{transform:rotateY(0deg); opacity:1;} 100%{transform:rotateY(-165deg); opacity:0;} }
+  @-webkit-keyframes flipFwd { 0%{-webkit-transform:rotateY(0deg); opacity:1;} 100%{-webkit-transform:rotateY(-165deg); opacity:0;} }
+  @keyframes flipBack { 0%{transform:rotateY(-165deg); opacity:0;} 100%{transform:rotateY(0deg); opacity:1;} }
+  @-webkit-keyframes flipBack { 0%{-webkit-transform:rotateY(-165deg); opacity:0;} 100%{-webkit-transform:rotateY(0deg); opacity:1;} }
 </style>
 </head>
 <body>
 <div class="app">
   <button class="audioretry hidden" id="audioRetry">🔇 刚才那句没出声，点一下重听</button>
   <div class="topbar">
-    <div class="ttl"><button id="homeBtn">🏠 主菜单</button><span id="ttlMain">开学第一天 · 第 1 集 <small>七上 Unit 1《You and Me》第一幕</small></span><button id="bookBtn">📖 贴纸册<span id="sealBadge"></span></button></div>
+    <div class="ttl"><button id="homeBtn">🏠 主菜单</button><span id="ttlMain">📖 少儿英语 · 课文大冒险</span><button id="settingsBtn" aria-label="设置">⚙️ 设置</button><button id="bookBtn">📖 贴纸册<span id="sealBadge"></span></button></div>
     <div class="card" id="unit1Card">
       <div class="slot" id="slot-name"><div class="k">NAME 名字</div><div class="v">?</div></div>
       <div class="slot" id="slot-age"><div class="k">AGE 年龄</div><div class="v">?</div></div>
@@ -432,9 +453,10 @@
       <div class="slot" id="sch-week"><div class="k">SCHOOL WEEK 校园一周</div><div class="v">?</div></div>
       <div class="slot" id="sch-penpal"><div class="k">PEN PAL 笔友卡</div><div class="v">?</div></div>
     </div>
-    <div class="volrow" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="150" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span><button class="zhtoggle" id="zhToggle" role="switch" aria-checked="true" aria-label="中文释义开关"><span>中文</span><span class="zh-track"><span class="zh-knob"></span></span></button></div>
+    <div class="volrow hidden" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="150" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span><button class="zhtoggle" id="zhToggle" role="switch" aria-checked="true" aria-label="中文释义开关"><span>中文</span><span class="zh-track"><span class="zh-knob"></span></span></button></div>
   </div>
 
+  <div class="pageflip hidden" id="pageFlip" aria-hidden="true"><div class="flip-page" id="flipPage"><div class="flip-title">📖 少儿英语 · 课文大冒险</div></div></div>
   <div class="stage" id="stage">
     <div id="pool"></div>
     <div class="stageloading hidden" id="stageLoading">正在加载…</div>
@@ -462,6 +484,7 @@
       </div>
       <div class="volbar" id="volBar"><i id="volFill"></i></div>
       <div class="micdiag" id="micDiag"></div>
+      <button class="btn ghost chips-toggle" id="chipsToggle">📝 单词收藏 ▾</button>
       <div class="chips" id="chips">
         <div class="lbl">说不出来？点一点，把句子拼出来 👇</div>
         <div class="chiprow" id="chipRow"></div>
@@ -547,13 +570,10 @@
     <div class="veil" id="startVeil">
       <h1 id="startTitle">🎬 开学第一天 · 第 1 集</h1>
       <p id="startDesc">Mimi 老师和新同学都在校门口等你。<br>动画演到你的台词会停下来——开口说，剧情才继续！<br>先帮谁、集贴纸，都由你决定。</p>
+      <div class="book-cover"><div class="book-cover-title">📖 少儿英语 · 课文大冒险</div></div>
       <div class="chapter-pick" id="chapterPick">
-        <div class="chapter-ttl">选一节课 · CHOOSE A LESSON</div>
-        <button class="chapter-card sel" id="chUnit1"><span class="ch-emoji">🏫</span><span class="ch-name">Unit 1 · 开学第一天</span><span class="ch-sub">You and Me · 自我介绍</span></button>
-        <button class="chapter-card" id="chUnit2"><span class="ch-emoji">👨‍👩‍👧</span><span class="ch-name">Unit 2 · 家庭照片日</span><span class="ch-sub">We're Family! · 全家福侦探社</span></button>
-      <button class="chapter-card" id="chUnit3"><span class="ch-emoji">🗺️</span><span class="ch-name">Unit 3 · 校园参观日</span><span class="ch-sub">My School · 藏宝图大冒险</span></button>
       <div class="course-index" id="courseIndex">
-        <div class="chapter-ttl">📚 课程索引 · ALL LESSONS</div>
+        <div class="chapter-ttl">📚 目录 · CONTENTS</div>
         <button class="idx-row" data-unit="1"><span class="idx-main"><span class="idx-name">Unit 1 · 开学第一天</span><span class="idx-acts">第一幕 · 自我介绍 ／ 第二幕 · 名字保卫战</span></span><span class="idx-prog"><span class="idx-count" data-prog="1">0/13</span><span class="idx-status st-todo" data-status="1">可进</span></span></button>
         <button class="idx-row" data-unit="2"><span class="idx-main"><span class="idx-name">Unit 2 · 家庭照片日</span><span class="idx-acts">第一幕 · 全家福侦探社 ／ 第二幕 · 家庭树开花了</span></span><span class="idx-prog"><span class="idx-count" data-prog="2">0/14</span><span class="idx-status st-todo" data-status="2">可进</span></span></button>
         <button class="idx-row" data-unit="3"><span class="idx-main"><span class="idx-name">Unit 3 · 校园参观日</span><span class="idx-acts">第一幕 · 藏宝图大冒险 ／ 第二幕 · 周一升旗与一封邮件</span></span><span class="idx-prog"><span class="idx-count" data-prog="3">0/14</span><span class="idx-status st-todo" data-status="3">可进</span></span></button>
@@ -682,7 +702,8 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v25"; /* 第二十四轮：存档改成整门课一个共用存档 kidsEnglish.v1——units 分节＋封印本／贴纸／当前单元／音量共用，旧键首次加载迁入，家长报告显示整门课总进度；补：回主菜单（顶栏退出＋各结束菜单），退出不丢进度 */
+const BUILD_VERSION = "v26"; /* v26：书本主页（封面＋一张目录表，删三张大卡）＋翻书过场＋课内视频按 1:2 整帧显示（contain，不裁不拉伸；只改排版，不动任何视频文件） */
+const BOOK_TITLE = "📖 少儿英语 · 课文大冒险"; /* v26：书本主页——顶栏在主页只显示书名 */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
    是动态拼接的，单独走正则取名字填进中文句。句型骨架按回合 key 查 ZH_FRAME；游戏词按英文查 WORD_ZH。 */
@@ -1539,6 +1560,35 @@ for (const k in SEGFILES) vids[k] = stageVid;
    不恢复到刷新前的进行中位置。存档（localStorage 贴纸／封印本、IndexedDB 家长
    报告）一律不动，只复位界面与当节课流程。另补 pageshow：bfcache 恢复时脚
    本不重跑，靠它复位。 */
+/* v26：翻书过场——独立遮罩层动画（只 transform/opacity），不碰 veil 的 hidden 逻辑；
+   进课 fwd、回主页 back，约 0.7 秒；动画中途再点也不卡死（flipping 守卫直接放行）。 */
+let flipping = false;
+function flipPage(dir) {
+  return new Promise(res => {
+    const ov = $("pageFlip"), pg = $("flipPage");
+    if (!ov || !pg || flipping) { res(); return; }
+    flipping = true;
+    ov.classList.remove("hidden"); ov.classList.add("show");
+    pg.classList.remove("fwd", "back"); void pg.offsetWidth;
+    pg.classList.add(dir === "back" ? "back" : "fwd");
+    setTimeout(() => {
+      ov.classList.add("hidden"); ov.classList.remove("show");
+      pg.classList.remove("fwd", "back"); flipping = false; res();
+    }, 720);
+  });
+}
+/* v26：资料卡全空（值全是 "?"）就整行隐藏；孩子填过信息后再显示已填的值。
+   只管本单元的卡（其它单元的卡本来就藏着，不动）。 */
+function refreshInfoCards() {
+  const active = currentUnit === 3 ? ["schoolCard", "penpalCard"] : currentUnit === 2 ? ["famCard"] : ["unit1Card"];
+  ["unit1Card", "famCard", "schoolCard", "penpalCard"].forEach(id => {
+    const el = $(id); if (!el) return;
+    if (active.indexOf(id) === -1) { el.classList.add("hidden"); return; }
+    const vs = Array.from(el.querySelectorAll(".v"));
+    const empty = vs.length > 0 && vs.every(v => { const t = (v.textContent || "").trim(); return t === "?" || t === ""; });
+    el.classList.toggle("hidden", empty);
+  });
+}
 function resetVeilsToStart() {
   $("startVeil").classList.remove("hidden");
   ["endVeil", "endVeil2", "endVeilU3", "endVeilU3b", "act2LoadVeil"].forEach(id => $(id).classList.add("hidden"));
@@ -1551,6 +1601,8 @@ function resetVeilsToStart() {
   try { stageVid.pause(); } catch (e) {}
   stageVid.classList.remove("on");
   try { stageVid.currentTime = 0; } catch (e) {}
+  if ($("ttlMain")) $("ttlMain").textContent = BOOK_TITLE; /* v26：回初始菜单顶栏只显示书名 */
+  try { refreshInfoCards(); } catch (e) {}
 }
 window.addEventListener("pageshow", e => { if (e.persisted) resetVeilsToStart(); });
 /* v24 补：回主菜单——顶栏 🏠 主菜单（课中退出）或各结束菜单“回主菜单”。
@@ -1561,9 +1613,10 @@ window.addEventListener("pageshow", e => { if (e.persisted) resetVeilsToStart();
    （playNative／speakOver 停住不返回，childTurn／runGame／childChoice
    见到开始界面亮着便停住），不再把声音或画面带回主菜单。 */
 let lessonGen = 0;
-function goHome() {
+async function goHome() {
   lessonGen++;
   act2WaitToken++; /* 第二幕等待中的 playAct2／playU2Act2／playU3Act2 到此作废 */
+  const flipP = flipPage("back"); /* v26：回主页反向翻回（先起动画，幕的切换在遮罩下完成） */
   try { teardownMic(); } catch (e) {}
   try { silenceOutputs(); } catch (e) {}
   try { stopRepAudio(); } catch (e) {}
@@ -1575,6 +1628,7 @@ function goHome() {
   hideStageLoading();
   if (currentUnit === 1) exitAct2Chrome(); /* 第二幕顶栏（点名／全名…）复位回第一幕 */
   selectChapter(store.currentUnit); /* 刷新开始界面：标题／章节卡／开始按钮跟当前单元走 */
+  await flipP;
 }
 /* 过渡保护窗（2026-11-27 第五轮）：切段淡变与看门狗硬恢复、后台下载在此窗内让路 */
 let transitionUntil = 0;
@@ -2676,6 +2730,7 @@ function lightSlot(key, value, helped) {
   s.classList.add("on");
   if (helped) s.classList.add("helped");
   s.querySelector(".v").textContent = value;
+  try { refreshInfoCards(); } catch (e) {}
 }
 function pop(text) {
   const p = $("pop");
@@ -4421,6 +4476,7 @@ function micFailLoud(msg) {
 /* （旧 SpeechRecognition 路径已于 2026-11-24 整段移除，见下方录音转写模块） */
 /* 点一下回合说明也能展开拼句兜底 */
 $("turnHint").onclick = () => chipsEl.classList.toggle("show");
+$("chipsToggle").onclick = () => { const open = chipsEl.classList.toggle("show"); $("chipsToggle").textContent = open ? "📝 单词收藏 ▴" : "📝 单词收藏 ▾"; }; /* v26：单词卡可收起（默认展开逻辑在 childTurn 里不动） */
 /* ---------- 分支：先帮谁，孩子说了算 ---------- */
 let choiceResolve = null;
 function childChoice(opts) {
@@ -4985,6 +5041,7 @@ function renderBook() {
 }
 $("bookBtn").onclick = () => { renderBook(); $("book").classList.remove("hidden"); };
 $("homeBtn").onclick = goHome; /* v24 补：顶栏回主菜单（课中退出） */
+$("settingsBtn").onclick = () => { const r = $("volRow"); if (r) r.classList.toggle("hidden"); }; /* v26：⚙️ 设置默认收起音量＋中文，课内顶栏也能点到；功能本身不动 */
 $("bookClose").onclick = () => $("book").classList.add("hidden");
 
 /* ---------- 家长报告：词条级掌握情况 + 孩子原声（只存本机） ----------
@@ -5253,11 +5310,13 @@ async function playAct1() {
   $("endVeil").classList.add("hidden");
   $("endVeil2").classList.add("hidden"); /* v21：回第一幕也要收第二幕结束菜单 */
   $("act2LoadVeil").classList.add("hidden"); /* v21：防加载幕残留 */
+  $("ttlMain").innerHTML = ACT1_TTL; /* v26：课内顶栏显示当前课名（一行）；主页仍只显示书名（selectChapter 管） */
   ["name", "age", "from", "class"].forEach(k => {
     const s = $("slot-" + k);
     s.classList.remove("on", "helped");
     s.querySelector(".v").textContent = "?";
   });
+  try { refreshInfoCards(); } catch (e) {}
   planParrot();
 
   /* 1 · Mimi 校门口迎新（配音 +150ms：等第一个张嘴动作起来） */
@@ -5301,7 +5360,9 @@ $("startBtn").onclick = async () => {
     const btn = $("startBtn");
     btn.disabled = true;
     btn.textContent = "准备中…";
+    const flipP = flipPage("fwd"); /* v26：进课翻一页（与 primeMedia 并行跑，unlock 已在手势同步段里做完） */
     await primeMedia();
+    await flipP;
     if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
     btn.disabled = false;
     btn.textContent = "开始上课 · Unit 3";
@@ -5314,7 +5375,9 @@ $("startBtn").onclick = async () => {
     const btn = $("startBtn");
     btn.disabled = true;
     btn.textContent = "准备中…";
+    const flipP = flipPage("fwd"); /* v26：进课翻一页 */
     await primeMedia();
+    await flipP;
     if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
     btn.disabled = false;
     btn.textContent = "开始上课 · Unit 2";
@@ -5326,7 +5389,9 @@ $("startBtn").onclick = async () => {
   const btn = $("startBtn");
   btn.disabled = true;
   btn.textContent = "准备中…";
+  const flipP = flipPage("fwd"); /* v26：进课翻一页 */
   await primeMedia();     /* 分批唤醒解码器，消除真机首播延迟（不再一次全点火） */
+  await flipP;
   if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
   btn.disabled = false;
   btn.textContent = "开始上课";
@@ -5342,7 +5407,7 @@ $("gameReplayBtn").onclick = async () => {
 };
 
 /* ---------- 第二幕：名字保卫战（教室 · Mr Smith 点名 → 鹦鹉大闹 → 裁判判罚） ---------- */
-const ACT1_TTL = "开学第一天 · 第 1 集 <small>七上 Unit 1《You and Me》第一幕</small>";
+const ACT1_TTL = "开学第一天 · 第 1 集"; /* v26：顶栏标题只留一行（单元名＋集数），幕名收进课内（开始界面／资料卡标签） */
 const ACT1_SLOTS = { name: "NAME 名字", age: "AGE 年龄", from: "FROM 来自", class: "CLASS 班级" };
 function setSlots(labels, ttl) {
   $("ttlMain").innerHTML = ttl;
@@ -5353,10 +5418,11 @@ function setSlots(labels, ttl) {
     s.querySelector(".k").textContent = labels[k];
     s.querySelector(".v").textContent = "?";
   }
+  try { refreshInfoCards(); } catch (e) {}
 }
 function enterAct2Chrome() {
   setSlots({ name: "ROLL CALL 点名", age: "FULL NAME 全名", from: "THAT'S ME 是我", class: "WORD BATTLE 词卡战" },
-    "开学第一天 · 第 2 集 <small>七上 Unit 1《You and Me》第二幕 · 名字保卫战</small>");
+    "开学第一天 · 第 1 集");
 }
 function exitAct2Chrome() { setSlots(ACT1_SLOTS, ACT1_TTL); }
 let act2WaitToken = 0;
@@ -5477,8 +5543,8 @@ $("act2GameBtn").onclick = async () => {
 $("homeBtn2").onclick = goHome; /* v24 补：第二幕结束菜单回主菜单 */
 
 /* ================= v23 Unit 2《家庭照片日》 ================= */
-const U2_ACT1_TTL = "家庭照片日 · 第 2 集 <small>七上 Unit 2《We're Family!》第一幕 · 全家福侦探社</small>";
-const U2_ACT2_TTL = "家庭照片日 · 第 2 集 <small>七上 Unit 2《We're Family!》第二幕 · 家庭树开花了</small>";
+const U2_ACT1_TTL = "家庭照片日 · 第 2 集";
+const U2_ACT2_TTL = "家庭照片日 · 第 2 集";
 function setFamSlots() {
   ["fam-size", "fam-photo", "fam-members"].forEach(id => {
     const s = $(id);
@@ -5486,6 +5552,7 @@ function setFamSlots() {
     s.classList.remove("on", "helped");
     s.querySelector(".v").textContent = "?";
   });
+  try { refreshInfoCards(); } catch (e) {}
 }
 function setActiveUnit(u) {
   currentUnit = u;
@@ -5524,14 +5591,13 @@ function renderIndex() {
 }
 function selectChapter(u) {
   setActiveUnit(u);
-  $("chUnit1").classList.toggle("sel", u === 1);
-  $("chUnit2").classList.toggle("sel", u === 2);
-  $("chUnit3").classList.toggle("sel", u === 3);
+  /* v26：三张大卡已删，sel 状态只剩目录行（renderIndex 管）；下面三行留空守卫，防旧引用报错 */
+  ["chUnit1", "chUnit2", "chUnit3"].forEach((id, i) => { const el = $(id); if (el) el.classList.toggle("sel", u === i + 1); });
   const btn = $("startBtn");
   if (u === 3) {
     $("startTitle").textContent = "🎬 校园参观日 · 第 3 集";
     $("startDesc").innerHTML = "Mimi 老师拿出了一张校园藏宝图——说对一个地方，地图上就亮起一颗星！<br>带新同学 Lulu 逛遍校园，再给笔友 Sam 写一封邮件！";
-    $("ttlMain").innerHTML = U3_ACT1_TTL;
+    $("ttlMain").textContent = BOOK_TITLE; /* v26：主页顶栏只显示书名，不留上节课幕名 */
     $("famCard").classList.add("hidden");
     $("unit1Card").classList.add("hidden"); /* v25c：U3 顶栏不显示 U1 的名字卡 */
     $("schoolCard").classList.remove("hidden");
@@ -5544,7 +5610,7 @@ function selectChapter(u) {
   } else if (u === 2) {
     $("startTitle").textContent = "🎬 家庭照片日 · 第 2 集";
     $("startDesc").innerHTML = "Mimi 老师的家庭照片日到了——照片全糊了！<br>当一回小侦探，把照片里的人都找出来，照片就会变清晰！<br>再去家庭树上找叶子，赶在 Inchy 吃掉它们之前！";
-    $("ttlMain").innerHTML = U2_ACT1_TTL;
+    $("ttlMain").textContent = BOOK_TITLE; /* v26：主页顶栏只显示书名 */
     $("famCard").classList.remove("hidden");
     $("unit1Card").classList.add("hidden"); /* v25c：U2 顶栏不显示 U1 的名字卡 */
     $("schoolCard").classList.add("hidden");
@@ -5557,7 +5623,7 @@ function selectChapter(u) {
   } else {
     $("startTitle").textContent = "🎬 开学第一天 · 第 1 集";
     $("startDesc").innerHTML = "Mimi 老师和新同学都在校门口等你。<br>动画演到你的台词会停下来——开口说，剧情才继续！<br>先帮谁、集贴纸，都由你决定。";
-    $("ttlMain").innerHTML = ACT1_TTL;
+    $("ttlMain").textContent = BOOK_TITLE; /* v26：主页顶栏只显示书名 */
     $("famCard").classList.add("hidden");
     $("unit1Card").classList.remove("hidden");
     $("schoolCard").classList.add("hidden");
@@ -5568,12 +5634,11 @@ function selectChapter(u) {
     else { btn.disabled = true; btn.textContent = "第一课还没装好"; }
   }
   renderBook();
+  try { refreshInfoCards(); } catch (e) {}
   renderIndex(); /* v25b：切单元时同步课程索引进度／状态／选中行 */
 }
-$("chUnit1").onclick = () => selectChapter(1);
-$("chUnit2").onclick = () => selectChapter(2);
-$("chUnit3").onclick = () => selectChapter(3);
-document.querySelectorAll(".idx-row").forEach(r => { r.onclick = () => selectChapter(+r.dataset.unit); }); /* v25b：点索引行进课，与卡片同一入口 */
+/* v26：三张大卡已删，目录行是唯一进课入口：先翻一页，再切单元（动画只是遮罩层，不碰课逻辑） */
+document.querySelectorAll(".idx-row").forEach(r => { r.onclick = async () => { await flipPage("fwd"); selectChapter(+r.dataset.unit); }; });
 renderIndex(); /* v25b：开机首绘索引（selectChapter 在 6133 行也会再调一次） */
 
 /* Unit 2 加载门与后台装载（仿 ensureFirstRoundMedia / startLoading） */
@@ -5886,8 +5951,8 @@ window.addEventListener("pageshow", e => { if (e.persisted) { $("endVeilU2").cla
 
 
 /* ================= v25 Unit 3《校园参观日 · My School》 ================= */
-const U3_ACT1_TTL = "校园参观日 · 第 3 集 <small>七上 Unit 3《My School》第一幕 · 藏宝图大冒险</small>";
-const U3_ACT2_TTL = "校园参观日 · 第 3 集 <small>七上 Unit 3《My School》第二幕 · 周一升旗与一封邮件</small>";
+const U3_ACT1_TTL = "校园参观日 · 第 3 集";
+const U3_ACT2_TTL = "校园参观日 · 第 3 集";
 function setSchoolSlots() {
   ["sch-whiteboard", "sch-hall", "sch-gym", "sch-corner", "sch-field", "sch-desks", "sch-locker", "sch-week", "sch-penpal"].forEach(id => {
     const s = $(id);
@@ -5895,6 +5960,7 @@ function setSchoolSlots() {
     s.classList.remove("on", "helped");
     s.querySelector(".v").textContent = "?";
   });
+  try { refreshInfoCards(); } catch (e) {}
 }
 
 /* Unit 3 加载门与后台装载（仿 ensureU2FirstRoundMedia / startU2Loading） */
