@@ -601,7 +601,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v23"; /* 第二十三轮：Unit 2 接线——家庭照片日《We're Family!》两幕 44 段原生视频＋章节选择＋Ep2 独立存档；Unit 1 一字不动 */
+const BUILD_VERSION = "v24"; /* 第二十四轮：存档改成整门课一个共用存档 kidsEnglish.v1——units 分节＋封印本／贴纸／当前单元／音量共用，旧键首次加载迁入，家长报告显示整门课总进度 */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
    是动态拼接的，单独走正则取名字填进中文句。句型骨架按回合 key 查 ZH_FRAME；游戏词按英文查 WORD_ZH。 */
@@ -894,23 +894,88 @@ const IS_IOS = (() => {
 window.__isIOS = IS_IOS;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- 存档：贴纸 + 封印本（localStorage，刷新不丢） ---------- */
-const SAVE_KEY_U1 = "kidsEnglishEp1.v1";
-const SAVE_KEY_U2 = "kidsEnglishEp2.v1";
-let SAVE_KEY = SAVE_KEY_U1; /* v23：双存档——Unit 1 / Unit 2 各自进度、贴纸、封印本、家长报告互不干扰 */
-let save = loadSave();
-let saveU1 = save, saveU2 = loadSaveKey(SAVE_KEY_U2); /* v23：两单元存档各持一份引用，切换只改指针 */
-function loadSave() { return loadSaveKey(SAVE_KEY); }
-function loadSaveKey(key) {
+/* ---------- 存档：整门课一个共用存档（localStorage，刷新不丢） ----------
+   v24：单键 kidsEnglish.v1 存整门课——units 按单元分节（任务掌握 turns、
+   抢答最佳 best），sealedBook（封印本）／stickers（贴纸）／currentUnit
+   （当前单元）／volume（音量）整门课共用。家长报告读共用存档，显示整门
+   课总进度。旧键 kidsEnglishEp1.v1／kidsEnglishEp2.v1 首次加载时迁入，
+   迁完保留旧键不动（不删，防回滚），迁移日志写 console。 */
+const SAVE_KEY = "kidsEnglish.v1";
+const SAVE_KEY_U1 = "kidsEnglishEp1.v1"; /* 旧键，仅迁移用 */
+const SAVE_KEY_U2 = "kidsEnglishEp2.v1"; /* 旧键，仅迁移用 */
+function blankUnit() { return { turns: {}, best: 0 }; }
+function loadStore() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); } catch (e) { s = {}; }
+  const store = {
+    v: 1,
+    currentUnit: (s.currentUnit === 2) ? 2 : 1,
+    volume: (typeof s.volume === "number" && isFinite(s.volume) && s.volume >= 0 && s.volume <= 1.5) ? s.volume : 1,
+    units: {
+      unit1: (s.units && s.units.unit1) ? { turns: s.units.unit1.turns || {}, best: s.units.unit1.best || 0 } : blankUnit(),
+      unit2: (s.units && s.units.unit2) ? { turns: s.units.unit2.turns || {}, best: s.units.unit2.best || 0 } : blankUnit()
+    },
+    sealedBook: s.sealedBook || {},
+    stickers: Object.assign({ u1s1: false, u1s2: false, u2s1: false, u2s2: false }, s.stickers || {})
+  };
+  /* 迁移：旧键有数据，把旧进度迁进共用存档（只补新键里没有的部分，新进度优先） */
+  const migrated = [];
+  [["unit1", SAVE_KEY_U1, "u1"], ["unit2", SAVE_KEY_U2, "u2"]].forEach(function (row) {
+    const uk = row[0], oldKey = row[1], pfx = row[2];
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(oldKey) || "null"); } catch (e) { o = null; }
+    if (!o) return;
+    const u = store.units[uk];
+    if (o.turns) {
+      let n = 0;
+      Object.keys(o.turns).forEach(function (k) { if (!u.turns[k]) { u.turns[k] = o.turns[k]; n++; } });
+      if (n) migrated.push(uk + ".turns(" + n + ")");
+    }
+    if (o.best && o.best > (u.best || 0)) { u.best = o.best; migrated.push(uk + ".best"); }
+    if (o.seal) {
+      let n = 0;
+      Object.keys(o.seal).forEach(function (id) { if (!store.sealedBook[id]) { store.sealedBook[id] = o.seal[id]; n++; } });
+      if (n) migrated.push(uk + ".seal(" + n + ")");
+    }
+    if (o.sticker1 && !store.stickers[pfx + "s1"]) { store.stickers[pfx + "s1"] = true; migrated.push(uk + ".sticker1"); }
+    if (o.sticker2 && !store.stickers[pfx + "s2"]) { store.stickers[pfx + "s2"] = true; migrated.push(uk + ".sticker2"); }
+  });
+  /* 音量旧键 kidsEnglishVol 也迁入（只在新键没有 volume 时） */
+  if (s.volume === undefined) {
+    try {
+      const ov = parseFloat(localStorage.getItem("kidsEnglishVol") || "");
+      if (isFinite(ov) && ov >= 0 && ov <= 1.5) { store.volume = ov; migrated.push("volume"); }
+    } catch (e) {}
+  }
+  if (migrated.length) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(store)); } catch (e) {}
+    try { console.log("[v24 migrate] kidsEnglish.v1 <- " + migrated.join(", ") + "（旧键已保留，未删）"); } catch (e) {}
+  }
+  return store;
+}
+let store = loadStore();
+/* 兼容层：save / saveU1 / saveU2 仍指向当前单元节；seal 挂共享封印本；
+   sticker1／sticker2 用 getter／setter 读写共用 stickers，旧代码不用改 */
+let saveU1 = store.units.unit1, saveU2 = store.units.unit2;
+saveU1.seal = store.sealedBook; saveU2.seal = store.sealedBook;
+[["u1", saveU1], ["u2", saveU2]].forEach(function (row) {
+  const pfx = row[0], u = row[1];
+  Object.defineProperty(u, "sticker1", { get: function () { return store.stickers[pfx + "s1"]; }, set: function (v) { store.stickers[pfx + "s1"] = !!v; }, enumerable: true, configurable: true });
+  Object.defineProperty(u, "sticker2", { get: function () { return store.stickers[pfx + "s2"]; }, set: function (v) { store.stickers[pfx + "s2"] = !!v; }, enumerable: true, configurable: true });
+});
+let save = saveU1;
+function loadSave() { return save; }
+function loadSaveKey(key) { return key === SAVE_KEY_U2 ? saveU2 : saveU1; }
+function persist() {
   try {
-    const s = JSON.parse(localStorage.getItem(key) || "{}");
-    return { sticker1: !!s.sticker1, sticker2: !!s.sticker2, seal: s.seal || {}, best: s.best || 0, turns: s.turns || {} };
-  } catch (e) { return { sticker1: false, sticker2: false, seal: {}, best: 0, turns: {} }; }
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: 1, currentUnit: store.currentUnit, volume: store.volume,
+      units: { unit1: { turns: saveU1.turns, best: saveU1.best }, unit2: { turns: saveU2.turns, best: saveU2.best } },
+      sealedBook: store.sealedBook, stickers: store.stickers
+    }));
+  } catch (e) {}
 }
-function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
-function persistU2() { /* v23：显式写 Ep2 存档（awardStickerU2 用） */
-  try { localStorage.setItem(SAVE_KEY_U2, JSON.stringify(saveU2)); } catch (e) {}
-}
+function persistU2() { persist(); } /* v24：单键，显式写 Ep2 即写共用存档 */
 
 /* ---------- 反应变体抽取：同种反应不连着重复 ---------- */
 const reactLast = {};
@@ -1071,7 +1136,7 @@ const NATIVE_AUDIO = {
    媒体播放模式；视频与 Web Audio 输出走扬声器；再加页内音量条兜底。
    注意：桌面浏览器验不了 iOS 的通话/媒体音量分流，音量键须华哥真机验。 */
 let masterVol = 1.0; /* 课程音量条：0-1.5，默认 1.0 */
-try { const sv = parseFloat(localStorage.getItem("kidsEnglishVol") || "1"); if (isFinite(sv) && sv >= 0 && sv <= 1.5) masterVol = sv; } catch (e) {}
+masterVol = store.volume; /* v24：音量存进共用存档（旧 kidsEnglishVol 键已在 loadStore 里迁入） */
 let masterGainNode = null;
 function getMasterGain() {
   const ctx = ensureWordCtx();
@@ -1098,7 +1163,7 @@ function applyMasterVol() {
   const sync = () => {
     masterVol = (parseInt(sl.value, 10) || 100) / 100;
     if (pc) pc.textContent = sl.value + "%";
-    try { localStorage.setItem("kidsEnglishVol", String(masterVol)); } catch (e) {}
+    store.volume = masterVol; persist(); /* v24：音量写进共用存档 */
     applyMasterVol();
   };
   sl.addEventListener("input", sync);
@@ -1955,7 +2020,7 @@ const phase2 = makePhase("act2", buildJobs(ACT2_SEGS, ACT2_AUDIO, false));
 const phase3 = makePhase("u2act1", buildJobs(U2_ACT1_SEGS, U2_ACT1_AUDIO, false, U2_FIRST_ROUND_KEYS));
 const phase4 = makePhase("u2act2", buildJobs(U2_ACT2_SEGS, U2_ACT2_AUDIO, false));
 let u2Act1Ready = false, u2Act2Ready = false, u2Act2Primed = false, u2LoadingStarted = false;
-let currentUnit = 1; /* v23：当前单元（1/2），章节选择切换 */
+let currentUnit = store.currentUnit; /* v24：当前单元存进共用存档，刷新后恢复上次选的单元 */
 /* ---------- 开课门：第一回合媒体（第十轮） ----------
    真机根因（代码证实）：第一回合是 seg1 视频＋mimi-hello 配音；旧版开课按钮在
    第一阶段结算后无论失败数都放行（"大部分装好啦"），失败文件第一幕里又没有任何
@@ -4115,7 +4180,7 @@ $("gameDone").onclick = () => {
 };
 
 /* ---------- 贴纸册 + 封印本 ---------- */
-function sealedCount() { const ws = currentUnit === 2 ? WORDS_U2 : WORDS; return ws.filter(w => save.seal[w.id] && save.seal[w.id].sealed).length; }
+function sealedCount() { return Object.keys(store.sealedBook).filter(function (id) { const s = store.sealedBook[id]; return s && s.sealed; }).length; } /* v24：封印本整门课共用，徽标计全课封印数 */
 function updateSealBadge() {
   const n = sealedCount();
   $("sealBadge").textContent = n ? " · 封印 " + n : "";
@@ -4192,6 +4257,51 @@ const VoiceDB = {
         rq.onerror = () => res([]);
       } catch (e) { res([]); }
     });
+  },
+  /* v24：原声按单元分库，家长报告要读两库——keysAll 取两库并集 */
+  async keysAll() {
+    const out = new Set();
+    for (const name of ["kidsEnglishEp1", "kidsEnglishEp2"]) {
+      const ks = await VoiceDB.keysFrom(name);
+      ks.forEach(k => out.add(k));
+    }
+    return out;
+  },
+  async keysFrom(name) {
+    return new Promise(res => {
+      try {
+        if (!window.indexedDB) return res([]);
+        const rq = indexedDB.open(name, 1);
+        rq.onupgradeneeded = () => { try { rq.result.createObjectStore("voices"); } catch (e) {} };
+        rq.onsuccess = () => {
+          try {
+            const db = rq.result;
+            const g = db.transaction("voices", "readonly").objectStore("voices").getAllKeys();
+            g.onsuccess = () => { const v = g.result || []; try { db.close(); } catch (e) {} res(v); };
+            g.onerror = () => { try { db.close(); } catch (e) {} res([]); };
+          } catch (e) { res([]); }
+        };
+        rq.onerror = () => res([]);
+      } catch (e) { res([]); }
+    });
+  },
+  async getFrom(name, key) {
+    return new Promise(res => {
+      try {
+        if (!window.indexedDB) return res(null);
+        const rq = indexedDB.open(name, 1);
+        rq.onupgradeneeded = () => { try { rq.result.createObjectStore("voices"); } catch (e) {} };
+        rq.onsuccess = () => {
+          try {
+            const db = rq.result;
+            const g = db.transaction("voices", "readonly").objectStore("voices").get(key);
+            g.onsuccess = () => { const v = g.result || null; try { db.close(); } catch (e) {} res(v); };
+            g.onerror = () => { try { db.close(); } catch (e) {} res(null); };
+          } catch (e) { res(null); }
+        };
+        rq.onerror = () => res(null);
+      } catch (e) { res(null); }
+    });
   }
 };
 const REPORT_ITEMS = [
@@ -4219,7 +4329,11 @@ function stopRepAudio() {
   if (repAudioURL) { try { URL.revokeObjectURL(repAudioURL); } catch (e) {} repAudioURL = null; }
 }
 async function playRepVoice(key, btn) {
-  const blob = await VoiceDB.get(key);
+  let blob = await VoiceDB.get(key);
+  if (!blob) { /* v24：原声按单元分库，当前库没有就去另一库找 */
+    const other = VoiceDB.dbName === "kidsEnglishEp1" ? "kidsEnglishEp2" : "kidsEnglishEp1";
+    blob = await VoiceDB.getFrom(other, key);
+  }
   if (!blob) { if (btn) btn.textContent = "▶ 没存下"; return; }
   const a = getRepAudio();
   if (repAudioURL) { try { URL.revokeObjectURL(repAudioURL); } catch (e) {} }
@@ -4245,37 +4359,37 @@ const REPORT_ITEMS_U2 = [
   { key: "different", act: 2, en: "We are all different, but we have a lot of fun together.", zh: "全课收束句（分两段说）" }
 ];
 async function renderReport() {
-  const voiceKeys = new Set(await VoiceDB.keys());
+  const voiceKeys = await VoiceDB.keysAll(); /* v24：两库并集，整门课的原声都能回放 */
   const stCls = r => !r ? "st-none" : r.rank >= 4 ? "st-good" : r.rank >= 2 ? "st-mid" : "st-low";
-  let done = 0, clean = 0;
-  /* v23：报告按当前单元走（任务表／存档／词表） */
-  const items = currentUnit === 2 ? REPORT_ITEMS_U2 : REPORT_ITEMS;
-  const sv = currentUnit === 2 ? saveU2 : saveU1;
-  const ws = currentUnit === 2 ? WORDS_U2 : WORDS;
-  const rowFor = it => {
+  let done = 0, clean = 0, total = 0;
+  const rowFor = (sv, it) => {
     const r = sv.turns[it.key];
     if (r) { done++; if (r.rank >= 4) clean++; }
+    total++;
     return "<div class='rep-row' data-key='" + it.key + "'><div class='rep-main'><div class='rep-en'>" + it.en + "</div><div class='rep-zh'>" + it.zh + "</div></div>" +
       "<span class='rep-status " + stCls(r) + "'>" + (r ? r.label : "还没练到") + "</span>" +
       (voiceKeys.has(it.key) ? "<button class='rep-play' data-k='" + it.key + "'>▶ 原声</button>" : "") + "</div>";
   };
-  const sec1 = currentUnit === 2 ? "🎬 第一幕 · 全家福侦探社" : "🎬 第一幕 · 自我介绍";
-  const sec2 = currentUnit === 2 ? "🎬 第二幕 · 家庭树开花了" : "🎬 第二幕 · 名字保卫战";
-  let html = "<div class='rep-sec'>" + sec1 + "</div>" + items.filter(i => i.act === 1).map(rowFor).join("");
-  html += "<div class='rep-sec'>" + sec2 + "</div>" + items.filter(i => i.act === 2).map(rowFor).join("");
-  html += "<div class='rep-sec'>📕 封印本（听音抢答里认错的词）</div>";
-  html += ws.map(w => {
-    const s = sv.seal[w.id];
+  /* v24：家长报告读共用存档，整门课总进度——Unit 1＋Unit 2 两节放一起 */
+  let html = "<div class='rep-sec'>📘 第 1 集 · 开学第一天（Unit 1）</div>";
+  html += "<div class='rep-sec'>🎬 第一幕 · 自我介绍</div>" + REPORT_ITEMS.filter(i => i.act === 1).map(it => rowFor(saveU1, it)).join("");
+  html += "<div class='rep-sec'>🎬 第二幕 · 名字保卫战</div>" + REPORT_ITEMS.filter(i => i.act === 2).map(it => rowFor(saveU1, it)).join("");
+  html += "<div class='rep-sec'>📘 第 2 集 · 家庭照片日（Unit 2）</div>";
+  html += "<div class='rep-sec'>🎬 第一幕 · 全家福侦探社</div>" + REPORT_ITEMS_U2.filter(i => i.act === 1).map(it => rowFor(saveU2, it)).join("");
+  html += "<div class='rep-sec'>🎬 第二幕 · 家庭树开花了</div>" + REPORT_ITEMS_U2.filter(i => i.act === 2).map(it => rowFor(saveU2, it)).join("");
+  html += "<div class='rep-sec'>📕 封印本（听音抢答里认错的词 · 整门课）</div>";
+  html += WORDS.concat(WORDS_U2).map(w => {
+    const s = store.sealedBook[w.id];
     let cls = "st-none", txt = "✨ 还没被封印过";
     if (s && s.sealed) { cls = "st-low"; txt = "🔒 封印中 · 解封进度 ⭐ " + s.stars + "/3"; }
     else if (s && s.ever) { cls = "st-good"; txt = "🔓 已解封"; }
     return "<div class='rep-row'><div class='rep-main'><div class='rep-en'>" + w.icon + " " + w.en + "</div></div><span class='rep-status " + cls + "'>" + txt + "</span></div>";
   }).join("");
   $("reportBody").innerHTML = html;
-  $("repSummary").textContent = "本课共 " + items.length + " 个开口任务，已完成 " + done + " 个，其中一次答对 " + clean + " 个。" +
-    (done < items.length ? "剩下的下次接着练。" : "全部完成了，太棒了！");
+  $("repSummary").textContent = "整门课共 " + total + " 个开口任务，已完成 " + done + " 个，其中一次答对 " + clean + " 个。" +
+    (done < total ? "剩下的下次接着练。" : "全部完成了，太棒了！");
   const rs = $("repSub");
-  if (rs) rs.textContent = currentUnit === 2 ? "第 2 集《家庭照片日》· 七上 Unit 2 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。" : "第 1 集《开学第一天》· 七上 Unit 1 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。";
+  if (rs) rs.textContent = "整门课《开学第一天＋家庭照片日》· 七上 Unit 1＋Unit 2 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。";
   $("reportBody").querySelectorAll(".rep-play").forEach(b => { b.onclick = () => playRepVoice(b.dataset.k, b); });
 }
 async function openReport() { stopRepAudio(); await renderReport(); $("report").classList.remove("hidden"); }
@@ -4558,13 +4672,9 @@ function setFamSlots() {
 }
 function setActiveUnit(u) {
   currentUnit = u;
-  if (u === 2) {
-    SAVE_KEY = SAVE_KEY_U2; save = saveU2;
-    try { VoiceDB.dbName = "kidsEnglishEp2"; VoiceDB.db = null; } catch (e) {}
-  } else {
-    SAVE_KEY = SAVE_KEY_U1; save = saveU1;
-    try { VoiceDB.dbName = "kidsEnglishEp1"; VoiceDB.db = null; } catch (e) {}
-  }
+  store.currentUnit = u; persist(); /* v24：当前单元存进共用存档 */
+  save = (u === 2) ? saveU2 : saveU1;
+  try { VoiceDB.dbName = (u === 2) ? "kidsEnglishEp2" : "kidsEnglishEp1"; VoiceDB.db = null; } catch (e) {}
   GAME_WORDS = u === 2 ? WORDS_U2 : WORDS;
   updateSealBadge();
 }
@@ -4900,6 +5010,7 @@ $("u2BookBtn2").onclick = () => { renderBook(); $("book").classList.remove("hidd
 /* v21 补：bfcache 恢复时收掉 U2 两张结束菜单（resetVeilsToStart 本体不动） */
 window.addEventListener("pageshow", e => { if (e.persisted) { $("endVeilU2").classList.add("hidden"); $("endVeilU2b").classList.add("hidden"); } });
 
+selectChapter(store.currentUnit); /* v24：刷新后恢复上次选的单元（开始界面仍亮，不续课） */
 renderBook();
 startLoading();
 resetVeilsToStart(); /* v21：初始化复位到开始界面（刷新回初始菜单） */
