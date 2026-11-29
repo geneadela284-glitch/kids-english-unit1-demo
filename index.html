@@ -30,6 +30,11 @@
     font-size:12px; font-weight:800; border-radius:999px; padding:4px 11px; cursor:pointer;
   }
   #bookBtn:active { background:#eee1ff; }
+  #homeBtn {
+    flex:none; border:2px solid #7fc8a9; background:#eafaf1; color:#1e5c46;
+    font-size:12px; font-weight:800; border-radius:999px; padding:4px 11px; cursor:pointer;
+  }
+  #homeBtn:active { background:#d2f0e0; }
   #sealBadge { color:#c0392b; }
   .card {
     margin-top:6px; display:flex; gap:6px;
@@ -382,7 +387,7 @@
 <div class="app">
   <button class="audioretry hidden" id="audioRetry">🔇 刚才那句没出声，点一下重听</button>
   <div class="topbar">
-    <div class="ttl"><span id="ttlMain">开学第一天 · 第 1 集 <small>七上 Unit 1《You and Me》第一幕</small></span><button id="bookBtn">📖 贴纸册<span id="sealBadge"></span></button></div>
+    <div class="ttl"><span id="ttlMain">开学第一天 · 第 1 集 <small>七上 Unit 1《You and Me》第一幕</small></span><span style="display:flex;gap:6px;flex:none;"><button id="homeBtn">🏠 主菜单</button><button id="bookBtn">📖 贴纸册<span id="sealBadge"></span></button></span></div>
     <div class="card">
       <div class="slot" id="slot-name"><div class="k">NAME 名字</div><div class="v">?</div></div>
       <div class="slot" id="slot-age"><div class="k">AGE 年龄</div><div class="v">?</div></div>
@@ -533,6 +538,7 @@
       <button class="big hidden" id="act2Btn">▶ 第二幕：名字保卫战</button>
       <button class="big alt" id="againBtn">再演一遍第一幕</button>
       <button class="big alt" id="gameReplayBtn">🎮 再玩听音抢答</button>
+      <button class="big alt" id="homeBtn1">🏠 回主菜单</button>
       <p style="margin-top:14px;font-size:12px;color:#bdb493;">第二幕在教室里：Mr Smith 点名、鹦鹉大闹名字牌！</p>
       <div class="micdiag" id="endDiag"></div>
     </div>
@@ -544,6 +550,7 @@
       <button class="big alt" id="reportBtn2">👨‍👩‍👧 给家长看报告</button>
       <button class="big alt" id="backToAct1Btn">↩ 回第一幕</button>
       <button class="big alt" id="act2GameBtn">🎮 再玩听音抢答</button>
+      <button class="big alt" id="homeBtn2">🏠 回主菜单</button>
       <p style="margin-top:14px;font-size:12px;color:#bdb493;">下一集预告：把朋友介绍给 Mr Smith 老师（第三幕）</p>
       <div class="micdiag" id="endDiag2"></div>
     </div>
@@ -559,6 +566,7 @@
       <div class="btnrow">
         <button id="u2ReportBtn" class="btn">📊 家长报告</button>
         <button id="u2BookBtn" class="btn">📖 贴纸册</button>
+        <button id="u2HomeBtn" class="btn">🏠 回主菜单</button>
       </div>
       <div class="micdiag" id="endDiagU2"></div>
     </div>
@@ -574,6 +582,7 @@
       <div class="btnrow">
         <button id="u2ReportBtn2" class="btn">📊 家长报告</button>
         <button id="u2BookBtn2" class="btn">📖 贴纸册</button>
+        <button id="u2HomeBtn2" class="btn">🏠 回主菜单</button>
       </div>
       <div class="micdiag" id="endDiagU2b"></div>
     </div>
@@ -601,7 +610,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v24"; /* 第二十四轮：存档改成整门课一个共用存档 kidsEnglish.v1——units 分节＋封印本／贴纸／当前单元／音量共用，旧键首次加载迁入，家长报告显示整门课总进度 */
+const BUILD_VERSION = "v24"; /* 第二十四轮：存档改成整门课一个共用存档 kidsEnglish.v1——units 分节＋封印本／贴纸／当前单元／音量共用，旧键首次加载迁入，家长报告显示整门课总进度；补：回主菜单（顶栏退出＋各结束菜单），退出不丢进度 */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
    是动态拼接的，单独走正则取名字填进中文句。句型骨架按回合 key 查 ZH_FRAME；游戏词按英文查 WORD_ZH。 */
@@ -1209,6 +1218,29 @@ function resetVeilsToStart() {
   try { stageVid.currentTime = 0; } catch (e) {}
 }
 window.addEventListener("pageshow", e => { if (e.persisted) resetVeilsToStart(); });
+/* v24 补：回主菜单——顶栏 🏠 主菜单（课中退出）或各结束菜单“回主菜单”。
+   点下立刻收菜单（v21 做法：先藏界面，不等其它）：停掉当前课的一切——
+   视频／配音／音效／录音／游戏计时／第二幕等待；收起所有幕与浮层，回到
+   开始界面（章节选择）。进度已在共用存档 kidsEnglish.v1 里，退出不丢、
+   不清，下次进同一单元接着来。后台链路靠 lessonGen 在下一个原语处停住
+   （playNative／speakOver 停住不返回，childTurn／runGame／childChoice
+   见到开始界面亮着便停住），不再把声音或画面带回主菜单。 */
+let lessonGen = 0;
+function goHome() {
+  lessonGen++;
+  act2WaitToken++; /* 第二幕等待中的 playAct2／playU2Act2 到此作废 */
+  try { teardownMic(); } catch (e) {}
+  try { silenceOutputs(); } catch (e) {}
+  try { stopRepAudio(); } catch (e) {}
+  if (gameState && gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+  resetVeilsToStart();
+  ["endVeilU2", "endVeilU2b"].forEach(id => $(id).classList.add("hidden"));
+  $("award").classList.add("hidden");
+  $("audioRetry").classList.add("hidden");
+  hideStageLoading();
+  if (currentUnit === 1) exitAct2Chrome(); /* 第二幕顶栏（点名／全名…）复位回第一幕 */
+  selectChapter(store.currentUnit); /* 刷新开始界面：标题／章节卡／开始按钮跟当前单元走 */
+}
 /* 过渡保护窗（2026-11-27 第五轮）：切段淡变与看门狗硬恢复、后台下载在此窗内让路 */
 let transitionUntil = 0;
 function waitEvent(el, name, ms) {
@@ -2393,9 +2425,12 @@ async function playSegment(segKey, lines) {
 }
 /* 反应台词专用：垫上说话角色本人的动画重播（可指定循环窗口），嘴动着说，不再对着静帧说话 */
 async function speakOver(segKey, who, text, audio, fromT, loopToT) {
+  const myGen = lessonGen; /* v24 补：回主菜单后后台链路在此停住——见 goHome */
   teardownMic(); /* v20 音量修复：TTS 播出前也停掉麦克风流，iOS 音频会话回媒体模式 */
   await ensureSegReady(segKey); /* 第十轮：本段视频没备齐先现拉，拉不到也不切黑屏 */
+  if (myGen !== lessonGen) return new Promise(() => {}); /* v24 补：已回主菜单，后台链路停住 */
   const v = await showSeg(segKey, fromT || 0);
+  if (myGen !== lessonGen) return new Promise(() => {}); /* v24 补：已回主菜单，后台链路停住 */
   setBreathe(v, false);
   armWatchdog(v);
   let loopTimer = null;
@@ -2405,6 +2440,7 @@ async function speakOver(segKey, who, text, audio, fromT, loopToT) {
     }, 120);
   }
   await playVid(v);
+  if (myGen !== lessonGen) { if (loopTimer) clearInterval(loopTimer); return new Promise(() => {}); } /* v24 补：已回主菜单，不再亮字幕／播配音 */
   showCaption(who, text);
   /* 第十轮：本句配音没备齐先现拉；拉不到就亮横幅、写进诊断，字幕照走、剧情不等死 */
   if (await ensureAudioReady(audio)) await playAudio(audio);
@@ -2433,11 +2469,14 @@ async function playNative(segKey, who, text, opts) {
   opts = opts || {};
   const from = (opts.from != null) ? opts.from : 0;
   const until = (opts.until != null) ? opts.until : (NATIVE_END[segKey] != null ? NATIVE_END[segKey] : 10);
+  const myGen = lessonGen; /* v24 补：回主菜单后后台链路在此停住——见 goHome */
   teardownMic(); /* v20 音量修复：播视频/对白时停掉麦克风流，只在孩子开口那一刻再取麦 */
   hideCaption();
   turnEl.classList.remove("show");
   await ensureSegReady(segKey);
+  if (myGen !== lessonGen) return new Promise(() => {}); /* v24 补：已回主菜单，后台链路停住 */
   const v = await showSeg(segKey, from);
+  if (myGen !== lessonGen) return new Promise(() => {}); /* v24 补：已回主菜单，后台链路停住 */
   setBreathe(v, false);
   try {
     v.pause();
@@ -2448,19 +2487,21 @@ async function playNative(segKey, who, text, opts) {
   try { resumeWordCtx(); } catch (e) {} /* Web Audio 上下文续上（TTS/单词与视频同享媒体会话） */
   armWatchdog(v);
   await playVid(v);
+  if (myGen !== lessonGen) return new Promise(() => {}); /* v24 补：已回主菜单，后台链路停住 */
   const caps = (opts.caps && opts.caps.length) ? opts.caps : [[from, who, text]];
   const timers = [];
   caps.forEach((c, i) => {
     const at = c[0], nextAt = (i + 1 < caps.length) ? caps[i + 1][0] : until;
     const delay = Math.max(0, (at - from) * 1000);
     const hold = Math.max(1200, Math.min(15000, (nextAt - at) * 1000));
-    timers.push(setTimeout(() => showCaption(c[1], c[2], hold), delay));
+    timers.push(setTimeout(() => { if (myGen === lessonGen) showCaption(c[1], c[2], hold); }, delay));
   });
   window.__v20 = window.__v20 || { nativePlays: [] };
   const rec = { seg: segKey, from: from, until: until, t0: Math.round(performance.now()) };
   window.__v20.nativePlays.push(rec);
   try { rec.vol = v.volume; rec.muted = v.muted; } catch (e) {}
   const ok = await waitVidUntil(v, until);
+  if (myGen !== lessonGen) return new Promise(() => {}); /* v24 补：已回主菜单，后台链路停住 */
   timers.forEach(clearTimeout);
   try { rec.t1 = Math.round(performance.now()); rec.stalled = !ok; rec.endCt = +v.currentTime.toFixed(2); } catch (e) {}
   if (!ok) { try { micDiag.vidFail = "seg-" + segKey + " native-stall"; renderDiag(); } catch (e) {} }
@@ -3124,6 +3165,8 @@ function recordTurn(cfg, rescued) {
   }
 }
 function childTurn(key) {
+  /* v24 补：已回主菜单（开始界面亮着）时不再亮回合——后台链路停住 */
+  if (!$("startVeil").classList.contains("hidden")) return new Promise(() => {});
   return new Promise(resolve => {
     currentTurn = TURNS[key];
     currentTurn.key = key;
@@ -3674,6 +3717,8 @@ $("turnHint").onclick = () => chipsEl.classList.toggle("show");
 let choiceResolve = null;
 function childChoice(opts) {
   /* v23：opts 缺省走 Unit 1 原标题与两卡；传 opts 改写标题与两卡（Unit 2 分支用） */
+  /* v24 补：已回主菜单时不再亮分支选择——后台链路停住 */
+  if (!$("startVeil").classList.contains("hidden")) return new Promise(() => {});
   return new Promise(res => {
     choiceResolve = res;
     if (opts) {
@@ -3998,6 +4043,8 @@ async function startWordPrep() {
 }
 function runGame(kind) {
   /* v23：kind=u1/u2g1/u2g2（游戏结算音＋标题跟幕走）；词表跟当前单元走 */
+  /* v24 补：已回主菜单时不再开游戏——后台链路停住 */
+  if (!$("startVeil").classList.contains("hidden")) return new Promise(() => {});
   if (kind) gameEndKind = kind;
   else if (currentUnit === 1) gameEndKind = "u1";
   GAME_WORDS = currentUnit === 2 ? WORDS_U2 : WORDS;
@@ -4212,6 +4259,7 @@ function renderBook() {
   updateSealBadge();
 }
 $("bookBtn").onclick = () => { renderBook(); $("book").classList.remove("hidden"); };
+$("homeBtn").onclick = goHome; /* v24 补：顶栏回主菜单（课中退出） */
 $("bookClose").onclick = () => $("book").classList.add("hidden");
 
 /* ---------- 家长报告：词条级掌握情况 + 孩子原声（只存本机） ----------
@@ -4453,6 +4501,7 @@ async function luluScene() {
   await speakOver("seg6", "Lulu", ok.text, ok.audio, 2.0, 9.5);
 }
 async function playAct1() {
+  const myGen = lessonGen; /* v24 补：回主菜单后结尾不再弹菜单 */
   $("startVeil").classList.add("hidden");
   $("endVeil").classList.add("hidden");
   $("endVeil2").classList.add("hidden"); /* v21：回第一幕也要收第二幕结束菜单 */
@@ -4490,6 +4539,7 @@ async function playAct1() {
 
   /* 4 · 贴纸奖励 + 收尾 */
   await awardSticker();
+  if (myGen !== lessonGen) return; /* 已回主菜单：不再弹第一幕结束菜单 */
   confetti();
   pop("个人信息卡集满啦 🏆");
   await sleep(1000);
@@ -4497,6 +4547,7 @@ async function playAct1() {
   $("endVeil").classList.remove("hidden");
 }
 $("startBtn").onclick = async () => {
+  const myGen = lessonGen; /* v24 补：准备中点了回主菜单，装完也不开课 */
   if (currentUnit === 2) { /* v23：Unit 2 开课走 U2 第一幕 */
     unlockAllMedia(U2_ACT1_SEGS, U2_ACT1_AUDIO);
     if (!u2Act1Ready) return;
@@ -4504,6 +4555,7 @@ $("startBtn").onclick = async () => {
     btn.disabled = true;
     btn.textContent = "准备中…";
     await primeMedia();
+    if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
     btn.disabled = false;
     btn.textContent = "开始上课 · Unit 2";
     playU2Act1();
@@ -4515,11 +4567,13 @@ $("startBtn").onclick = async () => {
   btn.disabled = true;
   btn.textContent = "准备中…";
   await primeMedia();     /* 分批唤醒解码器，消除真机首播延迟（不再一次全点火） */
+  if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
   btn.disabled = false;
   btn.textContent = "开始上课";
   playAct1();
 };
 $("againBtn").onclick = () => { unlockAllMedia(ACT1_SEGS, ACT1_AUDIO); playAct1(); };
+$("homeBtn1").onclick = goHome; /* v24 补：第一幕结束菜单回主菜单 */
 $("gameReplayBtn").onclick = async () => {
   unlockAllMedia(ACT1_SEGS, ACT1_AUDIO); /* v14：手势同步段全量解锁 */
   $("endVeil").classList.add("hidden");
@@ -4548,6 +4602,7 @@ function exitAct2Chrome() { setSlots(ACT1_SLOTS, ACT1_TTL); }
 let act2WaitToken = 0;
 let act2Primed = false;
 async function playAct2() {
+  const myGen = lessonGen; /* v24 补：回主菜单后结尾不再弹菜单 */
   /* v21：点下立刻收菜单，不等 priming——endVeil2 原先要等 priming 完才藏，加载期间一直盖着 */
   $("startVeil").classList.add("hidden");
   $("endVeil").classList.add("hidden");
@@ -4627,6 +4682,7 @@ async function playAct2() {
   /* 8 · Mr Smith 盖章认证 + 第 2 枚贴纸 */
   await playNative("seg11", "Mr Smith", "Wonderful! Every name is safe. You are a Name Hero!", { caps: [[1.2, "Mr Smith", "Wonderful! Every name is safe. You are a Name Hero!"], [5.6, "Mimi", "You did it! You saved ALL the names!"]] });
   await awardSticker2();
+  if (myGen !== lessonGen) return; /* 已回主菜单：不再弹第二幕结束菜单 */
   confetti();
   pop("名字保卫战胜利 🛡️");
   await sleep(1000);
@@ -4658,6 +4714,7 @@ $("act2GameBtn").onclick = async () => {
   await runGame();
   $("endVeil2").classList.remove("hidden");
 };
+$("homeBtn2").onclick = goHome; /* v24 补：第二幕结束菜单回主菜单 */
 
 /* ================= v23 Unit 2《家庭照片日》 ================= */
 const U2_ACT1_TTL = "家庭照片日 · 第 2 集 <small>七上 Unit 2《We're Family!》第一幕 · 全家福侦探社</small>";
@@ -4816,6 +4873,7 @@ async function u2CapsTurn() {
 
 /* Unit 2 第一幕《全家福侦探社》 */
 async function playU2Act1() {
+  const myGen = lessonGen; /* v24 补：回主菜单后结尾不再弹菜单 */
   setActiveUnit(2);
   $("startVeil").classList.add("hidden");
   $("endVeilU2").classList.add("hidden");
@@ -4868,6 +4926,7 @@ async function playU2Act1() {
   await runGame("u2g1");
   await playNative("u2-seg6-sticker", "Mimi", "You earned it — the Photo Detective sticker!");
   await awardStickerU2(1);
+  if (myGen !== lessonGen) return; /* 已回主菜单：不再弹 Unit 2 第一幕结束菜单 */
   confetti();
   pop("全家福侦探贴到手 🔍");
   await sleep(1000);
@@ -4876,6 +4935,7 @@ async function playU2Act1() {
 
 /* Unit 2 第二幕《家庭树开花了》（仿 playAct2 的 priming 结构） */
 async function playU2Act2() {
+  const myGen = lessonGen; /* v24 补：回主菜单后结尾不再弹菜单 */
   setActiveUnit(2);
   /* v21：点下立刻收菜单，不等 priming */
   $("startVeil").classList.add("hidden");
@@ -4980,6 +5040,7 @@ async function playU2Act2() {
   await awardStickerU2(2);
   await playNative("u2-seg11-end-a", "Mimi", "Unit 2 — complete! Your family card is full of love.");
   await playNative("u2-seg11-end-b", "Mimi", "Next time... a tour of our school!");
+  if (myGen !== lessonGen) return; /* 已回主菜单：不再弹 Unit 2 第二幕结束菜单 */
   confetti();
   pop("家庭树守护者贴到手 🌳");
   await sleep(1000);
@@ -4997,6 +5058,7 @@ $("u2GameBtn").onclick = async () => {
 };
 $("u2ReportBtn").onclick = () => { setActiveUnit(2); openReport(); };
 $("u2BookBtn").onclick = () => { renderBook(); $("book").classList.remove("hidden"); };
+$("u2HomeBtn").onclick = goHome; /* v24 补：Unit 2 第一幕结束菜单回主菜单 */
 $("u2Act2AgainBtn").onclick = playU2Act2;
 $("u2BackToAct1Btn").onclick = () => { $("endVeilU2b").classList.add("hidden"); unlockAllMedia(U2_ACT1_SEGS, U2_ACT1_AUDIO); playU2Act1(); };
 $("u2Act2GameBtn").onclick = async () => {
@@ -5007,6 +5069,7 @@ $("u2Act2GameBtn").onclick = async () => {
 };
 $("u2ReportBtn2").onclick = () => { setActiveUnit(2); openReport(); };
 $("u2BookBtn2").onclick = () => { renderBook(); $("book").classList.remove("hidden"); };
+$("u2HomeBtn2").onclick = goHome; /* v24 补：Unit 2 第二幕结束菜单回主菜单 */
 /* v21 补：bfcache 恢复时收掉 U2 两张结束菜单（resetVeilsToStart 本体不动） */
 window.addEventListener("pageshow", e => { if (e.persisted) { $("endVeilU2").classList.add("hidden"); $("endVeilU2b").classList.add("hidden"); } });
 
