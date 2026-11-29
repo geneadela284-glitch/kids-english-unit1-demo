@@ -18,9 +18,12 @@
     display:flex; flex-direction:column; background:#fdf8ec;
     overflow:hidden; position:relative;
   }
-  /* 顶部档案卡 */
+  /* v27：顶栏不再占 flex 高度——改成浮在视频上的半透明 overlay（absolute 盖在舞台顶部），
+     舞台拿满整屏高，视频才有 2×屏宽的高度可满宽；顶栏本身可点，字幕/回合面板不动。
+     盖住的是视频上沿的天空/横幅区，脸在画面中下部，不遮脸。 */
   .topbar {
-    padding:8px 12px 6px; background:#fdf8ec; z-index:5;
+    position:absolute; top:0; left:0; right:0; z-index:13; /* v27 修正：须盖过舞台里所有幕布（veil z-10 / game z-9 / book z-12），否则主页上设置、贴纸册点不到；幕布内容用 padding-top 给它让位 */
+    padding:8px 12px 6px; background:rgba(253,248,236,.93);
     border-bottom:2px solid #f0e4c8;
   }
   .topbar .ttl { font-size:13px; font-weight:700; color:#1e5c46; letter-spacing:.5px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -55,13 +58,21 @@
   .slot.on { border:2px solid #ffb52e; background:#fff6dd; box-shadow:0 0 10px rgba(255,181,46,.45); }
   .slot.on .v { color:#1e5c46; }
   .slot.helped { border-color:#7fc8a9; }
-  /* 舞台：视频池双层轮换 */
-  .stage { position:relative; flex:1; background:#000; overflow:hidden; }
+  /* 舞台：视频池双层轮换。v27：背景改主题深绿 #1d2b26（不用纯黑）——视口比视频高时
+     上下约 30px 是深绿过渡，不是黑边；顶栏已是 overlay，舞台 flex:1 即整屏高 */
+  .stage { position:relative; flex:1; background:#1d2b26; overflow:hidden; }
+  /* v27：#pool 就是视频框——宽 = min(屏宽, 舞台高/2)，1:2，垂直居中（上下留深绿过渡）；
+     视频填满框（contain，内容本身就是 1:2，无裁无拉伸）；字幕挪进框里，底对齐视频底边 */
+  #pool {
+    position:absolute; top:0; bottom:0; left:0; right:0; margin:auto;
+    width:min(100%, calc(100dvh / 2)); aspect-ratio:1/2; max-height:100%;
+  }
   /* v26：视频源 672x1344 固定 1:2，舞台只改排版——视频按 1:2 整帧显示（contain，不裁不拉伸），
-     高度占满舞台、宽度按比例来，margin:auto 居中（不用 translate，免得被 breathe 的 transform 覆盖） */
+     高度占满舞台、宽度按比例来，margin:auto 居中（不用 translate，免得被 breathe 的 transform 覆盖）
+     v27：视频填满 #pool 框（框已是 1:2 且满宽），contain 保底不变形 */
   .stage video {
     position:absolute; top:0; bottom:0; left:0; right:0; margin:auto;
-    height:100%; width:auto; max-width:100%; aspect-ratio:1/2;
+    height:100%; width:100%; max-width:100%; aspect-ratio:1/2;
     object-fit:contain; opacity:0; z-index:1; visibility:hidden;
     transition:opacity .18s ease, visibility 0s linear .18s;
     pointer-events:none;
@@ -78,7 +89,7 @@
   .stage.wiggle { animation:stageWiggle .6s ease; }
   @keyframes stageWiggle { 0%,100%{transform:rotate(0);} 20%{transform:rotate(1.3deg);} 45%{transform:rotate(-1.3deg);} 70%{transform:rotate(.7deg);} }
   .pop {
-    position:absolute; top:14px; right:12px; z-index:6;
+    position:absolute; top:14px; right:12px; z-index:14; /* v27：顶栏 overlay 是 z-13，+星提示须盖在它上面才看得见（1.6 秒 toast，短暂盖住右上角按钮可接受） */
     background:#ffb52e; color:#5c3a00; font-weight:800; font-size:14px;
     padding:7px 12px; border-radius:999px; transform:scale(0);
     box-shadow:0 4px 14px rgba(0,0,0,.35);
@@ -88,9 +99,10 @@
     0%{transform:scale(0) rotate(-8deg);} 18%{transform:scale(1.15) rotate(2deg);}
     30%{transform:scale(1);} 80%{transform:scale(1); opacity:1;} 100%{transform:scale(1); opacity:0;}
   }
-  /* 电影字幕条 */
+  /* 电影字幕条。v27：字幕在 #pool 框里（框 = 视频本身），宽 = 视频宽，底对齐视频底边；
+     旧的 calc((100dvh - 170px)/2) 是按“顶栏占高后的舞台高”算的，顶栏改 overlay 后已失效，删掉 */
   .caption {
-    position:absolute; left:0; right:0; margin:0 auto; max-width:min(100%, max(220px, calc((100dvh - 170px) / 2))); bottom:0; z-index:4;
+    position:absolute; left:0; right:0; margin:0 auto; width:100%; max-width:100%; bottom:0; z-index:4;
     padding:26px 16px 12px;
     background:linear-gradient(transparent, rgba(10,18,15,.78) 45%);
     color:#fff; opacity:0; transition:opacity .3s; pointer-events:none;
@@ -225,7 +237,7 @@
     position:absolute; inset:0; z-index:10; display:flex; flex-direction:column;
     align-items:center; justify-content:flex-end; text-align:center;
     background:linear-gradient(transparent 40%, rgba(13,26,21,.88));
-    color:#fff; padding:24px 20px 34px;
+    color:#fff; padding:64px 20px 34px; /* v27：顶部给 overlay 顶栏让位（顶栏 z-13 盖在幕布上，开始屏标题不再被盖住） */
     overflow-y:auto; overscroll-behavior:contain; /* 矮视口时开始/结束幕也能滚动 */
   }
   /* v25c：开始屏内容改顶对齐——U3 顶栏高、舞台只剩约 440px，底对齐时超高内容顶部被裁且滚不到（flex-end 溢出不计入 scrollHeight）；顶对齐后向下滚动可达全部内容。结束幕仍底对齐不动。 */
@@ -292,7 +304,7 @@
   /* 抢答小游戏 */
   .game {
     position:absolute; inset:0; z-index:9; display:flex; flex-direction:column;
-    background:linear-gradient(170deg,#fdf8ec,#ffefc4); padding:14px;
+    background:linear-gradient(170deg,#fdf8ec,#ffefc4); padding:64px 14px 14px; /* v27：顶部给 overlay 顶栏让位 */
     overflow-y:auto; overscroll-behavior:contain; /* 矮视口时游戏面板也能滚轮/触摸滚动 */
   }
   .game-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -326,7 +338,7 @@
   .game-end-stats { font-size:14px; color:#41584d; line-height:1.8; margin-bottom:14px; }
   /* 贴纸册 / 封印本 */
   .book {
-    position:absolute; inset:0; z-index:12; background:#fdf8ec; padding:14px;
+    position:absolute; inset:0; z-index:12; background:#fdf8ec; padding:64px 14px 14px; /* v27：顶部给 overlay 顶栏让位 */
     overflow-y:auto;
   }
   .book-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
@@ -411,17 +423,30 @@
   /* v26：书本主页封面（书名只一句，不堆副标题） */
   .book-cover { width:100%; background:linear-gradient(160deg,#2e7d5b,#1e5c46); border:3px solid #ffd77a; border-radius:14px; padding:22px 14px; margin:8px 0 6px; box-shadow:0 6px 18px rgba(0,0,0,.35); text-align:center; }
   .book-cover-title { font-size:22px; font-weight:900; color:#fff; line-height:1.4; text-shadow:0 2px 6px rgba(0,0,0,.35); }
-  /* v26：翻书过场遮罩层（独立层，只做视觉过场，不动 veil 的 hidden 逻辑；只用 transform/opacity，-webkit 前缀＋will-change，iOS 顺滑） */
-  .pageflip { position:absolute; inset:0; z-index:60; perspective:900px; -webkit-perspective:900px; pointer-events:none; background:rgba(29,43,38,.18); }
+  /* v26：翻书过场遮罩层（独立层，只做视觉过场，不动 veil 的 hidden 逻辑；只用 transform/opacity，-webkit 前缀＋will-change，iOS 顺滑）
+     v27：像真翻书——打开的书：书脊在屏幕正中，左页是静止的底页、右页是翻动的活页（只占右半屏，绕正中书脊轴转），
+     活页有前后两面（正面封面／背面下一页，backface-visibility 翻过 90° 才见背面）、翻动中阴影渐变（flip-shade 中途最暗、首尾淡出）、
+     缓动先快后慢收尾（cubic-bezier(.3,.65,.25,1)）；仍 0.7 秒，播完课立刻能玩。注：活页若做满屏宽绕左缘转，翻过 90° 后整页都在屏外，背面永远看不见——半页绕中脊才是真书形。 */
+  .pageflip { position:absolute; inset:0; z-index:60; perspective:900px; -webkit-perspective:900px; pointer-events:none; background:linear-gradient(90deg, rgba(29,43,38,.18) 0, rgba(29,43,38,.18) calc(50% - 5px), rgba(0,0,0,.38) calc(50% - 5px), rgba(0,0,0,.38) calc(50% + 5px), rgba(29,43,38,.18) calc(50% + 5px)); }
   .pageflip.show { pointer-events:auto; }
-  .flip-page { position:absolute; inset:0; background:linear-gradient(105deg,#fdf8ec 88%,#e9dcbd 100%); transform-origin:left center; -webkit-transform-origin:left center; will-change:transform,opacity; box-shadow:8px 0 24px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; border-right:4px solid #d9cba6; }
+  .flip-left { position:absolute; top:0; bottom:0; left:0; width:50%; background:linear-gradient(255deg,#fdf8ec 88%,#e9dcbd 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border-right:4px solid #d9cba6; }
+  .flip-page { position:absolute; top:0; bottom:0; left:50%; width:50%; transform-origin:left center; -webkit-transform-origin:left center; transform-style:preserve-3d; -webkit-transform-style:preserve-3d; /* v27 修正：这里不许加 will-change:transform,opacity——它会把活页提升为独立合成层、压平 preserve-3d，背面就永远看不见（实测：-135° 时看到的是镜像的正面）；transform/opacity 动画本身就走合成层，不用 will-change */ }
+  .flip-face { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border-right:4px solid #d9cba6; box-shadow:8px 0 24px rgba(0,0,0,.25); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .flip-front { background:linear-gradient(105deg,#fdf8ec 88%,#e9dcbd 100%); }
+  .flip-back { background:linear-gradient(285deg,#e9dcbd,#f7efdc 90%); transform:rotateY(180deg); -webkit-transform:rotateY(180deg); }
+  .flip-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,0) 35%, rgba(0,0,0,0) 65%, rgba(0,0,0,.22)); opacity:0; }
   .flip-title { font-size:20px; font-weight:900; color:#1e5c46; }
-  .flip-page.fwd { animation:flipFwd .7s ease-in-out forwards; -webkit-animation:flipFwd .7s ease-in-out forwards; }
-  .flip-page.back { animation:flipBack .7s ease-in-out forwards; -webkit-animation:flipBack .7s ease-in-out forwards; }
-  @keyframes flipFwd { 0%{transform:rotateY(0deg); opacity:1;} 100%{transform:rotateY(-165deg); opacity:0;} }
-  @-webkit-keyframes flipFwd { 0%{-webkit-transform:rotateY(0deg); opacity:1;} 100%{-webkit-transform:rotateY(-165deg); opacity:0;} }
-  @keyframes flipBack { 0%{transform:rotateY(-165deg); opacity:0;} 100%{transform:rotateY(0deg); opacity:1;} }
-  @-webkit-keyframes flipBack { 0%{-webkit-transform:rotateY(-165deg); opacity:0;} 100%{-webkit-transform:rotateY(0deg); opacity:1;} }
+  .flip-sub { font-size:13px; font-weight:700; color:#8a6d1f; }
+  .flip-page.fwd { animation:flipFwd .7s cubic-bezier(.3,.65,.25,1) forwards; -webkit-animation:flipFwd .7s cubic-bezier(.3,.65,.25,1) forwards; }
+  .flip-page.fwd .flip-shade { animation:flipShade .7s ease-in-out forwards; -webkit-animation:flipShade .7s ease-in-out forwards; }
+  .flip-page.back { animation:flipBack .7s cubic-bezier(.3,.65,.25,1) forwards; -webkit-animation:flipBack .7s cubic-bezier(.3,.65,.25,1) forwards; }
+  .flip-page.back .flip-shade { animation:flipShade .7s ease-in-out forwards; -webkit-animation:flipShade .7s ease-in-out forwards; }
+  @keyframes flipFwd { 0%{transform:rotateY(0deg); opacity:1;} 55%{transform:rotateY(-100deg) scale(1.015); opacity:1;} 100%{transform:rotateY(-165deg); opacity:0;} }
+  @-webkit-keyframes flipFwd { 0%{-webkit-transform:rotateY(0deg); opacity:1;} 55%{-webkit-transform:rotateY(-100deg) scale(1.015); opacity:1;} 100%{-webkit-transform:rotateY(-165deg); opacity:0;} }
+  @keyframes flipBack { 0%{transform:rotateY(-165deg); opacity:0;} 45%{transform:rotateY(-70deg) scale(1.015); opacity:1;} 100%{transform:rotateY(0deg); opacity:1;} }
+  @-webkit-keyframes flipBack { 0%{-webkit-transform:rotateY(-165deg); opacity:0;} 45%{-webkit-transform:rotateY(-70deg) scale(1.015); opacity:1;} 100%{-webkit-transform:rotateY(0deg); opacity:1;} }
+  @keyframes flipShade { 0%{opacity:0;} 45%{opacity:1;} 100%{opacity:0;} }
+  @-webkit-keyframes flipShade { 0%{opacity:0;} 45%{opacity:1;} 100%{opacity:0;} }
 </style>
 </head>
 <body>
@@ -456,13 +481,12 @@
     <div class="volrow hidden" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="150" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span><button class="zhtoggle" id="zhToggle" role="switch" aria-checked="true" aria-label="中文释义开关"><span>中文</span><span class="zh-track"><span class="zh-knob"></span></span></button></div>
   </div>
 
-  <div class="pageflip hidden" id="pageFlip" aria-hidden="true"><div class="flip-page" id="flipPage"><div class="flip-title">📖 少儿英语 · 课文大冒险</div></div></div>
+  <div class="pageflip hidden" id="pageFlip" aria-hidden="true"><div class="flip-left"><div class="flip-title">📖 少儿英语</div><div class="flip-sub">课文大冒险 · 初一</div></div><div class="flip-page" id="flipPage"><div class="flip-face flip-front"><div class="flip-title">📖 少儿英语 · 课文大冒险</div><div class="flip-sub">翻开新的一课…</div></div><div class="flip-face flip-back"><div class="flip-title">🎬 开始上课</div><div class="flip-sub">动画马上开始</div></div><div class="flip-shade"></div></div></div>
   <div class="stage" id="stage">
-    <div id="pool"></div>
+    <div id="pool"><div class="caption" id="caption"><div class="who" id="capWho"></div><div class="line" id="capLine"></div><div class="line-zh zh-line" id="capZh"></div></div></div>
     <div class="stageloading hidden" id="stageLoading">正在加载…</div>
     <div class="pop" id="pop"></div>
     <div class="confetti" id="confetti"></div>
-    <div class="caption" id="caption"><div class="who" id="capWho"></div><div class="line" id="capLine"></div><div class="line-zh zh-line" id="capZh"></div></div>
 
     <div class="turn" id="turn">
       <span class="badge">轮到你啦 · YOUR TURN</span>
@@ -702,7 +726,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v26"; /* v26：书本主页（封面＋一张目录表，删三张大卡）＋翻书过场＋课内视频按 1:2 整帧显示（contain，不裁不拉伸；只改排版，不动任何视频文件） */
+const BUILD_VERSION = "v27"; /* v27：课内视频满宽（顶栏改浮在视频上的 overlay，不再挤舞台；视频宽=屏宽、1:2 整帧、contain）＋切后台回来自动恢复＋原生段开播即收掉过期重听横幅 */
 const BOOK_TITLE = "📖 少儿英语 · 课文大冒险"; /* v26：书本主页——顶栏在主页只显示书名 */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -1554,6 +1578,7 @@ stageVid.preload = "auto";
 $("pool").appendChild(stageVid);
 let activeVid = stageVid;   /* 始终指向单元素（与旧代码的 activeVid 兼容） */
 let stageSegKey = null;     /* 单元素当前挂的是哪一段（src 对应用） */
+let __curSegFrom = 0, __curSegKey = null; /* v27：当前段的起始秒（切后台回来重对齐时从这里重播） */
 const vids = {};            /* 兼容旧调用：vids[key] 恒为单元素 */
 for (const k in SEGFILES) vids[k] = stageVid;
 /* v21：刷新回初始菜单——页面加载初始化时把各幕复位到开始界面，课从头开始，
@@ -1676,6 +1701,7 @@ async function showSeg(key, t) {
   const v = stageVid;
   try { v.muted = true; } catch (e) {} /* v20：切段先静音——kickLoad 的预播不出声；开声只由 playNative 在拨回起点后做 */
   const target = (t == null ? 0 : t);
+  try { __curSegFrom = target; __curSegKey = key; } catch (e) {}
   /* 成功后清掉本段的失败标志（v15 的粘性标志须由成功来擦除，只清本段的） */
   const clearVidFail = () => {
     try { if (micDiag.vidFail && micDiag.vidFail.indexOf("seg-" + key) === 0) { micDiag.vidFail = null; renderDiag(); } } catch (e) {}
@@ -1882,6 +1908,15 @@ function audioState(a) {
    被录音打断而停滞的句子（started=true，stalled）不算——那句已经响过一半，
    是用户自己点麦克风打断的。单词走游戏自己的 gameWordFailed，这里不重复提示。 */
 let __audioRetryFile = null;
+let __audioRetryVideo = null; /* v27：切后台回来视频续播失败时，横幅重听的是视频本身（无 TTS 文件） */
+function showAudioRetryVideo(segKey) {
+  __audioRetryVideo = segKey;
+  window.__audioRetryVideo = segKey;
+  const b = $("audioRetry");
+  if (!b) return;
+  b.textContent = "🔇 刚才那句没出声，点一下重听";
+  b.classList.remove("hidden");
+}
 function showAudioRetry(file, result) {
   __audioRetryFile = file;
   window.__audioRetryFile = file; /* 挂到 window 上：测试与真机诊断都能直接读到当前要重播的是哪句 */
@@ -1893,13 +1928,23 @@ function showAudioRetry(file, result) {
 function hideAudioRetry() {
   __audioRetryFile = null;
   window.__audioRetryFile = null;
+  __audioRetryVideo = null;
+  window.__audioRetryVideo = null;
   const b = $("audioRetry");
   if (b) b.classList.add("hidden");
 }
 $("audioRetry").onclick = async () => {
   unlockAudio(); /* 手势里先续上会话，再重播那句 */
   const f = __audioRetryFile;
-  if (!f) { hideAudioRetry(); return; }
+  if (!f) {
+    /* v27：横幅重听的是视频本身（切后台回来续播失败）：手势里直接续播当前段，播起来就收横幅 */
+    const seg = __audioRetryVideo;
+    if (!seg || !stageVid || !stageVid.src) { hideAudioRetry(); return; }
+    try { await playVid(stageVid); } catch (e) {}
+    await sleep(800);
+    if (stageVid && !stageVid.paused) hideAudioRetry();
+    return;
+  }
   /* 第十轮：重播前先把这句的 blob 补上（8 秒上限，超时就先按直连播、后台继续下） */
   try { await Promise.race([ensureAudioReady(f), sleep(8000)]); } catch (e) {}
   playAudio(f).then(ok => { if (ok) hideAudioRetry(); });
@@ -2915,6 +2960,10 @@ async function playNative(segKey, who, text, opts) {
   const until = (opts.until != null) ? opts.until : (NATIVE_END[segKey] != null ? NATIVE_END[segKey] : 10);
   const myGen = lessonGen; /* v24 补：回主菜单后后台链路在此停住——见 goHome */
   teardownMic(); /* v20 音量修复：播视频/对白时停掉麦克风流，只在孩子开口那一刻再取麦 */
+  /* v27：收掉上一句 TTS 留下的重听横幅——横幅只由 TTS 路径点亮（playAudioHtml / ensureAudioReady），
+     原生段的音频在视频本身里，上一句的横幅留到这一句就是错的（2026-11-29 真机截图：seg5 Peter
+     "China! Me too!" 是原生段，横幅是上一句 TTS 没响留下的过期横幅，不是这句没出声） */
+  try { hideAudioRetry(); } catch (e) {}
   hideCaption();
   turnEl.classList.remove("show");
   await ensureSegReady(segKey);
@@ -4261,6 +4310,7 @@ function stopAnswerRecording() {
    2026-11-26 第二轮实测：转写 p50 1.7s、p90 5.9s，第二请求 4 秒才发基本追不上
    慢请求（赢时也已 6 秒）；改 2 秒发——慢尾能压到约 4 秒，多花的只是免费额度。 */
 function postAsr(blob) {
+  const genAtStart = recGen; /* v27：切后台期间 teardown 会让代次过期，这路转写作废、不判定（丢弃重建） */
   return new Promise(resolve => {
     let done = false, failed = 0, x2started = false, x2timer = null;
     const xs = [];
@@ -4268,6 +4318,7 @@ function postAsr(blob) {
       if (done) return; done = true;
       if (x2timer) clearTimeout(x2timer);
       xs.forEach(x => { try { x.abort(); } catch (e) {} });
+      if (genAtStart !== recGen) { resolve({ ok: false, status: 0, body: "", dropped: true }); return; } /* 切后台后才回来的转写：不判定，调用方按失败重试/让孩子重说 */
       resolve(r);
     };
     const onFail = r => {
@@ -4634,6 +4685,107 @@ function resumeWordCtx() {
   const ctx = ensureWordCtx();
   if (ctx && ctx.state === "suspended") { try { ctx.resume().catch(() => {}); } catch (e) {} }
 }
+/* ---------- v27：切到别的 App 再回来，自动恢复 ----------
+   根因（此前无任何处理）：iOS 切后台会挂起 AudioContext（suspended）和视频播放，
+   回来后页面停在原地——视频 paused、声停了；录音的 MediaRecorder/音频流也被系统
+   掐掉，麦克风按钮还留在 listening 态，点它没反应；TTS 下一句是非手势起播又被拒，
+   但横幅只在 playAudioHtml 结算时才亮，正在等的 playNative/speakOver 链路就静默卡住。
+   修法（只改本页 JS，不动音频管线架构）：切后台时快照“回来前那一步”，回来可见时
+   恢复 AudioContext、恢复正在播的视频、录音回到“再点一次麦克风”的待命态；
+   恢复不成的走现有 audioRetry 重听路径，绝不静默卡住。visibilitychange 不是手势，
+   iOS 未必放行 resume，所以回来后第一次点按（真手势）再续一次会话。 */
+let __bgSnap = null, __bgNeedUnlock = false, __bgRestoring = 0;
+function __bgSnapshot() {
+  try {
+    __bgSnap = {
+      seg: stageSegKey,
+      t: stageVid ? stageVid.currentTime : 0,
+      wasPlaying: !!(stageVid && !stageVid.paused && !stageVid.ended && stageVid.classList.contains("on")),
+      wasListening: !!(typeof answerRec !== "undefined" && answerRec && answerRec.state === "recording"),
+      ctx: window.__wordCtx ? window.__wordCtx.state : "none"
+    };
+  } catch (e) { __bgSnap = null; }
+  /* v27：切后台就停掉录音链路（无论当时是否在录）：teardown 让 recGen 自增——迟到的
+     getUserMedia 承诺、onstop 回调、在途的 postAsr 转写请求全部过期作废，不用回来前
+     半截的状态继续等；回来后点麦克风重建一条新的录音/转写。 */
+  const wasListening = !!(__bgSnap && __bgSnap.wasListening);
+  try { teardownMic(); } catch (e) {}
+  try {
+    if (wasListening) {
+      heardEl.textContent = "点麦克风，开口说英语";
+      heardEl.classList.remove("loud");
+    }
+  } catch (e) {}
+}
+async function __bgRestore() {
+  if (!__bgSnap) return;
+  if (performance.now() - __bgRestoring < 1500) return; /* visibilitychange/pageshow/focus 三处同到，只恢复一次 */
+  __bgRestoring = performance.now();
+  const snap = __bgSnap; __bgSnap = null;
+  __bgNeedUnlock = true; /* 回来后第一次点按（真手势）再续一次音频会话 */
+  try { resumeWordCtx(); } catch (e) {}
+  try { unlockAudio(); } catch (e) {} /* 非手势里 resume 可能不放行，失败静默，等点按再续 */
+  /* 已回主菜单（bfcache 恢复会复位开始界面）：不用恢复视频 */
+  try { if (!$("startVeil").classList.contains("hidden")) return; } catch (e) { return; }
+  if (!snap.wasPlaying || !stageVid || !stageVid.src) return;
+  /* 原生段才开视频声；TTS 段（speakOver 循环窗）的视频本来就是静音的，别把它开出声 */
+  const isNative = !!(typeof NATIVE_END !== "undefined" && NATIVE_END && NATIVE_END[snap.seg] != null);
+  /* v27：音画重对齐——回来时音频上下文是挂起态，说明音频会话被系统断过，视频里那句
+     很可能只响了一半：不要接着错位的进度走，从当前段开头重播（字幕回到本句），
+     音画重新对上。上下文没断过就原地续播，不重播。 */
+  const ctxWasSuspended = snap.ctx === "suspended" || (window.__wordCtx && window.__wordCtx.state === "suspended");
+  /* 恢复期间流程可能已走到孩子回合（playNative 的等播超时会自己进回合）：已在回合里就别再碰视频 */
+  const inTurn = () => { try { return turnEl.classList.contains("show"); } catch (e) { return false; } };
+  if (ctxWasSuspended && isNative && __curSegKey && !inTurn()) {
+    try { window.__bgDidRestart = true; } catch (e) {}
+    try { hideCaption(); } catch (e) {}
+    try { await showSeg(__curSegKey, __curSegFrom || 0); } catch (e) {}
+    try { stageVid.muted = false; applyVidGain(); } catch (e) {}
+    try { armWatchdog(stageVid); } catch (e) {}
+    try { await playVid(stageVid); } catch (e) {}
+    await sleep(800);
+    try {
+      if (stageVid.paused) { await kickLoad(stageVid, 2000); await playVid(stageVid); }
+    } catch (e) {}
+    await sleep(500);
+    try {
+      if (!stageVid.paused && lastCaptionLine) showCaption(capWho.textContent || "Mimi", lastCaptionLine);
+    } catch (e) {}
+    try {
+      if (!inTurn() && stageVid.paused && !stageVid.ended) showAudioRetryVideo(__curSegKey);
+      else if (!inTurn()) hideAudioRetry();
+    } catch (e) {}
+    return;
+  }
+  if (inTurn()) return; /* 已在回合里：只续了音频上下文，视频不动 */
+  try { if (isNative) { stageVid.muted = false; applyVidGain(); } } catch (e) {}
+  try { armWatchdog(stageVid); } catch (e) {} /* 看门狗重新护航：续播后 currentTime 再停滞会自动恢复 */
+  try { await playVid(stageVid); } catch (e) {}
+  await sleep(800);
+  try {
+    if (stageVid.paused) { await kickLoad(stageVid, 2000); await playVid(stageVid); }
+  } catch (e) {}
+  await sleep(500);
+  /* 还是播不起来：亮现有重听横幅（点它在手势里续播视频），不要静默卡住等下一句；
+     已进回合就不亮（回合里视频本来就是定格） */
+  try {
+    if (!inTurn() && stageVid.paused && !stageVid.ended) showAudioRetryVideo(snap.seg);
+    else if (!inTurn()) hideAudioRetry();
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) __bgSnapshot();
+  else __bgRestore();
+});
+window.addEventListener("pagehide", () => __bgSnapshot());
+window.addEventListener("pageshow", e => { if (!e.persisted) __bgRestore(); });
+window.addEventListener("focus", () => __bgRestore());
+/* 回来后第一次点按是真手势：在这里把音频会话续上（visibilitychange 里 resume 未必放行） */
+document.addEventListener("pointerdown", () => {
+  if (!__bgNeedUnlock) return;
+  __bgNeedUnlock = false;
+  try { unlockAudio(); resumeWordCtx(); } catch (e) {}
+}, { passive: true });
 async function decodeWordBuffer(id) {
   /* 把已下载的 blob 解成 AudioBuffer；成功返回 null，失败返回原因字符串。 */
   const f = "word-" + id;
