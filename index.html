@@ -26,6 +26,8 @@
     padding:8px 12px 6px; background:rgba(253,248,236,.93);
     border-bottom:2px solid #f0e4c8;
   }
+  /* v28 fix：游戏打开时藏起顶栏信息卡——v27 起顶栏是盖在舞台上的 overlay（z-13），游戏面板 z-9 在它下面；U3 两排卡高约 260px，游戏结算按钮 #gameDone 落在笔友卡下面，真实点按 200+ 次全打在卡上、真机卡死在 U3 第二幕结尾。藏卡后顶栏只剩标题行（约 50px），游戏 padding-top:64px 能让位，结算按钮看得见也点得到；标题行按钮（主菜单/设置/贴纸册）不受影响。只在游戏打开时藏，gameDone／goHome／pageshow 回来时恢复。 */
+  .topbar.game-open .card, .topbar.game-open .famcard { display:none; }
   .topbar .ttl { font-size:13px; font-weight:700; color:#1e5c46; letter-spacing:.5px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .topbar .ttl small { color:#9a8a63; font-weight:400; }
   #bookBtn {
@@ -89,7 +91,7 @@
   .stage.wiggle { animation:stageWiggle .6s ease; }
   @keyframes stageWiggle { 0%,100%{transform:rotate(0);} 20%{transform:rotate(1.3deg);} 45%{transform:rotate(-1.3deg);} 70%{transform:rotate(.7deg);} }
   .pop {
-    position:absolute; top:14px; right:12px; z-index:14; /* v27：顶栏 overlay 是 z-13，+星提示须盖在它上面才看得见（1.6 秒 toast，短暂盖住右上角按钮可接受） */
+    position:absolute; top:14px; right:12px; z-index:14; pointer-events:none; /* v28 fix2：toast 纯展示、从不可点——旧版只加 .show 从不去掉，1.6 秒动画后透明度 0 但 129×34 的盒子仍在右上角、永远赢得 hit-test，得星后点“贴纸册”全点在看不见的 toast 上；pointer-events:none 不影响显示与动画 */
     background:#ffb52e; color:#5c3a00; font-weight:800; font-size:14px;
     padding:7px 12px; border-radius:999px; transform:scale(0);
     box-shadow:0 4px 14px rgba(0,0,0,.35);
@@ -338,7 +340,7 @@
   .game-end-stats { font-size:14px; color:#41584d; line-height:1.8; margin-bottom:14px; }
   /* 贴纸册 / 封印本 */
   .book {
-    position:absolute; inset:0; z-index:12; background:#fdf8ec; padding:64px 14px 14px; /* v27：顶部给 overlay 顶栏让位 */
+    position:absolute; inset:0; z-index:14; background:#fdf8ec; padding:64px 14px 14px; /* v28 fix2：旧 z-12 在顶栏 overlay（z-13）下面——U2/U3 信息卡一亮顶栏高到 150px+，book-head（y=64–108）正好落在卡片下面，“关上”初进点不到；提到 14 与家长报告（行内 z-14）一致，书是整屏模态、打开时顶栏按钮暂不可点、出口就是“关上”，无 JS 状态可卡住 */
     overflow-y:auto;
   }
   .book-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
@@ -423,36 +425,12 @@
   /* v26：书本主页封面（书名只一句，不堆副标题） */
   .book-cover { width:100%; background:linear-gradient(160deg,#2e7d5b,#1e5c46); border:3px solid #ffd77a; border-radius:14px; padding:22px 14px; margin:8px 0 6px; box-shadow:0 6px 18px rgba(0,0,0,.35); text-align:center; }
   .book-cover-title { font-size:22px; font-weight:900; color:#fff; line-height:1.4; text-shadow:0 2px 6px rgba(0,0,0,.35); }
-  /* v26：翻书过场遮罩层（独立层，只做视觉过场，不动 veil 的 hidden 逻辑；只用 transform/opacity，-webkit 前缀＋will-change，iOS 顺滑）
-     v27：像真翻书——打开的书：书脊在屏幕正中，左页是静止的底页、右页是翻动的活页（只占右半屏，绕正中书脊轴转），
-     活页有前后两面（正面封面／背面下一页，backface-visibility 翻过 90° 才见背面）、翻动中阴影渐变（flip-shade 中途最暗、首尾淡出）、
-     缓动先快后慢收尾（cubic-bezier(.3,.65,.25,1)）；仍 0.7 秒，播完课立刻能玩。注：活页若做满屏宽绕左缘转，翻过 90° 后整页都在屏外，背面永远看不见——半页绕中脊才是真书形。 */
-  .pageflip { position:absolute; inset:0; z-index:60; perspective:900px; -webkit-perspective:900px; pointer-events:none; background:linear-gradient(90deg, rgba(29,43,38,.18) 0, rgba(29,43,38,.18) calc(50% - 5px), rgba(0,0,0,.38) calc(50% - 5px), rgba(0,0,0,.38) calc(50% + 5px), rgba(29,43,38,.18) calc(50% + 5px)); }
-  .pageflip.show { pointer-events:auto; }
-  .flip-left { position:absolute; top:0; bottom:0; left:0; width:50%; background:linear-gradient(255deg,#fdf8ec 88%,#e9dcbd 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border-right:4px solid #d9cba6; }
-  .flip-page { position:absolute; top:0; bottom:0; left:50%; width:50%; transform-origin:left center; -webkit-transform-origin:left center; transform-style:preserve-3d; -webkit-transform-style:preserve-3d; /* v27 修正：这里不许加 will-change:transform,opacity——它会把活页提升为独立合成层、压平 preserve-3d，背面就永远看不见（实测：-135° 时看到的是镜像的正面）；transform/opacity 动画本身就走合成层，不用 will-change */ }
-  .flip-face { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border-right:4px solid #d9cba6; box-shadow:8px 0 24px rgba(0,0,0,.25); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
-  .flip-front { background:linear-gradient(105deg,#fdf8ec 88%,#e9dcbd 100%); }
-  .flip-back { background:linear-gradient(285deg,#e9dcbd,#f7efdc 90%); transform:rotateY(180deg); -webkit-transform:rotateY(180deg); }
-  .flip-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,0) 35%, rgba(0,0,0,0) 65%, rgba(0,0,0,.22)); opacity:0; }
-  .flip-title { font-size:20px; font-weight:900; color:#1e5c46; }
-  .flip-sub { font-size:13px; font-weight:700; color:#8a6d1f; }
-  .flip-page.fwd { animation:flipFwd .7s cubic-bezier(.3,.65,.25,1) forwards; -webkit-animation:flipFwd .7s cubic-bezier(.3,.65,.25,1) forwards; }
-  .flip-page.fwd .flip-shade { animation:flipShade .7s ease-in-out forwards; -webkit-animation:flipShade .7s ease-in-out forwards; }
-  .flip-page.back { animation:flipBack .7s cubic-bezier(.3,.65,.25,1) forwards; -webkit-animation:flipBack .7s cubic-bezier(.3,.65,.25,1) forwards; }
-  .flip-page.back .flip-shade { animation:flipShade .7s ease-in-out forwards; -webkit-animation:flipShade .7s ease-in-out forwards; }
-  @keyframes flipFwd { 0%{transform:rotateY(0deg); opacity:1;} 55%{transform:rotateY(-100deg) scale(1.015); opacity:1;} 100%{transform:rotateY(-165deg); opacity:0;} }
-  @-webkit-keyframes flipFwd { 0%{-webkit-transform:rotateY(0deg); opacity:1;} 55%{-webkit-transform:rotateY(-100deg) scale(1.015); opacity:1;} 100%{-webkit-transform:rotateY(-165deg); opacity:0;} }
-  @keyframes flipBack { 0%{transform:rotateY(-165deg); opacity:0;} 45%{transform:rotateY(-70deg) scale(1.015); opacity:1;} 100%{transform:rotateY(0deg); opacity:1;} }
-  @-webkit-keyframes flipBack { 0%{-webkit-transform:rotateY(-165deg); opacity:0;} 45%{-webkit-transform:rotateY(-70deg) scale(1.015); opacity:1;} 100%{-webkit-transform:rotateY(0deg); opacity:1;} }
-  @keyframes flipShade { 0%{opacity:0;} 45%{opacity:1;} 100%{opacity:0;} }
-  @-webkit-keyframes flipShade { 0%{opacity:0;} 45%{opacity:1;} 100%{opacity:0;} }
 </style>
 </head>
 <body>
 <div class="app">
   <button class="audioretry hidden" id="audioRetry">🔇 刚才那句没出声，点一下重听</button>
-  <div class="topbar">
+  <div class="topbar" id="topbar">
     <div class="ttl"><button id="homeBtn">🏠 主菜单</button><span id="ttlMain">📖 少儿英语 · 课文大冒险</span><button id="settingsBtn" aria-label="设置">⚙️ 设置</button><button id="bookBtn">📖 贴纸册<span id="sealBadge"></span></button></div>
     <div class="card" id="unit1Card">
       <div class="slot" id="slot-name"><div class="k">NAME 名字</div><div class="v">?</div></div>
@@ -478,10 +456,9 @@
       <div class="slot" id="sch-week"><div class="k">SCHOOL WEEK 校园一周</div><div class="v">?</div></div>
       <div class="slot" id="sch-penpal"><div class="k">PEN PAL 笔友卡</div><div class="v">?</div></div>
     </div>
-    <div class="volrow hidden" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="150" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span><button class="zhtoggle" id="zhToggle" role="switch" aria-checked="true" aria-label="中文释义开关"><span>中文</span><span class="zh-track"><span class="zh-knob"></span></span></button></div>
+    <div class="volrow hidden" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="100" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span><button class="zhtoggle" id="zhToggle" role="switch" aria-checked="true" aria-label="中文释义开关"><span>中文</span><span class="zh-track"><span class="zh-knob"></span></span></button></div>
   </div>
 
-  <div class="pageflip hidden" id="pageFlip" aria-hidden="true"><div class="flip-left"><div class="flip-title">📖 少儿英语</div><div class="flip-sub">课文大冒险 · 初一</div></div><div class="flip-page" id="flipPage"><div class="flip-face flip-front"><div class="flip-title">📖 少儿英语 · 课文大冒险</div><div class="flip-sub">翻开新的一课…</div></div><div class="flip-face flip-back"><div class="flip-title">🎬 开始上课</div><div class="flip-sub">动画马上开始</div></div><div class="flip-shade"></div></div></div>
   <div class="stage" id="stage">
     <div id="pool"><div class="caption" id="caption"><div class="who" id="capWho"></div><div class="line" id="capLine"></div><div class="line-zh zh-line" id="capZh"></div></div></div>
     <div class="stageloading hidden" id="stageLoading">正在加载…</div>
@@ -726,7 +703,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v27"; /* v27：课内视频满宽（顶栏改浮在视频上的 overlay，不再挤舞台；视频宽=屏宽、1:2 整帧、contain）＋切后台回来自动恢复＋原生段开播即收掉过期重听横幅 */
+const BUILD_VERSION = "v28"; /* v28：删掉 v26/v27 的翻页过场（点目录进课／回主菜单直接切换，无过场动画）＋音量彻底修：删 NATIVE_GAIN 二次纠正、只剩总音量 effVol（封顶 1.0）、TTS/SFX 回退路也走总音量、音效加只衰减的修正；其余 v27 原样：视频满宽（顶栏 overlay、视频宽=屏宽、1:2 整帧、contain）＋切后台回来自动恢复＋原生段开播即收掉过期重听横幅＋fix2：星星 toast 加 pointer-events:none（不再永久盖住贴纸册按钮）、贴纸册 z-12→14 盖过顶栏 overlay（“关上”初进即能点到） */
 const BOOK_TITLE = "📖 少儿英语 · 课文大冒险"; /* v26：书本主页——顶栏在主页只显示书名 */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -1354,11 +1331,9 @@ const SEGFILES = {
    10 秒播满（seg3/seg5 尾部 2.6-2.8s 静音、ok2 的 5 秒后静帧都在 end
    之后，直接跳过；seg3 句间 2.7s 停顿、seg8-tennis 中段 1.8s 等待停顿、
    ok3 两句之间 2.6s 间隔都在 end 之内，原样播出）。
-   gain = 响度归一线性增益：以 mean -23.5 dB 为基准，按每段实测
-   mean_volume（ffmpeg volumedetect，现测与各组报告一致）补齐；
-   nameok 偏响约 6dB（0.49）、act2intro 偏轻约 4dB（1.57）、
-   namerescue2 偏低约 5dB（1.78）。播出音量 = 0.6（基底，留出上行余量）
-   x gain x 课程音量条（默认 1.0，可到 1.5）。 */
+   v28：NATIVE_GAIN 已删——文件本身已归一到 -23.5 dB（服务器实测抽查
+   -23.5/-23.9/-23.6/-24.0），逐段增益是二次纠正（有效音量摆 10.6 dB、
+   25 段封顶削波）；播出音量 = 总音量 effVol()（封顶 1.0）。 */
 const NATIVE_END = {
   seg1: 7.70, seg2: 9.60, seg3: 7.20, seg4: 9.60, seg5: 7.40, seg6: 9.50, seg7: 9.40,
   seg8chaos: 8.86, seg8defend: 8.72, seg8fullname: 9.66, seg8thatme: 9.68, seg8tennis: 9.58, seg8hobby: 10.00,
@@ -1383,32 +1358,9 @@ const NATIVE_END = {
   "u2-seg11-laugh": 6.4, "u2-seg11-gameintro": 6.3, "u2-seg11-sticker": 4.0,
   "u2-seg11-end-a": 7.0, "u2-seg11-end-b": 2.9
 };
-const NATIVE_GAIN = {
-  seg1: 1.20, seg2: 0.86, seg3: 1.11, seg4: 1.20, seg5: 0.77, seg6: 1.00, seg7: 1.02,
-  seg8chaos: 0.94, seg8defend: 1.20, seg8fullname: 1.38, seg8thatme: 1.17, seg8tennis: 0.65, seg8hobby: 0.72,
-  seg9: 1.08, seg10: 1.13, seg11: 1.05,
-  seg12ok2: 0.95, seg12ok3: 0.90, seg12nameok: 0.49, seg12namerescue: 1.45, seg12namerescue2: 1.78,
-  seg12branchask: 1.02, seg12agerescue: 1.51, seg12fromrescue: 1.01, seg12classrescue: 1.05,
-  seg12parrot: 1.26, seg12act2intro: 1.57,
-  /* ===== v23 Unit 2：ffmpeg volumedetect 实测 mean_volume 归一到 -23.5 dB ===== */
-  "u2-seg1-intro": 2.19, "u2-seg1-photoshow": 1.35, "u2-seg1-detective": 0.8,
-  "u2-seg2-howmany-a": 0.69, "u2-seg2-howmany-b": 1.68, "u2-seg2-myphoto": 1.41,
-  "u2-seg3-left": 0.78, "u2-seg3-middle": 1.23, "u2-seg3-right": 1.45,
-  "u2-seg4a-pinkhat-a": 1.88, "u2-seg4a-pinkhat-b": 2.51, "u2-seg4b-wind": 1.17,
-  "u2-seg4b-whose": 2.72, "u2-seg4b-gag": 1.68, "u2-seg5-piano": 1.17,
-  "u2-seg6-clear-r3": 0.65, "u2-seg6-gameintro": 1.0, "u2-seg6-sticker": 1.48,
-  "u2-seg7-act2intro": 0.65, "u2-seg7-treeshow": 0.83, "u2-seg7-treeintro": 1.05,
-  "u2-seg7-inchy-a-r3": 1.0, "u2-seg7-inchy-b": 3.24, "u2-seg8-tree": 0.73,
-  "u2-seg8-grandchildask": 1.97, "u2-seg8-grandchildhint": 1.23,
-  "u2-seg9-chess-a": 1.46, "u2-seg9-chess-b": 1.78, "u2-seg9-spend": 1.33, "u2-seg9-spendask": 3.67,
-  "u2-seg10-story": 1.45, "u2-seg10-branch-a": 1.36, "u2-seg10-branch-b": 1.26,
-  "u2-seg10-films-r3": 0.87, "u2-seg10-hiking-r3": 0.99, "u2-seg10-knee": 0.72,
-  "u2-seg11-differentask": 1.48, "u2-seg11-different": 1.68, "u2-seg11-smith": 1.01,
-  "u2-seg11-laugh": 0.62, "u2-seg11-gameintro": 0.7, "u2-seg11-sticker": 1.41,
-  "u2-seg11-end-a": 1.36, "u2-seg11-end-b": 2.37
-};
+
 /* v25 Unit 3：30 段原生视频（NATIVE_END 取自 B1–B5＋r2 组报告实测语音窗；
-   NATIVE_GAIN 按 U2 口径归一到 mean -23.5 dB，gain = 10^((-23.5-mean)/20)，保留 2 位） */
+   v28：NATIVE_GAIN 已删——文件本身已归一到 -23.5 dB，播出只走总音量） */
 Object.assign(SEGFILES, {
   "u3-seg1-intro": "u3-seg1-intro-native.mp4",
   "u3-seg1-map": "u3-seg1-map-native.mp4",
@@ -1473,38 +1425,7 @@ Object.assign(NATIVE_END, {
   "u3-seg11-smith": 7.78,
   "u3-seg11-plane": 3.88
 });
-Object.assign(NATIVE_GAIN, {
-  "u3-seg1-intro": 1.08,
-  "u3-seg1-map": 1.01,
-  "u3-seg2-whiteboard-ask": 1.0,
-  "u3-seg2-draw": 0.95,
-  "u3-seg3-office": 0.89,
-  "u3-seg3-hall-r2": 2.04,
-  "u3-seg3-between-r2": 1.86,
-  "u3-seg4-branch-ask": 1.11,
-  "u3-seg4-corner": 1.07,
-  "u3-seg4-field": 0.82,
-  "u3-seg5-desk": 3.76,
-  "u3-seg5-desks": 1.6,
-  "u3-seg6-locker": 1.05,
-  "u3-seg6-map": 1.62,
-  "u3-seg7-flag": 1.01,
-  "u3-seg7-notice": 0.63,
-  "u3-seg8-exercises": 0.6,
-  "u3-seg8-food": 2.21,
-  "u3-seg9a": 1.82,
-  "u3-seg9b-sports-r2": 1.45,
-  "u3-seg9b-music": 1.82,
-  "u3-seg9c-sports": 0.6,
-  "u3-seg9c-music": 1.36,
-  "u3-seg10a": 2.07,
-  "u3-seg10-similar-setup": 1.07,
-  "u3-seg10-similar-ask": 2.14,
-  "u3-seg10-similar-answer": 2.92,
-  "u3-seg10-email-ask": 3.09,
-  "u3-seg11-smith": 2.02,
-  "u3-seg11-plane": 2.26
-});
+
 /* 欢呼/救援台词里已有原生视频的 TTS 音频键 -> 原生段（judge 查这张表路由）。
    text 一律写视频实际说的那句（与音频逐字一致）：
    注意 name2 回合的 mimi-name-rescue——旧字幕 "Mimi tells Peter your name — the
@@ -1519,32 +1440,49 @@ const NATIVE_AUDIO = {
   "mimi-from-rescue": { seg: "seg12fromrescue", text: "Peter says: You are from China. Me too!" },
   "mimi-class-rescue": { seg: "seg12classrescue", text: "Lulu says: You are in Class 1, Grade 7 — the SAME class!" }
 };
-/* ---------- v20 音量：课程音量条 + 每段响度归一 + Web Audio 主增益 ----------
-   音量修复（华哥 2026-11-29 02:04：iPhone 上调音量出电话音量、声音过小）：
-   播出前停麦（见 playNative/speakOver 的 teardownMic）让 iOS 音频会话回到
-   媒体播放模式；视频与 Web Audio 输出走扬声器；再加页内音量条兜底。
-   注意：桌面浏览器验不了 iOS 的通话/媒体音量分流，音量键须华哥真机验。 */
-let masterVol = 1.0; /* 课程音量条：0-1.5，默认 1.0 */
+/* ---------- v28 音量：只剩一个总音量（文件已归一到 -23.5，逐段增益已删） ----------
+   根因（实测核实）：v25 已把 456 段媒体（视频 101＋TTS 355）归一到 -23.5 dB
+   （服务器实测抽查 -23.5/-23.9/-23.6/-24.0），但代码里 NATIVE_GAIN（101 项、
+   0.49–3.76）还按旧文件 mean_volume 再乘一次——二次纠正：0.6×g 的有效音量
+   在 -34.1..-23.5 dB 之间摆 10.6 dB，25 段顶到 1.0 封顶削波；0.6 基底还让
+   视频系统性比 TTS 轻 4.4 dB。另：TTS/SFX 的 <audio> 回退路从不设 volume，
+   一直按 1.0 播、无视音量条；音量条拉到 150% 会让 Web Audio 增益顶到 1.5，
+   峰值削波。修法：逐段增益全删，视频/TTS/音效只走一个总音量 effVol()（=
+   masterVol 封顶 1.0，超 1 的部分在总控这里先降下来、不进任何一路；音量条
+   上限同步改回 100%）。音效 7 个文件没进 v25 归一（实测比 -23.5 响 2–8 dB），
+   只衰减不放大的 SFX_TRIM 是它唯一一次修正（与已删的二次纠正不是一回事）。
+   注意：桌面浏览器验不了 iOS 的通话/媒体音量分流与人耳响度，须华哥真机验。 */
+let masterVol = 1.0; /* 课程音量条：0-1.0，默认 1.0 */
 masterVol = store.volume; /* v24：音量存进共用存档（旧 kidsEnglishVol 键已在 loadStore 里迁入） */
+/* v28：全路径唯一总音量——封顶 1.0：音量条最高 100%，任何一路算出的值都
+   不可能超过 1，不存在“顶在 1 上削”的情况；masterVol 仍可存旧值 1.5，
+   这里统一压下来。 */
+function effVol() { return Math.min(1, Math.max(0, masterVol)); }
 let masterGainNode = null;
 function getMasterGain() {
   const ctx = ensureWordCtx();
   if (!ctx) return null;
   if (!masterGainNode) {
-    try { masterGainNode = ctx.createGain(); masterGainNode.gain.value = masterVol; masterGainNode.connect(ctx.destination); }
+    try { masterGainNode = ctx.createGain(); masterGainNode.gain.value = effVol(); masterGainNode.connect(ctx.destination); }
     catch (e) { return null; }
   }
   return masterGainNode;
 }
+/* v28：视频不再乘逐段增益——文件本身已是 -23.5，音量 = 总音量 */
 function applyVidGain() {
   const v = stageVid; if (!v) return;
-  const g = NATIVE_GAIN[stageSegKey] || 1;
-  try { v.volume = Math.max(0, Math.min(1, 0.6 * g * masterVol)); } catch (e) {}
+  try { v.volume = effVol(); } catch (e) {}
 }
 function applyMasterVol() {
-  try { if (masterGainNode) masterGainNode.gain.value = masterVol; } catch (e) {}
+  try { if (masterGainNode) masterGainNode.gain.value = effVol(); } catch (e) {}
   applyVidGain();
 }
+/* v28：音效修正表——7 个 sfx 文件没进 v25 归一（不在 456 清单里），实测
+   input_i：ding -15.35、fanfare -18.15、pop 太短测不出 LUFS（0.14s，
+   mean_volume -14.6）、sparkle -17.55、squawk -15.45、whistle -17.80、
+   zipper -21.86；按同一 -23.5 目标算，只衰减不放大（全部 < 1）。 */
+const SFX_TRIM = { ding: 0.39, fanfare: 0.54, pop: 0.36, sparkle: 0.50, squawk: 0.40, whistle: 0.52, zipper: 0.83 };
+function sfxTrim(name) { const t = SFX_TRIM[name]; return (typeof t === "number") ? t : 1; }
 (function initVolSlider() {
   const sl = document.getElementById("volSlider"), pc = document.getElementById("volPct");
   if (!sl) return;
@@ -1585,23 +1523,6 @@ for (const k in SEGFILES) vids[k] = stageVid;
    不恢复到刷新前的进行中位置。存档（localStorage 贴纸／封印本、IndexedDB 家长
    报告）一律不动，只复位界面与当节课流程。另补 pageshow：bfcache 恢复时脚
    本不重跑，靠它复位。 */
-/* v26：翻书过场——独立遮罩层动画（只 transform/opacity），不碰 veil 的 hidden 逻辑；
-   进课 fwd、回主页 back，约 0.7 秒；动画中途再点也不卡死（flipping 守卫直接放行）。 */
-let flipping = false;
-function flipPage(dir) {
-  return new Promise(res => {
-    const ov = $("pageFlip"), pg = $("flipPage");
-    if (!ov || !pg || flipping) { res(); return; }
-    flipping = true;
-    ov.classList.remove("hidden"); ov.classList.add("show");
-    pg.classList.remove("fwd", "back"); void pg.offsetWidth;
-    pg.classList.add(dir === "back" ? "back" : "fwd");
-    setTimeout(() => {
-      ov.classList.add("hidden"); ov.classList.remove("show");
-      pg.classList.remove("fwd", "back"); flipping = false; res();
-    }, 720);
-  });
-}
 /* v26：资料卡全空（值全是 "?"）就整行隐藏；孩子填过信息后再显示已填的值。
    只管本单元的卡（其它单元的卡本来就藏着，不动）。 */
 function refreshInfoCards() {
@@ -1622,6 +1543,7 @@ function resetVeilsToStart() {
   caption.classList.remove("show");
   chipsEl.classList.remove("show");
   ["game", "choice", "parrot", "book", "report"].forEach(id => $(id).classList.add("hidden"));
+  $("topbar").classList.remove("game-open"); /* v28：回主菜单／切回来时顶栏信息卡一定回来，免得卡在藏起态 */
   /* 舞台停在干净帧，不留旧画面 */
   try { stageVid.pause(); } catch (e) {}
   stageVid.classList.remove("on");
@@ -1641,7 +1563,6 @@ let lessonGen = 0;
 async function goHome() {
   lessonGen++;
   act2WaitToken++; /* 第二幕等待中的 playAct2／playU2Act2／playU3Act2 到此作废 */
-  const flipP = flipPage("back"); /* v26：回主页反向翻回（先起动画，幕的切换在遮罩下完成） */
   try { teardownMic(); } catch (e) {}
   try { silenceOutputs(); } catch (e) {}
   try { stopRepAudio(); } catch (e) {}
@@ -1653,7 +1574,6 @@ async function goHome() {
   hideStageLoading();
   if (currentUnit === 1) exitAct2Chrome(); /* 第二幕顶栏（点名／全名…）复位回第一幕 */
   selectChapter(store.currentUnit); /* 刷新开始界面：标题／章节卡／开始按钮跟当前单元走 */
-  await flipP;
 }
 /* 过渡保护窗（2026-11-27 第五轮）：切段淡变与看门狗硬恢复、后台下载在此窗内让路 */
 let transitionUntil = 0;
@@ -1867,7 +1787,7 @@ function sfxURL(n) { return blobURLs["sfx/" + n] || ("sfx/" + n + ".mp3"); }
 
 const AC = {};
 function getAudio(f) {
-  if (!AC[f]) { const a = new Audio(audioURL(f)); a.preload = "auto"; AC[f] = a; }
+  if (!AC[f]) { const a = new Audio(audioURL(f)); a.preload = "auto"; try { a.volume = effVol(); } catch (e) {} /* v28：回退路也走总音量（旧代码从不设 volume，一直按 1.0 播） */ AC[f] = a; }
   return AC[f];
 }
 
@@ -2017,7 +1937,15 @@ function playDlgBuffer(key) {
       try {
         src = ctx.createBufferSource();
         src.buffer = buf;
-        src.connect(getMasterGain() || ctx.destination);
+        /* v28：音效先过一次只衰减的修正（文件没归一），再进总增益；TTS 直连总增益 */
+        if (key.indexOf("sfx/") === 0) {
+          const gn = ctx.createGain();
+          gn.gain.value = sfxTrim(key.slice(4));
+          gn.connect(getMasterGain() || ctx.destination);
+          src.connect(gn);
+        } else {
+          src.connect(getMasterGain() || ctx.destination);
+        }
       } catch (e) { resolve({ ok: false, reason: "start-throw:" + ((e && e.name) || String(e)), ms: Math.round(performance.now() - startedAt) }); return; }
       let done = false;
       const fin = (ok, reason) => {
@@ -2156,6 +2084,7 @@ function playAudioHtml(file, opts) {
       /* 真声起播：强制取消静音＋作废待处理的 prime 归零定时器——
          70ms 内 prime 的 pause() 绝不能掐掉刚起来的真声 */
       try { a.muted = false; a.__primeGen = (a.__primeGen || 0) + 1; } catch (e) {}
+      try { a.volume = effVol(); } catch (e) {} /* v28：回退路也走总音量（滑条改动后建好的元素也要跟上） */
       try { a.currentTime = 0; } catch (e) {}
       let p;
       try { p = a.play(); } catch (e) { onPlayFail(e, isRetry, isFallback); return; }
@@ -2195,7 +2124,7 @@ const SFX = {};
 /* v17：音效元素懒创建——只在 HTML 回退真要播某一个时才建那一个，不再一次建 7 个。 */
 function ensureSfx(name) {
   if (!name) return;
-  if (!SFX[name]) { try { const a = new Audio(sfxURL(name)); a.preload = "auto"; SFX[name] = a; } catch (e) {} }
+  if (!SFX[name]) { try { const a = new Audio(sfxURL(name)); a.preload = "auto"; try { a.volume = effVol() * sfxTrim(name); } catch (e) {} /* v28：回退路也走总音量＋音效修正 */ SFX[name] = a; } catch (e) {} }
 }
 async function playSfxWA(name) {
   const key = "sfx/" + name;
@@ -2240,6 +2169,7 @@ function playSfxHtml(name) {
     }, 3000);
     const tryPlay = (isRetry, isFallback) => {
       try { a.muted = false; } catch (e) {} /* 真声起播不许还挂着 prime 的静音 */
+      try { a.volume = effVol() * sfxTrim(name); } catch (e) {} /* v28：回退路也走总音量＋音效修正 */
       try { a.currentTime = 0; } catch (e) {}
       let p;
       try { p = a.play(); } catch (e) { onFail(e, isRetry, isFallback); return; }
@@ -2975,7 +2905,7 @@ async function playNative(segKey, who, text, opts) {
     v.pause();
     if (Math.abs(v.currentTime - from) > 0.05) { v.currentTime = from; await waitEvent(v, "seeked", 1200); }
   } catch (e) {}
-  applyVidGain(); /* 本段响度归一 x 课程音量条 */
+  applyVidGain(); /* v28：只剩总音量（文件已归一，逐段增益已删） */
   try { v.muted = false; } catch (e) {}
   try { resumeWordCtx(); } catch (e) {} /* Web Audio 上下文续上（TTS/单词与视频同享媒体会话） */
   armWatchdog(v);
@@ -4983,6 +4913,7 @@ function runGame(kind) {
   return new Promise(resolve => {
     gameState = { stars: 0, combo: 0, correct: 0, sealedNew: 0, unsealedNew: 0, target: null, wrongs: 0, locked: false, over: false, resolve: resolve, timer: null, deadline: 0, roundSeq: 0, wordHeard: false, wordClaimed: false, wordsReady: false, prepping: false };
     $("game").classList.remove("hidden");
+    $("topbar").classList.add("game-open"); /* v28：游戏打开藏顶栏信息卡，结算按钮才看得见点得到 */
     /* 上一局结束幕可能还亮着：先切回游戏面板，再准备单词 */
     $("gameEnd").classList.add("hidden");
     $("gamePlay").classList.remove("hidden");
@@ -5152,6 +5083,7 @@ $("gameAgain").onclick = () => { unlockAudio(); if (gameState) startGameRound0()
 $("gameDone").onclick = () => {
   const g = gameState;
   $("game").classList.add("hidden");
+  $("topbar").classList.remove("game-open"); /* v28：游戏关了顶栏信息卡回来 */
   gameState = null;
   if (g && g.resolve) g.resolve(true);
 };
@@ -5512,9 +5444,7 @@ $("startBtn").onclick = async () => {
     const btn = $("startBtn");
     btn.disabled = true;
     btn.textContent = "准备中…";
-    const flipP = flipPage("fwd"); /* v26：进课翻一页（与 primeMedia 并行跑，unlock 已在手势同步段里做完） */
     await primeMedia();
-    await flipP;
     if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
     btn.disabled = false;
     btn.textContent = "开始上课 · Unit 3";
@@ -5527,9 +5457,7 @@ $("startBtn").onclick = async () => {
     const btn = $("startBtn");
     btn.disabled = true;
     btn.textContent = "准备中…";
-    const flipP = flipPage("fwd"); /* v26：进课翻一页 */
     await primeMedia();
-    await flipP;
     if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
     btn.disabled = false;
     btn.textContent = "开始上课 · Unit 2";
@@ -5541,9 +5469,7 @@ $("startBtn").onclick = async () => {
   const btn = $("startBtn");
   btn.disabled = true;
   btn.textContent = "准备中…";
-  const flipP = flipPage("fwd"); /* v26：进课翻一页 */
   await primeMedia();     /* 分批唤醒解码器，消除真机首播延迟（不再一次全点火） */
-  await flipP;
   if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
   btn.disabled = false;
   btn.textContent = "开始上课";
@@ -5789,8 +5715,8 @@ function selectChapter(u) {
   try { refreshInfoCards(); } catch (e) {}
   renderIndex(); /* v25b：切单元时同步课程索引进度／状态／选中行 */
 }
-/* v26：三张大卡已删，目录行是唯一进课入口：先翻一页，再切单元（动画只是遮罩层，不碰课逻辑） */
-document.querySelectorAll(".idx-row").forEach(r => { r.onclick = async () => { await flipPage("fwd"); selectChapter(+r.dataset.unit); }; });
+/* v28：目录行点下直接切单元，不加任何过场动画 */
+document.querySelectorAll(".idx-row").forEach(r => { r.onclick = () => { selectChapter(+r.dataset.unit); }; });
 renderIndex(); /* v25b：开机首绘索引（selectChapter 在 6133 行也会再调一次） */
 
 /* Unit 2 加载门与后台装载（仿 ensureFirstRoundMedia / startLoading） */
