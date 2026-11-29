@@ -456,6 +456,24 @@
       <div class="slot" id="sch-week"><div class="k">SCHOOL WEEK 校园一周</div><div class="v">?</div></div>
       <div class="slot" id="sch-penpal"><div class="k">PEN PAL 笔友卡</div><div class="v">?</div></div>
     </div>
+    <div class="famcard hidden" id="subjectCard">
+      <div class="slot" id="sub-maths"><div class="k">MATHS 数学</div><div class="v">?</div></div>
+      <div class="slot" id="sub-history"><div class="k">HISTORY 历史</div><div class="v">?</div></div>
+      <div class="slot" id="sub-biology"><div class="k">BIOLOGY 生物</div><div class="v">?</div></div>
+      <div class="slot" id="sub-geography"><div class="k">GEOGRAPHY 地理</div><div class="v">?</div></div>
+      <div class="slot" id="sub-it"><div class="k">IT 信息技术</div><div class="v">?</div></div>
+      <div class="slot" id="sub-pe"><div class="k">PE 体育</div><div class="v">?</div></div>
+      <div class="slot" id="sub-music"><div class="k">MUSIC 音乐</div><div class="v">?</div></div>
+    </div>
+    <div class="famcard hidden" id="dreamCard">
+      <div class="slot" id="sub-french"><div class="k">FRENCH 法语</div><div class="v">?</div></div>
+      <div class="slot" id="sub-help"><div class="k">HELP 求助</div><div class="v">?</div></div>
+      <div class="slot" id="sub-piano"><div class="k">PIANO 钢琴</div><div class="v">?</div></div>
+      <div class="slot" id="sub-dream"><div class="k">DREAM 梦想</div><div class="v">?</div></div>
+      <div class="slot" id="sub-workhard"><div class="k">WORK HARD 努力</div><div class="v">?</div></div>
+      <div class="slot" id="sub-choice"><div class="k">CHOICE 选择题</div><div class="v">?</div></div>
+      <div class="slot" id="sub-future"><div class="k">FUTURE 未来</div><div class="v">?</div></div>
+    </div>
     <div class="volrow hidden" id="volRow"><span class="volico">🔊</span><span>课程音量</span><input type="range" id="volSlider" min="0" max="100" step="5" value="100" aria-label="课程音量"><span class="volpct" id="volPct">100%</span><button class="zhtoggle" id="zhToggle" role="switch" aria-checked="true" aria-label="中文释义开关"><span>中文</span><span class="zh-track"><span class="zh-knob"></span></span></button></div>
   </div>
 
@@ -578,6 +596,7 @@
         <button class="idx-row" data-unit="1"><span class="idx-main"><span class="idx-name">Unit 1 · 开学第一天</span><span class="idx-acts">第一幕 · 自我介绍 ／ 第二幕 · 名字保卫战</span></span><span class="idx-prog"><span class="idx-count" data-prog="1">0/13</span><span class="idx-status st-todo" data-status="1">可进</span></span></button>
         <button class="idx-row" data-unit="2"><span class="idx-main"><span class="idx-name">Unit 2 · 家庭照片日</span><span class="idx-acts">第一幕 · 全家福侦探社 ／ 第二幕 · 家庭树开花了</span></span><span class="idx-prog"><span class="idx-count" data-prog="2">0/14</span><span class="idx-status st-todo" data-status="2">可进</span></span></button>
         <button class="idx-row" data-unit="3"><span class="idx-main"><span class="idx-name">Unit 3 · 校园参观日</span><span class="idx-acts">第一幕 · 藏宝图大冒险 ／ 第二幕 · 周一升旗与一封邮件</span></span><span class="idx-prog"><span class="idx-count" data-prog="3">0/14</span><span class="idx-status st-todo" data-status="3">可进</span></span></button>
+        <button class="idx-row" data-unit="4"><span class="idx-main"><span class="idx-name">Unit 4 · 科目嘉年华</span><span class="idx-acts">第一幕 · 科目嘉年华 ／ 第二幕 · 将来想做什么</span></span><span class="idx-prog"><span class="idx-count" data-prog="4">0/14</span><span class="idx-status st-todo" data-status="4">可进</span></span></button>
       </div>
       </div>
       <button class="big" id="startBtn" disabled>加载中…</button>
@@ -680,6 +699,38 @@
       <div class="micdiag" id="endDiagU3b"></div>
     </div>
 
+    <div class="veil hidden" id="endVeilU4" style="z-index:40;">
+      <h1>🎉 第一幕完成！<br>嘉年华彩灯塔亮起来啦！</h1>
+      <p>你找到七门最喜欢的科目了——小主持人，真厉害！<br>🏆 得到贴纸：<b>嘉年华贴 🎪</b></p>
+      <div class="btnrow">
+        <button id="u4Act2Btn" class="btn big">🌟 去第二幕 · 将来想做什么</button>
+        <button id="u4AgainBtn" class="btn">↺ 再上一遍</button>
+        <button id="u4GameBtn" class="btn">🎮 再玩一次</button>
+      </div>
+      <div class="btnrow">
+        <button id="u4ReportBtn" class="btn">📊 家长报告</button>
+        <button id="u4BookBtn" class="btn">📖 贴纸册</button>
+        <button id="u4HomeBtn" class="btn">🏠 回主菜单</button>
+      </div>
+      <div class="micdiag" id="endDiagU4"></div>
+    </div>
+
+    <div class="veil hidden" id="endVeilU4b" style="z-index:40;">
+      <h1>🌟 梦想墙全亮啦！<br>Unit 4 完成！</h1>
+      <p>你知道自己最喜欢的科目，梦想也在闪闪发光——下次见！<br>🏆 得到贴纸：<b>梦想贴 🌟</b></p>
+      <div class="btnrow">
+        <button id="u4Act2AgainBtn" class="btn big">🌟 再看第二幕</button>
+        <button id="u4BackToAct1Btn" class="btn">↺ 回第一幕</button>
+        <button id="u4Act2GameBtn" class="btn">🎮 再玩一次</button>
+      </div>
+      <div class="btnrow">
+        <button id="u4ReportBtn2" class="btn">📊 家长报告</button>
+        <button id="u4BookBtn2" class="btn">📖 贴纸册</button>
+        <button id="u4HomeBtn2" class="btn">🏠 回主菜单</button>
+      </div>
+      <div class="micdiag" id="endDiagU4b"></div>
+    </div>
+
     <div class="veil hidden" id="act2LoadVeil" style="z-index:30;">
       <h1>🎬 第二幕马上开始</h1>
       <p>教室还在布置中——等动画都到齐就开演，马上就好。</p>
@@ -703,7 +754,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v28"; /* v28：删掉 v26/v27 的翻页过场（点目录进课／回主菜单直接切换，无过场动画）＋音量彻底修：删 NATIVE_GAIN 二次纠正、只剩总音量 effVol（封顶 1.0）、TTS/SFX 回退路也走总音量、音效加只衰减的修正；其余 v27 原样：视频满宽（顶栏 overlay、视频宽=屏宽、1:2 整帧、contain）＋切后台回来自动恢复＋原生段开播即收掉过期重听横幅＋fix2：星星 toast 加 pointer-events:none（不再永久盖住贴纸册按钮）、贴纸册 z-12→14 盖过顶栏 overlay（“关上”初进即能点到） */
+const BUILD_VERSION = "v29"; /* v29：接进 Unit 4《科目嘉年华 · My Favourite Subject》（14 个开口任务，两幕仿 playU3Act1/playU3Act2；贴纸 7/8 格；家长报告 55 个任务；共用存档加 unit4 一节；科目卡＋梦想卡）；其余 v28 原样：只留总音量 effVol、v28 三处遮挡修法不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。16 个与旧单元重名的 U4 音频改用 -u4 后缀（word-music→word-music4、word-piano→word-piano4），旧单元媒体一字不动 */
 const BOOK_TITLE = "📖 少儿英语 · 课文大冒险"; /* v26：书本主页——顶栏在主页只显示书名 */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -1044,6 +1095,140 @@ Object.assign(ZH, {
   "You earned it — the Treasure Map sticker!": "你赢得啦——藏宝图贴！",
   "Yum! The noodles are my favourite!": "好吃！面条是我最喜欢的！"
 });
+/* v29 Unit 4：131 条台词的中文（key 为英文原文；model 与 rescue 句末 . / ! 不同，各占一条） */
+Object.assign(ZH, {
+  "A dream needs hard work. What will you do this term?": "梦想需要努力。这学期你要做什么？",
+  "A future scientist! The stars are waiting!": "未来的科学家！星星们在等着你！",
+  "A maths problem! Do not worry. What do you say when you need help?": "一道数学题！别担心。需要帮助时你说什么？",
+  "A scientist! You will find new stars!": "科学家！你将来会发现新的星星！",
+  "A scientist! You will find new stars! What do you want to be?": "科学家！你将来会发现新的星星！你将来想做什么？",
+  "A singer! You will sing on a big stage! What do you want to be?": "歌手！你将来要在大舞台上唱歌！你将来想做什么？",
+  "A singer! You will sing on stage!": "歌手！你将来要在舞台上唱歌！",
+  "All kinds of songs! You are excellent!": "各种各样的歌！你真棒！",
+  "Amazing! You caught every dream!": "太厉害了！你抓住了每一个梦想！",
+  "Amazing! You found every subject!": "太厉害了！你找到每一门科目啦！",
+  "An instrument can sing too! Listen!": "乐器也会唱歌！听！",
+  "Ask Lulu a question! Music, or maths?": "向 Lulu 提个问题！音乐，还是数学？",
+  "Beautiful! The dream wall hears you!": "真美！梦想墙都听见啦！",
+  "Biology": "生物",
+  "Bonjour! That is hello in French! Do you like French?": "Bonjour！那是法语里的你好！你喜欢法语吗？",
+  "Bonjour! You sound like a French singer!": "Bonjour！你听起来像个法国歌手！",
+  "Can you help me with this subject?": "你能帮我学这门课吗？",
+  "Do not be late for the fair! The computers are waiting!": "嘉年华别迟到！电脑们在等着呢！",
+  "Do you like music or maths? Why?": "你喜欢音乐还是数学？为什么？",
+  "Dreams live here! What do you want to be?": "梦想就住在这里！你将来想做什么？",
+  "Every subject helps! Your future is bright!": "每门课都有帮助！你的未来一片光明！",
+  "Excellent! Your star is shining bright!": "太棒了！你的星星闪闪发亮！",
+  "Five lights on! Only two more to go!": "五盏灯亮啦！只剩两盏了！",
+  "Four lights on! We are halfway there!": "四盏灯亮啦！我们走到一半啦！",
+  "French": "法语",
+  "French sounds beautiful, like a song!": "法语听起来很美，像一首歌！",
+  "Future": "未来",
+  "Game time! Dream Catcher! Hear a word, catch its star!": "游戏时间到！梦想捕手！听单词，抓住它的星星！",
+  "Game time! Subject Bingo! Hear a subject, tap its booth!": "游戏时间到！科目宾果！听科目，点它的展台！",
+  "Geography": "地理",
+  "Geography is useful because I can learn about rivers and mountains!": "地理很有用，因为我能学到河流和山川的知识！",
+  "Geography is useful because I can learn about rivers and mountains.": "地理很有用，因为我能学到河流和山川的知识。",
+  "Good job! Play again and catch them all!": "做得好！再玩一次，把它们全抓住！",
+  "Good job! Play again and find them all!": "做得好！再玩一次，把它们全找出来！",
+  "Good question! Lulu loves music too!": "问得好！Lulu 也喜欢音乐！",
+  "Hi! I am Lulu. What is your favourite subject?": "嗨！我是 Lulu。你最喜欢的科目是什么？",
+  "History": "历史",
+  "History is not boring! It tells stories of the past!": "历史才不无聊！它讲的是过去的故事！",
+  "I am good at the piano. I can play all kinds of songs!": "我擅长弹钢琴。我会弹各种各样的歌！",
+  "I am good at the piano. I can play all kinds of songs.": "我擅长弹钢琴。我会弹各种各样的歌。",
+  "I feel like a singer today! La-la-la!": "我今天感觉自己像个歌手！啦啦啦！",
+  "I like French because it sounds beautiful!": "我喜欢法语，因为它听起来很美！",
+  "I like French because it sounds beautiful.": "我喜欢法语，因为它听起来很美。",
+  "I like IT because I can work out problems on the computer!": "我喜欢信息技术，因为我能在电脑上算出数学题！",
+  "I like IT because I can work out problems on the computer.": "我喜欢信息技术，因为我能在电脑上算出数学题。",
+  "I like biology because I can learn about plants and animals!": "我喜欢生物，因为我能学到植物和动物的知识！",
+  "I like biology because I can learn about plants and animals.": "我喜欢生物，因为我能学到植物和动物的知识。",
+  "I like history because it is interesting to learn about the past!": "我喜欢历史，因为了解过去很有趣！",
+  "I like history because it is interesting to learn about the past.": "我喜欢历史，因为了解过去很有趣。",
+  "I like music because it makes me happy!": "我喜欢音乐，因为它让我开心！",
+  "I love to run and jump! What is my favourite subject?": "我喜欢跑步和跳跃！我最喜欢的科目是什么？",
+  "I remember why I like school. Every subject helps me in the future!": "我记得我为什么喜欢学校。每门课都会在未来帮到我！",
+  "I remember why I like school. Every subject helps me in the future.": "我记得我为什么喜欢学校。每门课都会在未来帮到我。",
+  "I want to be a scientist in the future.": "我将来想当科学家。",
+  "I want to be a singer in the future! Or a scientist in the future!": "我将来想当歌手！或者当科学家！",
+  "I want to be a singer in the future.": "我将来想当歌手。",
+  "I will work hard this term because I want to be excellent!": "这学期我会努力学习，因为我想变得优秀！",
+  "I will work hard this term because I want to be excellent.": "这学期我会努力学习，因为我想变得优秀。",
+  "IT": "信息技术",
+  "In class, we help each other!": "在课堂上，我们互相帮助！",
+  "Inchy gives the leaf back! It opens into a flower!": "Inchy 把叶子还回来啦！它开成了一朵花！",
+  "Inchy is eating a leaf! Say it right, and he gives it back!": "Inchy 在吃叶子！说对了，它就把叶子还回来！",
+  "La-la-la! The last light is on! The tower shines!": "啦啦啦！最后一盏灯亮啦！彩灯塔亮起来啦！",
+  "Listen to the music! How does music make you feel?": "听听音乐！音乐让你感觉怎么样？",
+  "Look at the computer! What can you work out on it?": "看电脑！你能在上面算出什么？",
+  "Look! All seven lights are on! The tower is shining for you!": "看！七盏灯全亮了！彩灯塔在为你闪耀！",
+  "Look! Every star on the dream wall is twinkling!": "看！梦想墙上的每一颗星星都在眨眼睛！",
+  "Look! Inchy is on a leaf! What can you learn in biology?": "看！Inchy 在一片叶子上！在生物课上你能学到什么？",
+  "Maths": "数学",
+  "Maths! The numbers are dancing for you!": "数学！数字们在为你跳舞！",
+  "Music": "音乐",
+  "Music always makes me happy too!": "音乐也总是让我开心！",
+  "Music always makes me happy!": "音乐总是让我开心！",
+  "Music always makes me happy.": "音乐总是让我开心。",
+  "Music makes me happy, just like you!": "音乐让我开心，就像你一样！",
+  "My favourite is maths because I am good with numbers!": "我最喜欢数学，因为我擅长数字！",
+  "My favourite is maths because I am good with numbers.": "我最喜欢数学，因为我擅长数字。",
+  "Of course! Mimi helps us with maths!": "当然啦！Mimi 会帮我们学数学！",
+  "One, two, three! The numbers are dancing!": "一、二、三！数字们在跳舞！",
+  "PE": "体育",
+  "PE! Peter is jumping with joy!": "体育！Peter 高兴得跳起来啦！",
+  "Peter's favourite subject is PE because it is exciting!": "Peter 最喜欢的科目是体育，因为它很刺激！",
+  "Peter's favourite subject is PE because it is exciting.": "Peter 最喜欢的科目是体育，因为它很刺激。",
+  "Piano": "钢琴",
+  "Plants and animals! Biology is full of life!": "植物和动物！生物课充满了生命！",
+  "Problem worked out! You did it!": "题目解出来啦！你做到了！",
+  "Say a subject right, and its booth lights up!": "说对一门科目，它的展台就会亮起来！",
+  "Scientist": "科学家",
+  "Seven booths, seven lights! Let us go!": "七个展台，七盏灯！我们走吧！",
+  "Singer": "歌手",
+  "Spin the globe! Where is the river? What is geography good for?": "转转地球仪！河流在哪里？地理有什么用？",
+  "Tell us the reason you love school. What do you remember?": "告诉我们你喜欢学校的原因。你记得什么？",
+  "The computer beeps! You worked it out!": "电脑哔哔响！你算出来啦！",
+  "The dream wall is all lit up! You did it!": "梦想墙全亮起来啦！你做到了！",
+  "The globe spins fast! You know the world now!": "地球仪转得飞快！你现在了解世界啦！",
+  "The old map turns colourful! History is magic!": "旧地图变彩色啦！历史真神奇！",
+  "The piano is waiting! What are you good at?": "钢琴在等着呢！你擅长什么？",
+  "The piano plays by itself! It loves your song!": "钢琴自己弹起来啦！它喜欢你的歌！",
+  "This afternoon, we open the dream wall!": "今天下午，我们打开梦想墙！",
+  "This is our dream wall. Every star is a dream!": "这是我们的梦想墙。每一颗星星都是一个梦想！",
+  "This old map is from long ago. Why do you like history?": "这张旧地图是很久以前的。你为什么喜欢历史？",
+  "Three lights on! Inchy is happy too!": "三盏灯亮啦！Inchy 也很开心！",
+  "To the PE booth! Run, jump, and cheer!": "去体育展台！跑起来、跳起来、加油！",
+  "To the music booth! Sing, play, and clap!": "去音乐展台！唱起来、弹起来、拍手！",
+  "Try again! Ask Lulu: music, or maths?": "再试一次！问 Lulu：音乐，还是数学？",
+  "Try again! Do you like French?": "再试一次！你喜欢法语吗？",
+  "Try again! How does music make you feel?": "再试一次！音乐让你感觉怎么样？",
+  "Try again! What are you good at?": "再试一次！你擅长什么？",
+  "Try again! What can you learn in biology?": "再试一次！在生物课上你能学到什么？",
+  "Try again! What can you work out on the computer?": "再试一次！你能在电脑上算出什么？",
+  "Try again! What do you remember?": "再试一次！你记得什么？",
+  "Try again! What do you say when you need help?": "再试一次！需要帮助时你说什么？",
+  "Try again! What do you want to be in the future?": "再试一次！你将来想做什么？",
+  "Try again! What is Peter's favourite subject?": "再试一次！Peter 最喜欢的科目是什么？",
+  "Try again! What is geography good for?": "再试一次！地理有什么用？",
+  "Try again! What is your favourite subject?": "再试一次！你最喜欢的科目是什么？",
+  "Try again! What will you do this term?": "再试一次！这学期你要做什么？",
+  "Try again! Why do you like history?": "再试一次！你为什么喜欢历史？",
+  "Two booths left! Do we go to the PE booth first, or the music booth first?": "只剩两个展台啦！我们先去体育展台，还是先去音乐展台？",
+  "Two lights on! The past feels so close!": "两盏灯亮啦！过去感觉好近！",
+  "Unit 4, complete! You know your favourite subject, and your dream is shining. See you next time!": "Unit 4——完成啦！你知道自己最喜欢的科目了，梦想也在闪闪发光。下次见！",
+  "Welcome to our Subject Fair! Look at the numbers! What is your favourite subject?": "欢迎来到科目嘉年华！看这些数字！你最喜欢的科目是什么？",
+  "Welcome to our Subject Fair! Today we find your favourite subject!": "欢迎来到我们的科目嘉年华！今天我们来找到你最喜欢的科目！",
+  "What a wonderful fair! You found your favourite subject and your dream!": "多么棒的嘉年华！你找到了最喜欢的科目，也找到了梦想！",
+  "What do you want to be in the future? A singer, or a scientist?": "你将来想做什么？当歌手，还是当科学家？",
+  "Work hard! The dream wall is cheering for you!": "努力吧！梦想墙在为你加油！",
+  "Yes! PE is exciting! Six lights on!": "没错！体育真刺激！六盏灯亮啦！",
+  "Yes! You are good with numbers! The first light is on!": "没错！你很擅长数字！第一盏灯亮啦！",
+  "You earned it! The Dream sticker!": "你赢得啦——梦想贴！",
+  "You earned it! The Subject Fair sticker!": "你赢得啦——科目嘉年华贴！",
+  "You make the class interesting when you sing!": "你一唱歌，课堂就变得有趣起来！"
+});
 const ZH_FRAME = {
   name: "我的名字是……（说出你的名字）",
   name2: "我的名字是……（再说一次你的名字）",
@@ -1088,6 +1273,21 @@ const ZH_FRAME = {
   different3: "你的新学校和旧学校有什么不同？（向 Lulu 提问）",
   similar: "Peter 的学校和你的学校有什么相同的地方？（向 Lulu 提问）",
   email: "谢谢你的邮件。我会寄一张我们学校的照片给你。（分两段说）",
+  /* v29 Unit 4 */
+  maths: "我最喜欢数学，因为我擅长数字（说出这句话）",
+  history: "我喜欢历史，因为了解过去很有趣（说出这句话）",
+  biology: "我喜欢生物，因为我能学到植物和动物的知识（说出这句话）",
+  geography: "地理很有用，因为我能学到河流和山川的知识（说出这句话）",
+  it: "我喜欢信息技术，因为我能在电脑上算出数学题（说出这句话）",
+  pe: "Peter 最喜欢的科目是体育，因为它很刺激（说出这句话）",
+  music: "音乐总是让我开心（说出这句话）",
+  french: "我喜欢法语，因为它听起来很美（说出这句话）",
+  help: "你能帮我学这门课吗？（向 Mimi 求助）",
+  piano4: "我擅长弹钢琴。我会弹各种各样的歌。（分两段说）",
+  dream: "我将来想当歌手／科学家。（按所选梦想卡说一句）",
+  workhard: "这学期我会努力学习，因为我想变得优秀（说出这句话）",
+  choice: "你喜欢音乐还是数学？为什么？（向 Lulu 提问）",
+  future: "我记得我为什么喜欢学校。每门课都会在未来帮到我。（分两段说）",
 };
 /* 游戏词中文：只在答对/答错揭晓后才显示（出题时不露题，避免泄题） */
 const WORD_ZH = {
@@ -1112,6 +1312,19 @@ const WORD_ZH = {
   "Sports Day": "运动会",
   "Concert": "音乐会",
   "Email": "邮件",
+  /* v29 Unit 4 */
+  "Maths": "数学",
+  "History": "历史",
+  "Biology": "生物",
+  "Geography": "地理",
+  "IT": "信息技术",
+  "PE": "体育",
+  "Music": "音乐",
+  "French": "法语",
+  "Piano": "钢琴",
+  "Singer": "歌手",
+  "Scientist": "科学家",
+  "Future": "未来",
 };
 let zhOn = true; /* v22 默认开；刷新后保持上次选择 */
 try { const zv = localStorage.getItem("kidsEnglishZh"); if (zv === "0" || zv === "false") zhOn = false; } catch (e) {}
@@ -1175,15 +1388,16 @@ function loadStore() {
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); } catch (e) { s = {}; }
   const store = {
     v: 1,
-    currentUnit: (s.currentUnit === 2) ? 2 : (s.currentUnit === 3) ? 3 : 1,
+    currentUnit: (s.currentUnit === 2) ? 2 : (s.currentUnit === 3) ? 3 : (s.currentUnit === 4) ? 4 : 1,
     volume: (typeof s.volume === "number" && isFinite(s.volume) && s.volume >= 0 && s.volume <= 1.5) ? s.volume : 1,
     units: {
       unit1: (s.units && s.units.unit1) ? { turns: s.units.unit1.turns || {}, best: s.units.unit1.best || 0 } : blankUnit(),
       unit2: (s.units && s.units.unit2) ? { turns: s.units.unit2.turns || {}, best: s.units.unit2.best || 0 } : blankUnit(),
-      unit3: (s.units && s.units.unit3) ? { turns: s.units.unit3.turns || {}, best: s.units.unit3.best || 0 } : blankUnit()
+      unit3: (s.units && s.units.unit3) ? { turns: s.units.unit3.turns || {}, best: s.units.unit3.best || 0 } : blankUnit(),
+      unit4: (s.units && s.units.unit4) ? { turns: s.units.unit4.turns || {}, best: s.units.unit4.best || 0 } : blankUnit()
     },
     sealedBook: s.sealedBook || {},
-    stickers: Object.assign({ u1s1: false, u1s2: false, u2s1: false, u2s2: false, u3s1: false, u3s2: false }, s.stickers || {})
+    stickers: Object.assign({ u1s1: false, u1s2: false, u2s1: false, u2s2: false, u3s1: false, u3s2: false, u4s1: false, u4s2: false }, s.stickers || {})
   };
   /* 迁移：旧键有数据，把旧进度迁进共用存档（只补新键里没有的部分，新进度优先） */
   const migrated = [];
@@ -1223,9 +1437,9 @@ function loadStore() {
 let store = loadStore();
 /* 兼容层：save / saveU1 / saveU2 仍指向当前单元节；seal 挂共享封印本；
    sticker1／sticker2 用 getter／setter 读写共用 stickers，旧代码不用改 */
-let saveU1 = store.units.unit1, saveU2 = store.units.unit2, saveU3 = store.units.unit3;
-saveU1.seal = store.sealedBook; saveU2.seal = store.sealedBook; saveU3.seal = store.sealedBook;
-[["u1", saveU1], ["u2", saveU2], ["u3", saveU3]].forEach(function (row) {
+let saveU1 = store.units.unit1, saveU2 = store.units.unit2, saveU3 = store.units.unit3, saveU4 = store.units.unit4;
+saveU1.seal = store.sealedBook; saveU2.seal = store.sealedBook; saveU3.seal = store.sealedBook; saveU4.seal = store.sealedBook;
+[["u1", saveU1], ["u2", saveU2], ["u3", saveU3], ["u4", saveU4]].forEach(function (row) {
   const pfx = row[0], u = row[1];
   Object.defineProperty(u, "sticker1", { get: function () { return store.stickers[pfx + "s1"]; }, set: function (v) { store.stickers[pfx + "s1"] = !!v; }, enumerable: true, configurable: true });
   Object.defineProperty(u, "sticker2", { get: function () { return store.stickers[pfx + "s2"]; }, set: function (v) { store.stickers[pfx + "s2"] = !!v; }, enumerable: true, configurable: true });
@@ -1237,13 +1451,14 @@ function persist() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       v: 1, currentUnit: store.currentUnit, volume: store.volume,
-      units: { unit1: { turns: saveU1.turns, best: saveU1.best }, unit2: { turns: saveU2.turns, best: saveU2.best }, unit3: { turns: saveU3.turns, best: saveU3.best } },
+      units: { unit1: { turns: saveU1.turns, best: saveU1.best }, unit2: { turns: saveU2.turns, best: saveU2.best }, unit3: { turns: saveU3.turns, best: saveU3.best }, unit4: { turns: saveU4.turns, best: saveU4.best } },
       sealedBook: store.sealedBook, stickers: store.stickers
     }));
   } catch (e) {}
 }
 function persistU2() { persist(); } /* v24：单键，显式写 Ep2 即写共用存档 */
 function persistU3() { persist(); } /* v25：单键，显式写 Ep3 即写共用存档 */
+function persistU4() { persist(); } /* v29：单键，显式写 Ep4 即写共用存档 */
 
 /* ---------- 反应变体抽取：同种反应不连着重复 ---------- */
 const reactLast = {};
@@ -1393,6 +1608,38 @@ Object.assign(SEGFILES, {
   "u3-seg11-smith": "u3-seg11-smith-native.mp4",
   "u3-seg11-plane": "u3-seg11-plane-native.mp4"
 });
+/* v29 Unit 4：28 段原生视频（NATIVE_END 取自 QA-REPORT-UNIT4-FINAL.md 语音窗标定表；
+   文件本身已归一到 -23.5 dB，播出只走总音量 effVol） */
+Object.assign(SEGFILES, {
+  "u4-seg1-intro": "u4-seg1-intro-native.mp4",
+  "u4-seg1-fair-r2": "u4-seg1-fair-native-r2.mp4",
+  "u4-seg2-maths": "u4-seg2-maths-native.mp4",
+  "u4-seg2-numbers": "u4-seg2-numbers-native.mp4",
+  "u4-seg3-history": "u4-seg3-history-native.mp4",
+  "u4-seg3-biology": "u4-seg3-biology-native.mp4",
+  "u4-seg3-inchy": "u4-seg3-inchy-native.mp4",
+  "u4-seg4-geography": "u4-seg4-geography-native.mp4",
+  "u4-seg4-it": "u4-seg4-it-native.mp4",
+  "u4-seg5-branch": "u4-seg5-branch-native.mp4",
+  "u4-seg5-pe": "u4-seg5-pe-native.mp4",
+  "u4-seg5-music": "u4-seg5-music-native.mp4",
+  "u4-seg5-musicline": "u4-seg5-musicline-native.mp4",
+  "u4-seg6-fair": "u4-seg6-fair-native.mp4",
+  "u4-seg7-dreamwall": "u4-seg7-dreamwall-native.mp4",
+  "u4-seg7-french": "u4-seg7-french-native.mp4",
+  "u4-seg7-help": "u4-seg7-help-native.mp4",
+  "u4-seg8-piano": "u4-seg8-piano-native.mp4",
+  "u4-seg9-dreamwall": "u4-seg9-dreamwall-native.mp4",
+  "u4-seg9-branch-singer": "u4-seg9-branch-singer-native.mp4",
+  "u4-seg9-branch-scientist": "u4-seg9-branch-scientist-native.mp4",
+  "u4-seg9-singer": "u4-seg9-singer-native.mp4",
+  "u4-seg9-scientist": "u4-seg9-scientist-native.mp4",
+  "u4-seg10-workhard": "u4-seg10-workhard-native.mp4",
+  "u4-seg10-choice": "u4-seg10-choice-native.mp4",
+  "u4-seg10-future": "u4-seg10-future-native.mp4",
+  "u4-seg11-smith": "u4-seg11-smith-native.mp4",
+  "u4-seg11-star": "u4-seg11-star-native.mp4"
+});
 Object.assign(NATIVE_END, {
   "u3-seg1-intro": 8.46,
   "u3-seg1-map": 7.88,
@@ -1424,6 +1671,36 @@ Object.assign(NATIVE_END, {
   "u3-seg10-email-ask": 6.26,
   "u3-seg11-smith": 7.78,
   "u3-seg11-plane": 3.88
+});
+Object.assign(NATIVE_END, {
+  "u4-seg1-intro": 8.4,
+  "u4-seg1-fair-r2": 7.92,
+  "u4-seg2-maths": 8.2,
+  "u4-seg2-numbers": 3.34,
+  "u4-seg3-history": 8.82,
+  "u4-seg3-biology": 9.02,
+  "u4-seg3-inchy": 5.24,
+  "u4-seg4-geography": 7.24,
+  "u4-seg4-it": 7.52,
+  "u4-seg5-branch": 6.0,
+  "u4-seg5-pe": 8.3,
+  "u4-seg5-music": 7.64,
+  "u4-seg5-musicline": 2.7,
+  "u4-seg6-fair": 4.9,
+  "u4-seg7-dreamwall": 8.9,
+  "u4-seg7-french": 8.2,
+  "u4-seg7-help": 8.5,
+  "u4-seg8-piano": 8.3,
+  "u4-seg9-dreamwall": 7.44,
+  "u4-seg9-branch-singer": 8.18,
+  "u4-seg9-branch-scientist": 9.16,
+  "u4-seg9-singer": 6.58,
+  "u4-seg9-scientist": 5.16,
+  "u4-seg10-workhard": 6.52,
+  "u4-seg10-choice": 8.04,
+  "u4-seg10-future": 4.08,
+  "u4-seg11-smith": 8.06,
+  "u4-seg11-star": 3.88
 });
 
 /* 欢呼/救援台词里已有原生视频的 TTS 音频键 -> 原生段（judge 查这张表路由）。
@@ -1526,8 +1803,8 @@ for (const k in SEGFILES) vids[k] = stageVid;
 /* v26：资料卡全空（值全是 "?"）就整行隐藏；孩子填过信息后再显示已填的值。
    只管本单元的卡（其它单元的卡本来就藏着，不动）。 */
 function refreshInfoCards() {
-  const active = currentUnit === 3 ? ["schoolCard", "penpalCard"] : currentUnit === 2 ? ["famCard"] : ["unit1Card"];
-  ["unit1Card", "famCard", "schoolCard", "penpalCard"].forEach(id => {
+  const active = currentUnit === 4 ? ["subjectCard", "dreamCard"] : currentUnit === 3 ? ["schoolCard", "penpalCard"] : currentUnit === 2 ? ["famCard"] : ["unit1Card"];
+  ["unit1Card", "famCard", "schoolCard", "penpalCard", "subjectCard", "dreamCard"].forEach(id => {
     const el = $(id); if (!el) return;
     if (active.indexOf(id) === -1) { el.classList.add("hidden"); return; }
     const vs = Array.from(el.querySelectorAll(".v"));
@@ -1537,7 +1814,7 @@ function refreshInfoCards() {
 }
 function resetVeilsToStart() {
   $("startVeil").classList.remove("hidden");
-  ["endVeil", "endVeil2", "endVeilU3", "endVeilU3b", "act2LoadVeil"].forEach(id => $(id).classList.add("hidden"));
+  ["endVeil", "endVeil2", "endVeilU3", "endVeilU3b", "endVeilU4", "endVeilU4b", "act2LoadVeil"].forEach(id => $(id).classList.add("hidden"));
   /* 顺带收掉进行中的浮层，免得开始菜单上还叠着旧回合／游戏／报告 */
   turnEl.classList.remove("show");
   caption.classList.remove("show");
@@ -1779,6 +2056,11 @@ const U3_ACT2_SEGS = ["u3-seg7-flag", "u3-seg7-notice", "u3-seg8-exercises", "u3
 const U3_ACT1_AUDIO = ["mimi-u3-intro", "lulu-u3-new", "mimi-u3-map", "peter-u3-map", "mimi-whiteboard-ask", "mimi-screen", "mimi-whiteboard-draw", "model-whiteboard", "peter-whiteboard-ok", "lulu-whiteboard-ok", "lulu-whiteboard-rescue", "mimi-whiteboard-retry", "mimi-office", "peter-hall-ask", "lulu-hall-hint", "model-hall", "peter-hall-ok", "lulu-hall-ok", "peter-hall-rescue", "mimi-hall-retry", "lulu-between-ask", "model-between", "peter-between-ok", "lulu-between-ok", "lulu-between-rescue", "mimi-between-retry", "mimi-branch-u3-ask", "mimi-branch-corner", "mimi-branch-field", "lulu-corner-ask", "model-corner", "peter-corner-ok", "lulu-corner-ok", "peter-corner-rescue", "mimi-corner-retry", "peter-field-ask", "model-field", "lulu-field-ok", "peter-field-ok", "lulu-field-rescue", "mimi-field-retry", "mimi-desk-teacher", "mimi-desks-ask", "peter-desks-count", "model-desks", "peter-desks-ok", "lulu-desks-ok", "peter-desks-rescue", "mimi-desks-retry", "lulu-locker-ask", "peter-drawer", "model-locker", "peter-locker-ok", "lulu-locker-ok", "peter-locker-rescue", "mimi-locker-retry", "mimi-act1-map", "mimi-sticker1", "mimi-game1-intro", "mimi-game-end-good-u3", "mimi-game-end-ok-u3", "word-whiteboard", "word-hall", "word-gym", "word-field", "word-locker", "word-bookcase"];
 const U3_ACT2_AUDIO = ["mimi-act2-intro-u3", "peter-act2-flag", "lulu-act2-notice", "mimi-flag-ask", "model-flag", "peter-flag-ok", "lulu-flag-ok", "lulu-flag-rescue", "mimi-flag-retry", "peter-exercises-ask", "model-exercises", "lulu-exercises-ok", "peter-exercises-ok", "peter-exercises-rescue", "mimi-exercises-retry", "lulu-food-ask", "model-food", "peter-food-ok", "lulu-food-ok", "lulu-food-rescue", "mimi-food-retry", "mimi-penpal", "mimi-branch2-u3-ask", "peter-branch2-sports", "lulu-branch2-music", "peter-funday-sports", "model-funday-sports", "peter-funday-ok", "lulu-funday-music", "model-funday-music", "lulu-funday-ok", "mimi-funday-rescue", "mimi-funday-retry", "mimi-different-ask", "model-different-u3", "lulu-different-answer", "peter-different-ok-u3", "lulu-different-ok-u3", "lulu-different-rescue-u3", "mimi-different-retry-u3", "mimi-similar-setup", "mimi-similar-ask", "model-similar", "lulu-similar-answer", "peter-similar-ok", "lulu-similar-ok", "peter-similar-rescue", "mimi-similar-retry", "mimi-email-ask", "model-email", "peter-email-ok", "lulu-email-ok", "peter-email-rescue", "mimi-email-retry", "smith-school-line", "mimi-plane", "mimi-sticker2", "mimi-u3-end", "mimi-game2-intro", "mimi-game2-end-good-u3", "mimi-game2-end-ok-u3", "word-flag", "word-delicious", "word-screen", "word-sports", "word-music", "word-email"];
 const U3_FIRST_ROUND_KEYS = ["clips/u3-seg1-intro", "audio/model-whiteboard"];
+const U4_ACT1_SEGS = ["u4-seg1-intro", "u4-seg1-fair-r2", "u4-seg2-maths", "u4-seg2-numbers", "u4-seg3-history", "u4-seg3-biology", "u4-seg3-inchy", "u4-seg4-geography", "u4-seg4-it", "u4-seg5-branch", "u4-seg5-pe", "u4-seg5-music", "u4-seg5-musicline", "u4-seg6-fair"];
+const U4_ACT2_SEGS = ["u4-seg7-dreamwall", "u4-seg7-french", "u4-seg7-help", "u4-seg8-piano", "u4-seg9-dreamwall", "u4-seg9-branch-singer", "u4-seg9-branch-scientist", "u4-seg9-singer", "u4-seg9-scientist", "u4-seg10-workhard", "u4-seg10-choice", "u4-seg10-future", "u4-seg11-smith", "u4-seg11-star"];
+const U4_ACT1_AUDIO = ["mimi-u4-intro", "lulu-u4-new", "mimi-u4-fair", "peter-u4-fair", "mimi-maths-ask", "peter-numbers", "peter-maths-ok", "lulu-maths-ok", "lulu-maths-rescue", "mimi-maths-retry", "model-maths", "mimi-history-ask", "lulu-history-line", "peter-history-ok", "lulu-history-ok", "peter-history-rescue", "mimi-history-retry", "model-history", "lulu-biology-ask", "mimi-biology-line", "mimi-inchy", "peter-biology-ok", "lulu-biology-ok", "lulu-biology-rescue", "mimi-biology-retry", "model-biology", "peter-geography-ask", "lulu-geography-ok", "peter-geography-ok", "peter-geography-rescue", "mimi-geography-retry", "model-geography", "lulu-it-ask", "peter-late-line", "peter-it-ok", "lulu-it-ok", "lulu-it-rescue", "mimi-it-retry", "model-it", "mimi-branch-ask-u4", "mimi-branch-pe", "mimi-branch-music", "peter-pe-ask", "lulu-pe-ok", "peter-pe-ok", "lulu-pe-rescue", "mimi-pe-retry", "model-pe", "lulu-music-ask", "mimi-music-line", "peter-music-ok", "lulu-music-ok", "peter-music-rescue", "mimi-music-retry", "model-music", "mimi-act1-fair", "mimi-game1-intro-u4", "mimi-game-end-good-u4", "mimi-game-end-ok-u4", "mimi-sticker1-u4", "word-maths", "word-history", "word-biology", "word-geography", "word-it", "word-pe", "word-music4"];
+const U4_ACT2_AUDIO = ["mimi-act2-intro-u4", "peter-act2-dream", "lulu-french-ask", "mimi-french-line", "peter-french-ok", "lulu-french-ok", "peter-french-rescue", "mimi-french-retry", "model-french", "mimi-help-ask", "peter-help-line", "lulu-help-ok", "peter-help-ok", "lulu-help-rescue", "mimi-help-retry", "model-help", "peter-piano-ask", "lulu-piano-line", "mimi-piano-ok", "lulu-piano-ok-u4", "peter-piano-rescue", "mimi-piano-retry-u4", "model-piano-u4", "mimi-dream-wall", "mimi-branch2-ask-u4", "peter-branch2-singer", "lulu-branch2-scientist", "peter-singer-ask", "lulu-scientist-ask", "peter-singer-ok", "lulu-scientist-ok", "mimi-dream-rescue", "mimi-dream-retry", "model-singer", "model-scientist", "mimi-workhard-ask", "peter-workhard-ok", "lulu-workhard-ok", "peter-workhard-rescue", "mimi-workhard-retry", "model-workhard", "mimi-choice-ask", "lulu-choice-answer", "peter-choice-ok", "lulu-choice-ok", "lulu-choice-rescue", "mimi-choice-retry", "model-choice", "mimi-future-ask", "peter-future-ok", "lulu-future-ok", "peter-future-rescue", "mimi-future-retry", "model-future", "smith-subject-line", "mimi-dream-star", "mimi-game2-intro-u4", "mimi-game2-end-good-u4", "mimi-game2-end-ok-u4", "mimi-u4-end", "mimi-sticker2-u4", "word-french", "word-piano4", "word-singer", "word-scientist", "word-future"];
+const U4_FIRST_ROUND_KEYS = ["clips/u4-seg1-intro", "audio/model-maths"];
 const SFX_FILES = ["ding","pop","zipper","whistle","sparkle","squawk","fanfare"];
 const blobURLs = {}; // "audio/x" / "sfx/x" -> objectURL
 let assetsReady = false;
@@ -2433,6 +2715,9 @@ const phase3 = makePhase("u2act1", buildJobs(U2_ACT1_SEGS, U2_ACT1_AUDIO, false,
 const phase4 = makePhase("u2act2", buildJobs(U2_ACT2_SEGS, U2_ACT2_AUDIO, false));
 const phase5 = makePhase("u3act1", buildJobs(U3_ACT1_SEGS, U3_ACT1_AUDIO, false, U3_FIRST_ROUND_KEYS));
 const phase6 = makePhase("u3act2", buildJobs(U3_ACT2_SEGS, U3_ACT2_AUDIO, false));
+const phase7 = makePhase("u4act1", buildJobs(U4_ACT1_SEGS, U4_ACT1_AUDIO, false, U4_FIRST_ROUND_KEYS));
+const phase8 = makePhase("u4act2", buildJobs(U4_ACT2_SEGS, U4_ACT2_AUDIO, false));
+let u4Act1Ready = false, u4Act2Ready = false, u4Act2Primed = false, u4LoadingStarted = false;
 let u3Act1Ready = false, u3Act2Ready = false, u3Act2Primed = false, u3LoadingStarted = false;
 let u2Act1Ready = false, u2Act2Ready = false, u2Act2Primed = false, u2LoadingStarted = false;
 let currentUnit = store.currentUnit; /* v24：当前单元存进共用存档，刷新后恢复上次选的单元 */
@@ -2519,6 +2804,15 @@ async function startLoading() {
   });
 }
 $("loadRetryBtn").onclick = async () => {
+  if (currentUnit === 4) { /* v29：Unit 4 重试补下第一幕 */
+    await runPhaseJobs(phase7, 4);
+    await createPhaseAudios(U4_ACT1_AUDIO);
+    phaseRender(phase7);
+    const gate = await ensureU4FirstRoundMedia();
+    if (gate.ok) enableU4Start(gate);
+    else $("loadTxt").textContent = "⚠️ Unit 4 第一课的动画/配音还没下好（" + gate.missing.join("、") + "），再点一次「重新装这几个」。";
+    return;
+  }
   if (currentUnit === 3) { /* v25：Unit 3 重试补下第一幕 */
     await runPhaseJobs(phase5, 4);
     await createPhaseAudios(U3_ACT1_AUDIO);
@@ -2553,6 +2847,13 @@ $("loadRetryBtn").onclick = async () => {
   }
 };
 $("act2RetryBtn").onclick = async () => {
+  if (currentUnit === 4) { /* v29：Unit 4 第二幕重试 */
+    await runPhaseJobs(phase8, 1);
+    await createPhaseAudios(U4_ACT2_AUDIO);
+    markU4Act2Ready();
+    if (u4Act2Ready && !$("act2LoadVeil").classList.contains("hidden")) showU4Act2Go();
+    return;
+  }
   if (currentUnit === 3) { /* v25：Unit 3 第二幕重试 */
     await runPhaseJobs(phase6, 1);
     await createPhaseAudios(U3_ACT2_AUDIO);
@@ -2650,6 +2951,25 @@ async function healFailed() {
         showU3Act2Go();
       }
     }
+    if (phase7.failed().length) {
+      phase7.jobs.forEach(j => { if (j.state === "fail") j.state = "wait"; });
+      await runPhaseJobs(phase7, 4);
+      await createPhaseAudios(U4_ACT1_AUDIO);
+      phaseRender(phase7);
+      const gate = await ensureU4FirstRoundMedia();
+      if (gate.ok) enableU4Start(gate);
+    }
+    if (phase8.failed().length) {
+      phase8.jobs.forEach(j => { if (j.state === "fail") j.state = "wait"; });
+      await runPhaseJobs(phase8, 1);
+      await createPhaseAudios(U4_ACT2_AUDIO);
+      markU4Act2Ready();
+      phaseRender(phase8);
+      if (u4Act2Ready && !$("act2LoadVeil").classList.contains("hidden")) {
+        /* 断网恢复是非手势回调：只亮“点一下进入”，绝不直接进第二幕 */
+        showU4Act2Go();
+      }
+    }
   } catch (e) {}
   healing = false;
 }
@@ -2700,7 +3020,7 @@ function releaseAct1Vids() { return; }
 
 function lightSlot(key, value, helped) {
   /* v23：家庭卡三格是独立 id（fam-size/fam-photo/fam-members），不带 slot- 前缀；v25：校园卡/笔友卡（sch-*）同理 */
-  const s = (key.indexOf("fam-") === 0 || key.indexOf("sch-") === 0) ? $(key) : $("slot-" + key);
+  const s = (key.indexOf("fam-") === 0 || key.indexOf("sch-") === 0 || key.indexOf("sub-") === 0) ? $(key) : $("slot-" + key); /* v29：科目卡/梦想卡（sub-*）同理 */
   if (!s) return;
   s.classList.add("on");
   if (helped) s.classList.add("helped");
@@ -3882,6 +4202,334 @@ const p1 = t.includes("thanks for your email") || (t.includes("thanks") && t.inc
     }
   }
 });
+/* v29 Unit 4 开口任务（14 个；字段集照 U3 条目；cheerSeg/rescueSeg 取提问段全语音窗；
+   dream 默认歌手路，分支在 playU4Act2 里改 model/exampleHTML/cheerSeg/rescueSeg，仿 U3 funday；
+   piano4/future 为两段判定，仿 U3 email 的 partial 机制；it/pe 的 check 用词边界） */
+Object.assign(TURNS, {
+  maths: {
+    slot: "sub-maths",
+    hint: "数学摊到了——说出你最喜欢数学的原因：<b>My favourite is maths because I am good with numbers.</b>",
+    frameHTML: "My favourite is <span class='blank'>＿＿</span> because I am <span class='blank'>＿＿</span>.",
+    exampleHTML: "My favourite is <span class='filled'>maths</span> because I am <span class='filled'>good with numbers</span>.",
+    firstWord: "My", model: "model-maths",
+    chips: ["My", "favourite", "is", "maths", "because", "I", "am", "good", "with", "numbers"],
+    retryAudio: "mimi-maths-retry", retryText: "Try again! What is your favourite subject?",
+    okCheers: [
+      { who: "Peter", audio: "peter-maths-ok", text: "Yes! You are good with numbers! The first light is on!" },
+      { who: "Lulu", audio: "lulu-maths-ok", text: "Maths! The numbers are dancing for you!" },
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-maths-rescue", text: "My favourite is maths because I am good with numbers!" },
+    ],
+    funny: "ding",
+    cheerSeg: ["u4-seg2-maths", 0, 8.2], rescueSeg: ["u4-seg2-maths", 0, 8.2],
+    check(t) {
+      if (t.includes("favourite") && t.includes("maths") && (t.includes("good with numbers") || t.includes("good at numbers"))) return { ok: true, value: "Maths" };
+            return { ok: false };
+    }
+  },
+  history: {
+    slot: "sub-history",
+    hint: "历史摊——旧地图会讲故事：<b>I like history because it is interesting to learn about the past.</b>",
+    frameHTML: "I like <span class='blank'>＿＿</span> because it is <span class='blank'>＿＿</span> to learn about the past.",
+    exampleHTML: "I like <span class='filled'>history</span> because it is <span class='filled'>interesting</span> to learn about the past.",
+    firstWord: "I", model: "model-history",
+    chips: ["I", "like", "history", "because", "it", "is", "interesting", "to", "learn", "about", "the", "past"],
+    retryAudio: "mimi-history-retry", retryText: "Try again! Why do you like history?",
+    okCheers: [
+      { who: "Peter", audio: "peter-history-ok", text: "The old map turns colourful! History is magic!" },
+      { who: "Lulu", audio: "lulu-history-ok", text: "Two lights on! The past feels so close!" },
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-history-rescue", text: "I like history because it is interesting to learn about the past!" },
+    ],
+    funny: "pop",
+    cheerSeg: ["u4-seg3-history", 0, 8.82], rescueSeg: ["u4-seg3-history", 0, 8.82],
+    check(t) {
+      if (t.includes("history") && t.includes("interesting")) return { ok: true, value: "History" };
+            return { ok: false };
+    }
+  },
+  biology: {
+    slot: "sub-biology",
+    hint: "生物摊——Inchy 在叶子上等你：<b>I like biology because I can learn about plants and animals.</b>",
+    frameHTML: "I like <span class='blank'>＿＿</span> because I can learn about <span class='blank'>＿＿</span>.",
+    exampleHTML: "I like <span class='filled'>biology</span> because I can learn about <span class='filled'>plants and animals</span>.",
+    firstWord: "I", model: "model-biology",
+    chips: ["I", "like", "biology", "because", "I", "can", "learn", "about", "plants", "and", "animals"],
+    retryAudio: "mimi-biology-retry", retryText: "Try again! What can you learn in biology?",
+    okCheers: [
+      { who: "Peter", audio: "peter-biology-ok", text: "Inchy gives the leaf back! It opens into a flower!" },
+      { who: "Lulu", audio: "lulu-biology-ok", text: "Three lights on! Inchy is happy too!" },
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-biology-rescue", text: "I like biology because I can learn about plants and animals!" },
+    ],
+    funny: "sparkle",
+    cheerSeg: ["u4-seg3-biology", 0, 9.02], rescueSeg: ["u4-seg3-biology", 0, 9.02],
+    check(t) {
+      if (t.includes("biology") && (t.includes("plants") || t.includes("animals"))) return { ok: true, value: "Biology" };
+            return { ok: false };
+    }
+  },
+  geography: {
+    slot: "sub-geography",
+    hint: "地理摊——转转地球仪：<b>Geography is useful because I can learn about rivers and mountains.</b>",
+    frameHTML: "<span class='blank'>＿＿</span> is useful because I can learn about <span class='blank'>＿＿</span>.",
+    exampleHTML: "<span class='filled'>Geography</span> is useful because I can learn about <span class='filled'>rivers and mountains</span>.",
+    firstWord: "Geography", model: "model-geography",
+    chips: ["Geography", "is", "useful", "because", "I", "can", "learn", "about", "rivers", "and", "mountains"],
+    retryAudio: "mimi-geography-retry", retryText: "Try again! What is geography good for?",
+    okCheers: [
+      { who: "Lulu", audio: "lulu-geography-ok", text: "The globe spins fast! You know the world now!" },
+      { who: "Peter", audio: "peter-geography-ok", text: "Four lights on! We are halfway there!" },
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-geography-rescue", text: "Geography is useful because I can learn about rivers and mountains!" },
+    ],
+    funny: "ding",
+    cheerSeg: ["u4-seg4-geography", 0, 7.24], rescueSeg: ["u4-seg4-geography", 0, 7.24],
+    check(t) {
+      if (t.includes("geography") && t.includes("useful") && (t.includes("rivers") || t.includes("mountains"))) return { ok: true, value: "Geography" };
+            return { ok: false };
+    }
+  },
+  it: {
+    slot: "sub-it",
+    hint: "信息技术摊——电脑在等你算题：<b>I like IT because I can work out problems on the computer.</b>",
+    frameHTML: "I like <span class='blank'>＿＿</span> because I can <span class='blank'>＿＿</span> on the computer.",
+    exampleHTML: "I like <span class='filled'>IT</span> because I can <span class='filled'>work out problems</span> on the computer.",
+    firstWord: "I", model: "model-it",
+    chips: ["I", "like", "IT", "because", "I", "can", "work", "out", "problems", "on", "the", "computer"],
+    retryAudio: "mimi-it-retry", retryText: "Try again! What can you work out on the computer?",
+    okCheers: [
+      { who: "Peter", audio: "peter-it-ok", text: "The computer beeps! You worked it out!" },
+      { who: "Lulu", audio: "lulu-it-ok", text: "Five lights on! Only two more to go!" },
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-it-rescue", text: "I like IT because I can work out problems on the computer!" },
+    ],
+    funny: "pop",
+    cheerSeg: ["u4-seg4-it", 0, 7.52], rescueSeg: ["u4-seg4-it", 0, 7.52],
+    check(t) {
+      if (/\bit\b/.test(t) && /work out|worked out/.test(t) && t.includes("computer")) return { ok: true, value: "IT" };
+            return { ok: false };
+    }
+  },
+  pe: {
+    slot: "sub-pe",
+    hint: "体育摊——Peter 最爱跑跳：<b>Peter's favourite subject is PE because it is exciting.</b>",
+    frameHTML: "Peter's favourite subject is <span class='blank'>＿＿</span> because it is <span class='blank'>＿＿</span>.",
+    exampleHTML: "Peter's favourite subject is <span class='filled'>PE</span> because it is <span class='filled'>exciting</span>.",
+    firstWord: "Peter's", model: "model-pe",
+    chips: ["Peter's", "favourite", "subject", "is", "PE", "because", "it", "is", "exciting"],
+    retryAudio: "mimi-pe-retry", retryText: "Try again! What is Peter's favourite subject?",
+    okCheers: [
+      { who: "Lulu", audio: "lulu-pe-ok", text: "PE! Peter is jumping with joy!" },
+      { who: "Peter", audio: "peter-pe-ok", text: "Yes! PE is exciting! Six lights on!" },
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-pe-rescue", text: "Peter's favourite subject is PE because it is exciting!" },
+    ],
+    funny: "ding",
+    cheerSeg: ["u4-seg5-pe", 0, 8.3], rescueSeg: ["u4-seg5-pe", 0, 8.3],
+    check(t) {
+      if (/\bpe\b/.test(t) && t.includes("peter") && t.includes("exciting")) return { ok: true, value: "PE" };
+            return { ok: false };
+    }
+  },
+  music: {
+    slot: "sub-music",
+    hint: "音乐摊——最后一盏灯：<b>Music always makes me happy.</b>",
+    frameHTML: "<span class='blank'>＿＿</span> always makes me <span class='blank'>＿＿</span>.",
+    exampleHTML: "<span class='filled'>Music</span> always makes me <span class='filled'>happy</span>.",
+    firstWord: "Music", model: "model-music",
+    chips: ["Music", "always", "makes", "me", "happy"],
+    retryAudio: "mimi-music-retry", retryText: "Try again! How does music make you feel?",
+    okCheers: [
+      { who: "Peter", audio: "peter-music-ok", text: "La-la-la! The last light is on! The tower shines!" },
+      { who: "Lulu", audio: "lulu-music-ok", text: "Music always makes me happy too!" },
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-music-rescue", text: "Music always makes me happy!" },
+    ],
+    funny: "fanfare",
+    cheerSeg: ["u4-seg5-music", 0, 7.64], rescueSeg: ["u4-seg5-music", 0, 7.64],
+    check(t) {
+      if (t.includes("music") && t.includes("happy")) return { ok: true, value: "Music" };
+            return { ok: false };
+    }
+  },
+  french: {
+    slot: "sub-french",
+    hint: "梦想墙前第一站——法语：<b>I like French because it sounds beautiful.</b>",
+    frameHTML: "I like <span class='blank'>＿＿</span> because it <span class='blank'>＿＿</span>.",
+    exampleHTML: "I like <span class='filled'>French</span> because it <span class='filled'>sounds beautiful</span>.",
+    firstWord: "I", model: "model-french",
+    chips: ["I", "like", "French", "because", "it", "sounds", "beautiful"],
+    retryAudio: "mimi-french-retry", retryText: "Try again! Do you like French?",
+    okCheers: [
+      { who: "Peter", audio: "peter-french-ok", text: "Bonjour! You sound like a French singer!" },
+      { who: "Lulu", audio: "lulu-french-ok", text: "Beautiful! The dream wall hears you!" },
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-french-rescue", text: "I like French because it sounds beautiful!" },
+    ],
+    funny: "ding",
+    cheerSeg: ["u4-seg7-french", 0, 8.2], rescueSeg: ["u4-seg7-french", 0, 8.2],
+    check(t) {
+      if (t.includes("french") && t.includes("beautiful")) return { ok: true, value: "French" };
+            return { ok: false };
+    }
+  },
+  help: {
+    slot: "sub-help",
+    hint: "遇到难题别怕——向 Mimi 求助：<b>Can you help me with this subject?</b>",
+    frameHTML: "Can you <span class='blank'>＿＿</span> me with this <span class='blank'>＿＿</span>?",
+    exampleHTML: "Can you <span class='filled'>help</span> me with this <span class='filled'>subject</span>?",
+    firstWord: "Can", model: "model-help",
+    chips: ["Can", "you", "help", "me", "with", "this", "subject"],
+    retryAudio: "mimi-help-retry", retryText: "Try again! What do you say when you need help?",
+    okCheers: [
+      { who: "Lulu", audio: "lulu-help-ok", text: "Of course! Mimi helps us with maths!" },
+      { who: "Peter", audio: "peter-help-ok", text: "Problem worked out! You did it!" },
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-help-rescue", text: "Can you help me with this subject?" },
+    ],
+    funny: "pop",
+    cheerSeg: ["u4-seg7-help", 0, 8.5], rescueSeg: ["u4-seg7-help", 0, 8.5],
+    check(t) {
+      if (t.includes("can you help me") && t.includes("subject")) return { ok: true, value: "Help" };
+            return { ok: false };
+    }
+  },
+  piano4: {
+    slot: "sub-piano",
+    hint: "钢琴在等你——分两段说：<b>I am good at the piano. I can play all kinds of songs.</b>",
+    frameHTML: "I am good at the <span class='blank'>＿＿</span>. / I can <span class='blank'>＿＿</span>.",
+    exampleHTML: "I am good at the <span class='filled'>piano</span>. / I can <span class='filled'>play all kinds of songs</span>.",
+    partialHTML: "I am good at the piano. ✅ / I can <span class='blank'>＿＿</span>.",
+    firstWord: "I", model: "model-piano-u4",
+    chips: ["I", "am", "good", "at", "the", "piano", "I", "can", "play", "all", "kinds", "of", "songs"],
+    retryAudio: "mimi-piano-retry-u4", retryText: "Try again! What are you good at?",
+    okCheers: [
+      { who: "Mimi", audio: "mimi-piano-ok-u4", text: "The piano plays by itself! It loves your song!" },
+      { who: "Lulu", audio: "lulu-piano-ok-u4", text: "All kinds of songs! You are excellent!" },
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-piano-rescue-u4", text: "I am good at the piano. I can play all kinds of songs!" },
+    ],
+    funny: "sparkle",
+    cheerSeg: ["u4-seg8-piano", 0, 8.3], rescueSeg: ["u4-seg8-piano", 0, 8.3],
+    _part1: false,
+    check(t) {
+      const p1 = t.includes("good at the piano");
+            const p2 = t.includes("play all kinds of songs") || t.includes("all kinds of songs");
+            if (p1 && p2) return { ok: true, value: "Piano" };
+            if (p1 && !this._part1) { this._part1 = true; return { ok: false, partial: true }; }
+            if (this._part1 && p2) return { ok: true, value: "Piano" };
+            if (this._part1 && p1) return { ok: false, partial: true };
+            return { ok: false };
+    }
+  },
+  dream: {
+    slot: "sub-dream",
+    hint: "梦想墙——按你选的卡说一句：<b>I want to be a singer / scientist in the future.</b>",
+    frameHTML: "I want to be a <span class='blank'>＿＿</span> in the <span class='blank'>＿＿</span>.",
+    exampleHTML: "I want to be a <span class='filled'>singer</span> in the <span class='filled'>future</span>.",
+    firstWord: "I", model: "model-singer",
+    chips: ["I", "want", "to", "be", "a", "singer", "scientist", "in", "the", "future"],
+    retryAudio: "mimi-dream-retry", retryText: "Try again! What do you want to be in the future?",
+    okCheers: [
+      { who: "Peter", audio: "peter-singer-ok", text: "I feel like a singer today! La-la-la!" },
+      { who: "Lulu", audio: "lulu-scientist-ok", text: "A future scientist! The stars are waiting!" },
+    ],
+    rescues: [
+      { who: "Mimi", audio: "mimi-dream-rescue", text: "I want to be a singer in the future! Or a scientist in the future!" },
+    ],
+    funny: "fanfare",
+    cheerSeg: ["u4-seg9-singer", 0, 6.58], rescueSeg: ["u4-seg9-singer", 0, 6.58],
+    check(t) {
+      if (t.includes("i want to be") && t.includes("singer") && t.includes("future")) return { ok: true, value: "Singer 🎤" };
+            if (t.includes("i want to be") && t.includes("scientist") && t.includes("future")) return { ok: true, value: "Scientist 🔬" };
+            return { ok: false };
+    }
+  },
+  workhard: {
+    slot: "sub-workhard",
+    hint: "梦想需要努力——这学期你要做什么：<b>I will work hard this term because I want to be excellent.</b>",
+    frameHTML: "I will <span class='blank'>＿＿</span> this term because I want to be <span class='blank'>＿＿</span>.",
+    exampleHTML: "I will <span class='filled'>work hard</span> this term because I want to be <span class='filled'>excellent</span>.",
+    firstWord: "I", model: "model-workhard",
+    chips: ["I", "will", "work", "hard", "this", "term", "because", "I", "want", "to", "be", "excellent"],
+    retryAudio: "mimi-workhard-retry", retryText: "Try again! What will you do this term?",
+    okCheers: [
+      { who: "Peter", audio: "peter-workhard-ok", text: "Work hard! The dream wall is cheering for you!" },
+      { who: "Lulu", audio: "lulu-workhard-ok", text: "Excellent! Your star is shining bright!" },
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-workhard-rescue", text: "I will work hard this term because I want to be excellent!" },
+    ],
+    funny: "ding",
+    cheerSeg: ["u4-seg10-workhard", 0, 6.52], rescueSeg: ["u4-seg10-workhard", 0, 6.52],
+    check(t) {
+      if (t.includes("work hard") && t.includes("excellent")) return { ok: true, value: "Work hard" };
+            return { ok: false };
+    }
+  },
+  choice: {
+    slot: "sub-choice",
+    hint: "问问 Lulu——音乐还是数学：<b>Do you like music or maths? Why?</b>",
+    frameHTML: "Do you like <span class='blank'>＿＿</span> or <span class='blank'>＿＿</span>? <span class='blank'>＿＿</span>?",
+    exampleHTML: "Do you like <span class='filled'>music</span> or <span class='filled'>maths</span>? <span class='filled'>Why</span>?",
+    firstWord: "Do", model: "model-choice",
+    chips: ["Do", "you", "like", "music", "or", "maths", "Why"],
+    retryAudio: "mimi-choice-retry", retryText: "Try again! Ask Lulu: music, or maths?",
+    okCheers: [
+      { who: "Peter", audio: "peter-choice-ok", text: "Good question! Lulu loves music too!" },
+      { who: "Lulu", audio: "lulu-choice-ok", text: "Music makes me happy, just like you!" },
+    ],
+    rescues: [
+      { who: "Lulu", audio: "lulu-choice-rescue", text: "Do you like music or maths? Why?" },
+    ],
+    funny: "pop",
+    cheerSeg: ["u4-seg10-choice", 0, 8.04], rescueSeg: ["u4-seg10-choice", 0, 8.04],
+    check(t) {
+      if (t.includes("do you like") && t.includes("music") && t.includes("maths") && t.includes("why")) return { ok: true, value: "Choice" };
+            return { ok: false };
+    }
+  },
+  future: {
+    slot: "sub-future",
+    hint: "说出你喜欢学校的理由——分两段说：<b>I remember why I like school. Every subject helps me in the future.</b>",
+    frameHTML: "I <span class='blank'>＿＿</span> I like school. / <span class='blank'>＿＿</span> helps me in the <span class='blank'>＿＿</span>.",
+    exampleHTML: "I <span class='filled'>remember why</span> I like school. / <span class='filled'>Every subject</span> helps me in the <span class='filled'>future</span>.",
+    partialHTML: "I <span class='filled'>remember why</span> I like school. ✅ / <span class='blank'>＿＿</span> helps me in the <span class='blank'>＿＿</span>.",
+    firstWord: "I", model: "model-future",
+    chips: ["I", "remember", "why", "I", "like", "school", "Every", "subject", "helps", "me", "in", "the", "future"],
+    retryAudio: "mimi-future-retry", retryText: "Try again! What do you remember?",
+    okCheers: [
+      { who: "Peter", audio: "peter-future-ok", text: "Every subject helps! Your future is bright!" },
+      { who: "Lulu", audio: "lulu-future-ok", text: "The dream wall is all lit up! You did it!" },
+    ],
+    rescues: [
+      { who: "Peter", audio: "peter-future-rescue", text: "I remember why I like school. Every subject helps me in the future!" },
+    ],
+    funny: "fanfare",
+    cheerSeg: ["u4-seg10-future", 0, 4.08], rescueSeg: ["u4-seg10-future", 0, 4.08],
+    _part1: false,
+    check(t) {
+      const p1 = t.includes("remember why") && t.includes("like school");
+      const p2 = t.includes("every subject") && t.includes("future");
+      if (p1 && p2) return { ok: true, value: "Future" };
+      if (p1 && !this._part1) { this._part1 = true; return { ok: false, partial: true }; }
+      if (this._part1 && p2) return { ok: true, value: "Future" };
+      if (this._part1 && p1) return { ok: false, partial: true };
+      return { ok: false };
+    }
+  }
+});
 function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
 let currentTurn = null, turnResolve = null, hintLevel = 0;
@@ -4568,11 +5216,26 @@ const WORDS_U3 = [
   { id: "music", en: "Concert", icon: "🎵" },
   { id: "email", en: "Email", icon: "✉️" }
 ];
+/* ===== v29 Unit 4 抢答词（12 词；music/piano 与 U3/U2 同名词义不同，用 music4/piano4 单独立 id，免得共用封印本串词）===== */
+const WORDS_U4 = [
+  { id: "maths", en: "Maths", icon: "📐" },
+  { id: "history", en: "History", icon: "📜" },
+  { id: "biology", en: "Biology", icon: "🌿" },
+  { id: "geography", en: "Geography", icon: "🌍" },
+  { id: "it", en: "IT", icon: "💻" },
+  { id: "pe", en: "PE", icon: "⚽" },
+  { id: "music4", en: "Music", icon: "🎵" },
+  { id: "french", en: "French", icon: "🇫🇷" },
+  { id: "piano4", en: "Piano", icon: "🎹" },
+  { id: "singer", en: "Singer", icon: "🎤" },
+  { id: "scientist", en: "Scientist", icon: "🔬" },
+  { id: "future", en: "Future", icon: "🌟" }
+];
 let GAME_WORDS = WORDS; /* v23：抢答词表跟当前单元走（runGame 开头切换） */
 let gameEndKind = "u1"; /* v23：游戏结算音跟幕走（u1 / u2g1 / u2g2） */
 function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
 function sealEntry(id) {
-  if (!save.seal[id]) { const w = GAME_WORDS.find(x => x.id === id) || WORDS.find(x => x.id === id) || WORDS_U2.find(x => x.id === id) || WORDS_U3.find(x => x.id === id); save.seal[id] = { id: id, label: w ? w.en : id, stars: 0, sealed: false, ever: false }; }
+  if (!save.seal[id]) { const w = GAME_WORDS.find(x => x.id === id) || WORDS.find(x => x.id === id) || WORDS_U2.find(x => x.id === id) || WORDS_U3.find(x => x.id === id) || WORDS_U4.find(x => x.id === id); save.seal[id] = { id: id, label: w ? w.en : id, stars: 0, sealed: false, ever: false }; }
   return save.seal[id];
 }
 function sealWord(id) {
@@ -4907,9 +5570,9 @@ function runGame(kind) {
   if (!$("startVeil").classList.contains("hidden")) return new Promise(() => {});
   if (kind) gameEndKind = kind;
   else if (currentUnit === 1) gameEndKind = "u1";
-  GAME_WORDS = currentUnit === 3 ? WORDS_U3 : currentUnit === 2 ? WORDS_U2 : WORDS;
+  GAME_WORDS = currentUnit === 4 ? WORDS_U4 : currentUnit === 3 ? WORDS_U3 : currentUnit === 2 ? WORDS_U2 : WORDS;
   const _gt = $("gameTitle");
-  if (_gt) _gt.textContent = gameEndKind === "u2g1" ? "🎮 影子对对碰 · Shadow Match" : gameEndKind === "u2g2" ? "🎮 叶子大搜查 · Leaf Hunt" : gameEndKind === "u3g1" ? "🎮 藏宝图寻宝 · Map Hunt" : gameEndKind === "u3g2" ? "🎮 纸飞机送信 · Paper Plane Post" : "🎮 开口出招 · 听音抢答";
+  if (_gt) _gt.textContent = gameEndKind === "u2g1" ? "🎮 影子对对碰 · Shadow Match" : gameEndKind === "u2g2" ? "🎮 叶子大搜查 · Leaf Hunt" : gameEndKind === "u3g1" ? "🎮 藏宝图寻宝 · Map Hunt" : gameEndKind === "u3g2" ? "🎮 纸飞机送信 · Paper Plane Post" : gameEndKind === "u4g1" ? "🎮 科目宾果 · Subject Bingo" : gameEndKind === "u4g2" ? "🎮 梦想捕手 · Dream Catcher" : "🎮 开口出招 · 听音抢答";
   return new Promise(resolve => {
     gameState = { stars: 0, combo: 0, correct: 0, sealedNew: 0, unsealedNew: 0, target: null, wrongs: 0, locked: false, over: false, resolve: resolve, timer: null, deadline: 0, roundSeq: 0, wordHeard: false, wordClaimed: false, wordsReady: false, prepping: false };
     $("game").classList.remove("hidden");
@@ -5076,7 +5739,7 @@ function endGame() {
   /* 2026-11-26 第三轮：5 星即高分播表扬句（mimi-game-end-good），低于 5 星才播鼓励句
      （mimi-game-end-ok 的“Good try…”台词）；旧门槛 8 星让拿 5 星的孩子也听到“下次再来” */
   /* v23：游戏结算音跟幕走——Unit 2 第一幕用改名后的 game-end-u2，第二幕用 game2-end */
-  playAudio(gameEndKind === "u2g1" ? (g.stars >= 5 ? "mimi-game-end-good-u2" : "mimi-game-end-ok-u2") : gameEndKind === "u2g2" ? (g.stars >= 5 ? "mimi-game2-end-good" : "mimi-game2-end-ok") : gameEndKind === "u3g1" ? (g.stars >= 5 ? "mimi-game-end-good-u3" : "mimi-game-end-ok-u3") : gameEndKind === "u3g2" ? (g.stars >= 5 ? "mimi-game2-end-good-u3" : "mimi-game2-end-ok-u3") : (g.stars >= 5 ? "mimi-game-end-good" : "mimi-game-end-ok"));
+  playAudio(gameEndKind === "u2g1" ? (g.stars >= 5 ? "mimi-game-end-good-u2" : "mimi-game-end-ok-u2") : gameEndKind === "u2g2" ? (g.stars >= 5 ? "mimi-game2-end-good" : "mimi-game2-end-ok") : gameEndKind === "u3g1" ? (g.stars >= 5 ? "mimi-game-end-good-u3" : "mimi-game-end-ok-u3") : gameEndKind === "u3g2" ? (g.stars >= 5 ? "mimi-game2-end-good-u3" : "mimi-game2-end-ok-u3") : gameEndKind === "u4g1" ? (g.stars >= 5 ? "mimi-game-end-good-u4" : "mimi-game-end-ok-u4") : gameEndKind === "u4g2" ? (g.stars >= 5 ? "mimi-game2-end-good-u4" : "mimi-game2-end-ok-u4") : (g.stars >= 5 ? "mimi-game-end-good" : "mimi-game-end-ok"));
   $("gameEnd").classList.remove("hidden");
 }
 $("gameAgain").onclick = () => { unlockAudio(); if (gameState) startGameRound0(); };
@@ -5110,10 +5773,14 @@ function renderBook() {
   else html += "<div class='sticker lock'><span class='st-emoji'>🗺️</span><span class='st-name'>藏宝图贴</span><span class='st-sub'>Unit 3 通关第一幕解锁</span></div>";
   if (saveU3.sticker2) html += "<div class='sticker got'><span class='st-emoji'>✈️</span><span class='st-name'>纸飞机贴</span><span class='st-sub'>Unit 3 第二幕 · 已到手</span></div>";
   else html += "<div class='sticker lock'><span class='st-emoji'>✈️</span><span class='st-name'>纸飞机贴</span><span class='st-sub'>Unit 3 通关第二幕解锁</span></div>";
+  if (saveU4.sticker1) html += "<div class='sticker got'><span class='st-emoji'>🎪</span><span class='st-name'>嘉年华贴</span><span class='st-sub'>Unit 4 第一幕 · 已到手</span></div>";
+  else html += "<div class='sticker lock'><span class='st-emoji'>🎪</span><span class='st-name'>嘉年华贴</span><span class='st-sub'>Unit 4 通关第一幕解锁</span></div>";
+  if (saveU4.sticker2) html += "<div class='sticker got'><span class='st-emoji'>🌟</span><span class='st-name'>梦想贴</span><span class='st-sub'>Unit 4 第二幕 · 已到手</span></div>";
+  else html += "<div class='sticker lock'><span class='st-emoji'>🌟</span><span class='st-name'>梦想贴</span><span class='st-sub'>Unit 4 通关第二幕解锁</span></div>";
   sg.innerHTML = html;
   /* 封印格按当前单元词表＋对应存档渲染 */
-  const ws = currentUnit === 3 ? WORDS_U3 : currentUnit === 2 ? WORDS_U2 : WORDS;
-  const sv = currentUnit === 3 ? saveU3 : currentUnit === 2 ? saveU2 : saveU1;
+  const ws = currentUnit === 4 ? WORDS_U4 : currentUnit === 3 ? WORDS_U3 : currentUnit === 2 ? WORDS_U2 : WORDS;
+  const sv = currentUnit === 4 ? saveU4 : currentUnit === 3 ? saveU3 : currentUnit === 2 ? saveU2 : saveU1;
   $("sealGrid").innerHTML = ws.map(w => {
     const s = sv.seal[w.id];
     let cls = "", txt = "✨ 未封印";
@@ -5175,7 +5842,7 @@ const VoiceDB = {
   /* v24：原声按单元分库，家长报告要读三库——keysAll 取三库并集（v25 加 Ep3） */
   async keysAll() {
     const out = new Set();
-    for (const name of ["kidsEnglishEp1", "kidsEnglishEp2", "kidsEnglishEp3"]) {
+    for (const name of ["kidsEnglishEp1", "kidsEnglishEp2", "kidsEnglishEp3", "kidsEnglishEp4"]) {
       const ks = await VoiceDB.keysFrom(name);
       ks.forEach(k => out.add(k));
     }
@@ -5245,7 +5912,7 @@ function stopRepAudio() {
 async function playRepVoice(key, btn) {
   let blob = await VoiceDB.get(key);
   if (!blob) { /* v25：原声按单元分库，当前库没有就去另外两库找 */
-    for (const other of ["kidsEnglishEp1", "kidsEnglishEp2", "kidsEnglishEp3"]) {
+    for (const other of ["kidsEnglishEp1", "kidsEnglishEp2", "kidsEnglishEp3", "kidsEnglishEp4"]) {
       if (other === VoiceDB.dbName) continue;
       blob = await VoiceDB.getFrom(other, key);
       if (blob) break;
@@ -5291,6 +5958,23 @@ const REPORT_ITEMS_U3 = [
   { key: "similar", act: 2, en: "How is Peter's school similar to yours?", zh: "问 Peter 的学校和你的学校哪里一样" },
   { key: "email", act: 2, en: "Thanks for your email. I will send you a photo of my school.", zh: "给 Sam 回邮件（分两段说）" }
 ];
+/* ===== v29 Unit 4 家长报告（14 个开口任务；piano 与 U2 同名，U4 用键 piano4）===== */
+const REPORT_ITEMS_U4 = [
+  { key: "maths", act: 1, en: "My favourite is maths because I am good with numbers.", zh: "说出最喜欢数学，因为擅长数字" },
+  { key: "history", act: 1, en: "I like history because it is interesting to learn about the past.", zh: "说出喜欢历史，因为了解过去很有趣" },
+  { key: "biology", act: 1, en: "I like biology because I can learn about plants and animals.", zh: "说出喜欢生物，能学到动植物知识" },
+  { key: "geography", act: 1, en: "Geography is useful because I can learn about rivers and mountains.", zh: "说出地理有用，能学到河流和山川" },
+  { key: "it", act: 1, en: "I like IT because I can work out problems on the computer.", zh: "说出喜欢信息技术，能在电脑上算题" },
+  { key: "pe", act: 1, en: "Peter's favourite subject is PE because it is exciting.", zh: "说出 Peter 最喜欢体育，因为很刺激" },
+  { key: "music", act: 1, en: "Music always makes me happy.", zh: "说出音乐总是让自己开心" },
+  { key: "french", act: 2, en: "I like French because it sounds beautiful.", zh: "说出喜欢法语，因为听起来很美" },
+  { key: "help", act: 2, en: "Can you help me with this subject?", zh: "向 Mimi 求助学这门课" },
+  { key: "piano4", act: 2, en: "I am good at the piano. I can play all kinds of songs.", zh: "说出擅长钢琴，会弹各种各样的歌（分两段说）" },
+  { key: "dream", act: 2, en: "I want to be a singer / scientist in the future.", zh: "说出将来想当歌手或科学家（二选一）" },
+  { key: "workhard", act: 2, en: "I will work hard this term because I want to be excellent.", zh: "说出这学期要努力学习，变得优秀" },
+  { key: "choice", act: 2, en: "Do you like music or maths? Why?", zh: "问 Lulu 喜欢音乐还是数学" },
+  { key: "future", act: 2, en: "I remember why I like school. Every subject helps me in the future.", zh: "说出记住喜欢学校的理由（分两段说）" }
+];
 async function renderReport() {
   const voiceKeys = await VoiceDB.keysAll(); /* v24：三库并集，整门课的原声都能回放 */
   const stCls = r => !r ? "st-none" : r.rank >= 4 ? "st-good" : r.rank >= 2 ? "st-mid" : "st-low";
@@ -5313,8 +5997,11 @@ async function renderReport() {
   html += "<div class='rep-sec'>📘 第 3 集 · 校园参观日（Unit 3）</div>";
   html += "<div class='rep-sec'>🎬 第一幕 · 藏宝图大冒险</div>" + REPORT_ITEMS_U3.filter(i => i.act === 1).map(it => rowFor(saveU3, it)).join("");
   html += "<div class='rep-sec'>🎬 第二幕 · 周一升旗与一封邮件</div>" + REPORT_ITEMS_U3.filter(i => i.act === 2).map(it => rowFor(saveU3, it)).join("");
+  html += "<div class='rep-sec'>📘 第 4 集 · 科目嘉年华（Unit 4）</div>";
+  html += "<div class='rep-sec'>🎬 第一幕 · 科目嘉年华</div>" + REPORT_ITEMS_U4.filter(i => i.act === 1).map(it => rowFor(saveU4, it)).join("");
+  html += "<div class='rep-sec'>🎬 第二幕 · 将来想做什么</div>" + REPORT_ITEMS_U4.filter(i => i.act === 2).map(it => rowFor(saveU4, it)).join("");
   html += "<div class='rep-sec'>📕 封印本（听音抢答里认错的词 · 整门课）</div>";
-  html += WORDS.concat(WORDS_U2, WORDS_U3).map(w => {
+  html += WORDS.concat(WORDS_U2, WORDS_U3, WORDS_U4).map(w => {
     const s = store.sealedBook[w.id];
     let cls = "st-none", txt = "✨ 还没被封印过";
     if (s && s.sealed) { cls = "st-low"; txt = "🔒 封印中 · 解封进度 ⭐ " + s.stars + "/3"; }
@@ -5325,7 +6012,7 @@ async function renderReport() {
   $("repSummary").textContent = "整门课共 " + total + " 个开口任务，已完成 " + done + " 个，其中一次答对 " + clean + " 个。" +
     (done < total ? "剩下的下次接着练。" : "全部完成了，太棒了！");
   const rs = $("repSub");
-  if (rs) rs.textContent = "整门课《开学第一天＋家庭照片日＋校园参观日》· 七上 Unit 1＋Unit 2＋Unit 3 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。";
+  if (rs) rs.textContent = "整门课《开学第一天＋家庭照片日＋校园参观日＋科目嘉年华》· 七上 Unit 1＋Unit 2＋Unit 3＋Unit 4 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。";
   $("reportBody").querySelectorAll(".rep-play").forEach(b => { b.onclick = () => playRepVoice(b.dataset.k, b); });
 }
 async function openReport() { stopRepAudio(); await renderReport(); $("report").classList.remove("hidden"); }
@@ -5438,6 +6125,19 @@ async function playAct1() {
 }
 $("startBtn").onclick = async () => {
   const myGen = lessonGen; /* v24 补：准备中点了回主菜单，装完也不开课 */
+  if (currentUnit === 4) { /* v29：Unit 4 开课走 U4 第一幕 */
+    unlockAllMedia(U4_ACT1_SEGS, U4_ACT1_AUDIO);
+    if (!u4Act1Ready) return;
+    const btn = $("startBtn");
+    btn.disabled = true;
+    btn.textContent = "准备中…";
+    await primeMedia();
+    if (myGen !== lessonGen) return; /* 已回主菜单：不再开课 */
+    btn.disabled = false;
+    btn.textContent = "开始上课 · Unit 4";
+    playU4Act1();
+    return;
+  }
   if (currentUnit === 3) { /* v25：Unit 3 开课走 U3 第一幕 */
     unlockAllMedia(U3_ACT1_SEGS, U3_ACT1_AUDIO);
     if (!u3Act1Ready) return;
@@ -5593,8 +6293,8 @@ async function playAct2() {
   $("endVeil2").classList.remove("hidden");
 }
 $("act2Btn").onclick = playAct2;
-$("act2DirectBtn").onclick = () => { if (currentUnit === 3) playU3Act2(); else if (currentUnit === 2) playU2Act2(); else playAct2(); };
-$("bookAct2Btn").onclick = () => { if (currentUnit === 3) playU3Act2(); else if (currentUnit === 2) playU2Act2(); else playAct2(); };
+$("act2DirectBtn").onclick = () => { if (currentUnit === 4) playU4Act2(); else if (currentUnit === 3) playU3Act2(); else if (currentUnit === 2) playU2Act2(); else playAct2(); };
+$("bookAct2Btn").onclick = () => { if (currentUnit === 4) playU4Act2(); else if (currentUnit === 3) playU3Act2(); else if (currentUnit === 2) playU2Act2(); else playAct2(); };
 /* 第二幕已装齐、等一次点按再进：所有 prime 必须发生在新手势的同步段里，
    下载完成/断网恢复这些非手势回调里绝不能直接进第二幕（会整段没声）。
    2026-11-27 第六轮：playAct2 里等 phase2.promise 的分支、断网自愈、重试
@@ -5607,9 +6307,9 @@ function showAct2Go() {
 }
 $("act2GoBtn").onclick = () => {
   $("act2GoBtn").classList.add("hidden");
-  if (currentUnit === 3) playU3Act2(); else if (currentUnit === 2) playU2Act2(); else playAct2();
+  if (currentUnit === 4) playU4Act2(); else if (currentUnit === 3) playU3Act2(); else if (currentUnit === 2) playU2Act2(); else playAct2();
 };
-$("act2CancelBtn").onclick = () => { act2WaitToken++; $("act2LoadVeil").classList.add("hidden"); if (currentUnit === 3) { $("endVeilU3").classList.remove("hidden"); } else if (currentUnit === 2) { $("endVeilU2").classList.remove("hidden"); } else { $("endVeil2").classList.remove("hidden"); } /* v21：取消加载回结束菜单（playAct2 开头已先收了它） */ };
+$("act2CancelBtn").onclick = () => { act2WaitToken++; $("act2LoadVeil").classList.add("hidden"); if (currentUnit === 4) { $("endVeilU4").classList.remove("hidden"); } else if (currentUnit === 3) { $("endVeilU3").classList.remove("hidden"); } else if (currentUnit === 2) { $("endVeilU2").classList.remove("hidden"); } else { $("endVeil2").classList.remove("hidden"); } /* v21：取消加载回结束菜单（playAct2 开头已先收了它） */ };
 $("act2AgainBtn").onclick = playAct2;
 $("backToAct1Btn").onclick = () => { $("endVeil2").classList.add("hidden"); /* v21：双保险，点下立刻收菜单 */ unlockAllMedia(ACT1_SEGS, ACT1_AUDIO); exitAct2Chrome(); playAct1(); };
 $("act2GameBtn").onclick = async () => {
@@ -5635,9 +6335,9 @@ function setFamSlots() {
 function setActiveUnit(u) {
   currentUnit = u;
   store.currentUnit = u; persist(); /* v24：当前单元存进共用存档 */
-  save = (u === 3) ? saveU3 : (u === 2) ? saveU2 : saveU1;
-  try { VoiceDB.dbName = (u === 3) ? "kidsEnglishEp3" : (u === 2) ? "kidsEnglishEp2" : "kidsEnglishEp1"; VoiceDB.db = null; } catch (e) {}
-  GAME_WORDS = u === 3 ? WORDS_U3 : u === 2 ? WORDS_U2 : WORDS;
+  save = (u === 4) ? saveU4 : (u === 3) ? saveU3 : (u === 2) ? saveU2 : saveU1;
+  try { VoiceDB.dbName = (u === 4) ? "kidsEnglishEp4" : (u === 3) ? "kidsEnglishEp3" : (u === 2) ? "kidsEnglishEp2" : "kidsEnglishEp1"; VoiceDB.db = null; } catch (e) {}
+  GAME_WORDS = u === 4 ? WORDS_U4 : u === 3 ? WORDS_U3 : u === 2 ? WORDS_U2 : WORDS;
   updateSealBadge();
 }
 /* ================= v25b 主页课程索引 ================= */
@@ -5645,9 +6345,10 @@ const COURSE_INDEX = [
   { u: 1, name: "Unit 1 · 开学第一天", acts: "第一幕 · 自我介绍 ／ 第二幕 · 名字保卫战", total: 13 },
   { u: 2, name: "Unit 2 · 家庭照片日", acts: "第一幕 · 全家福侦探社 ／ 第二幕 · 家庭树开花了", total: 14 },
   { u: 3, name: "Unit 3 · 校园参观日", acts: "第一幕 · 藏宝图大冒险 ／ 第二幕 · 周一升旗与一封邮件", total: 14 },
+  { u: 4, name: "Unit 4 · 科目嘉年华", acts: "第一幕 · 科目嘉年华 ／ 第二幕 · 将来想做什么", total: 14 },
 ];
 function unitDoneCount(u) {
-  const key = u === 3 ? "unit3" : u === 2 ? "unit2" : "unit1";
+  const key = u === 4 ? "unit4" : u === 3 ? "unit3" : u === 2 ? "unit2" : "unit1";
   const sec = store && store.units ? store.units[key] : null;
   const turns = sec && sec.turns ? sec.turns : {};
   return Object.keys(turns).length;
@@ -5670,9 +6371,24 @@ function renderIndex() {
 function selectChapter(u) {
   setActiveUnit(u);
   /* v26：三张大卡已删，sel 状态只剩目录行（renderIndex 管）；下面三行留空守卫，防旧引用报错 */
-  ["chUnit1", "chUnit2", "chUnit3"].forEach((id, i) => { const el = $(id); if (el) el.classList.toggle("sel", u === i + 1); });
+  ["chUnit1", "chUnit2", "chUnit3", "chUnit4"].forEach((id, i) => { const el = $(id); if (el) el.classList.toggle("sel", u === i + 1); });
   const btn = $("startBtn");
-  if (u === 3) {
+  if (u === 4) {
+    $("startTitle").textContent = "🎬 科目嘉年华 · 第 4 集";
+    $("startDesc").innerHTML = "Mimi 老师办起了科目嘉年华——说对一门科目，地图上就亮起一盏灯！<br>集满七盏灯，再去梦想墙前说出你将来想做什么！";
+    $("ttlMain").textContent = BOOK_TITLE; /* v26：主页顶栏只显示书名，不留上节课幕名 */
+    $("famCard").classList.add("hidden");
+    $("unit1Card").classList.add("hidden"); /* v25c：U4 顶栏不显示 U1 的名字卡 */
+    $("schoolCard").classList.add("hidden");
+    $("penpalCard").classList.add("hidden");
+    $("subjectCard").classList.remove("hidden");
+    $("dreamCard").classList.remove("hidden");
+    $("act2DirectBtn").textContent = "🌟 直接去第二幕：将来想做什么";
+    if (saveU4.sticker1) $("act2DirectBtn").classList.remove("hidden"); else $("act2DirectBtn").classList.add("hidden");
+    if (!u4LoadingStarted) startU4Loading();
+    if (u4Act1Ready) { btn.disabled = false; btn.textContent = "开始上课 · Unit 4"; }
+    else { btn.disabled = true; btn.textContent = "Unit 4 第一课还没装好"; }
+  } else if (u === 3) {
     $("startTitle").textContent = "🎬 校园参观日 · 第 3 集";
     $("startDesc").innerHTML = "Mimi 老师拿出了一张校园藏宝图——说对一个地方，地图上就亮起一颗星！<br>带新同学 Lulu 逛遍校园，再给笔友 Sam 写一封邮件！";
     $("ttlMain").textContent = BOOK_TITLE; /* v26：主页顶栏只显示书名，不留上节课幕名 */
@@ -6332,6 +7048,316 @@ $("u3BookBtn2").onclick = () => { renderBook(); $("book").classList.remove("hidd
 $("u3HomeBtn2").onclick = goHome; /* v25 补：Unit 3 第二幕结束菜单回主菜单 */
 /* v25 补：bfcache 恢复时收掉 U3 两张结束菜单（resetVeilsToStart 本体不动） */
 window.addEventListener("pageshow", e => { if (e.persisted) { $("endVeilU3").classList.add("hidden"); $("endVeilU3b").classList.add("hidden"); } });
+/* v29 补：bfcache 恢复时收掉 U4 两张结束菜单（resetVeilsToStart 本体不动） */
+window.addEventListener("pageshow", e => { if (e.persisted) { $("endVeilU4").classList.add("hidden"); $("endVeilU4b").classList.add("hidden"); } });
+
+/* ================= v29 Unit 4《科目嘉年华 · My Favourite Subject》 =================
+   两幕仿 playU3Act1/playU3Act2；加载门仿 U3 的 phase5/phase6（phase7 第一幕 / phase8 第二幕）；
+   字幕文本取自 qa-playback/unit4-native/transcripts/*.whisper.txt（视频实际台词）；
+   dream 按分支动态改 model/exampleHTML/cheerSeg/rescueSeg，仿 U3 funday；
+   piano4/future 为两段判定（TURNS 内 partial 机制，仿 U3 email）；
+   第一幕分支：体育摊 🏃／音乐摊 🎵（peter 选体育先，lulu 选音乐先，两序都走）；
+   第二幕分支：歌手 🎤／科学家 🔬（peter 走歌手路，lulu 走科学家路）；
+   游戏 u4g1 科目宾果 / u4g2 梦想捕手；贴纸 🎪/🌟；结束菜单 endVeilU4 / endVeilU4b。 */
+const U4_ACT1_TTL = "科目嘉年华 · 第 4 集";
+const U4_ACT2_TTL = "科目嘉年华 · 第 4 集";
+
+function setSubjectSlots() {
+  ["sub-maths", "sub-history", "sub-biology", "sub-geography", "sub-it", "sub-pe", "sub-music", "sub-french", "sub-help", "sub-piano", "sub-dream", "sub-workhard", "sub-choice", "sub-future"].forEach(id => {
+    const s = $(id);
+    if (!s) return;
+    s.classList.remove("on", "helped");
+    s.querySelector(".v").textContent = "?";
+  });
+  try { refreshInfoCards(); } catch (e) {}
+}
+
+/* Unit 4 加载门与后台装载（仿 ensureU3FirstRoundMedia / startU3Loading） */
+function u4FirstRoundJobs() { return phase7.jobs.filter(j => U4_FIRST_ROUND_KEYS.indexOf(j.key) !== -1); }
+async function ensureU4FirstRoundMedia() {
+  const jobs = u4FirstRoundJobs().filter(j => !blobURLs[j.key]);
+  if (!jobs.length) return { ok: true, missing: [] };
+  const total = jobs.length;
+  let done = 0;
+  const txt = $("loadTxt");
+  const show = (extra) => { if (txt) txt.textContent = "正在准备 Unit 4 第一课… " + done + "/" + total + (extra ? " " + extra : "") + "（动画和第一句配音，好了马上开课）"; };
+  show();
+  await Promise.all(jobs.map(async j => {
+    const name = j.url.split("/").pop();
+    const ok = await fetchJobBlob(j, (got, len) => { show(name + " " + fmtKB(got) + (len ? "/" + fmtKB(len) : "")); });
+    if (ok) { done++; show(); }
+  }));
+  phaseRender(phase7);
+  const missing = u4FirstRoundJobs().filter(j => !blobURLs[j.key]);
+  return { ok: !missing.length, missing: missing.map(j => j.url.split("/").pop()) };
+}
+function enableU4Start(gate) {
+  u4Act1Ready = true;
+  const btn = $("startBtn");
+  btn.disabled = false;
+  btn.textContent = "开始上课 · Unit 4";
+  $("loadTxt").textContent = phase7.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+}
+async function startU4Loading() {
+  if (u4LoadingStarted) return;
+  u4LoadingStarted = true;
+  await runPhaseJobs(phase7, 4);
+  await createPhaseAudios(U4_ACT1_AUDIO);
+  primeDlgBuffers(U4_ACT1_AUDIO.map(f => "audio/" + f));
+  const gate = await ensureU4FirstRoundMedia();
+  if (gate.ok) enableU4Start(gate);
+  else {
+    const btn = $("startBtn");
+    btn.disabled = true;
+    btn.textContent = "Unit 4 第一课还没装好";
+    $("loadTxt").textContent = "⚠️ Unit 4 第一课的动画/配音还没下好（" + gate.missing.join("、") + "），点下面「重新装这几个」再试一次——先别开课，不然会黑屏没声。";
+  }
+  phaseRender(phase7);
+  /* 第二幕后台继续装（单并发＋让路节流） */
+  runPhaseJobs(phase8, 1).then(async () => {
+    await createPhaseAudios(U4_ACT2_AUDIO);
+    primeDlgBuffers(U4_ACT2_AUDIO.map(f => "audio/" + f));
+    markU4Act2Ready();
+  });
+}
+function markU4Act2Ready() {
+  /* v17 口径：按 blob 是否下好判定第二幕就绪 */
+  u4Act2Ready = U4_ACT2_SEGS.every(k => !!blobURLs["clips/" + k]);
+  window.__u4Act2Ready = u4Act2Ready;
+}
+function showU4Act2Go() {
+  $("act2LoadTxt").textContent = "✅ 梦想墙准备好了，点一下进入！";
+  const f = $("act2Fail"); if (f) f.classList.add("hidden");
+  const b = $("act2GoBtn");
+  if (b) b.classList.remove("hidden");
+}
+function releaseU4Act1Audios() {
+  U4_ACT1_AUDIO.forEach(f => {
+    if (f.indexOf("word-") === 0) return;
+    const a = AC[f];
+    if (!a) return;
+    try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) {}
+    delete AC[f];
+  });
+}
+async function awardStickerU4(act) {
+  if (act === 1) {
+    if (saveU4.sticker1) return;
+    saveU4.sticker1 = true; store.stickers.u4s1 = true; persistU4(); renderBook();
+    $("awardBadge").textContent = "🎪";
+    $("awardName").textContent = "嘉年华贴 · Unit 4 第一幕";
+  } else {
+    if (saveU4.sticker2) return;
+    saveU4.sticker2 = true; store.stickers.u4s2 = true; persistU4(); renderBook();
+    $("awardBadge").textContent = "🌟";
+    $("awardName").textContent = "梦想贴 · Unit 4 第二幕";
+  }
+  playSfx("fanfare"); confetti(36);
+  $("award").classList.remove("hidden");
+  await sleep(2800);
+  $("award").classList.add("hidden");
+}
+
+/* 分支小段（顺序孩子定，两序都走；台词已在原生视频里） */
+async function u4PeTurn() {
+  await playNative("u4-seg5-pe", "Mimi", "To the PE booth! Run, jump, and cheer!", { caps: [[0, "Mimi", "To the PE booth! Run, jump, and cheer!"], [4.28, "Peter", "I love to run and jump! What is my favourite subject?"]] });
+  await childTurn("pe");
+}
+async function u4MusicTurn() {
+  await playNative("u4-seg5-music", "Mimi", "To the music booth! Sing, play, and clap!", { caps: [[0, "Mimi", "To the music booth! Sing, play, and clap!"], [3.64, "Lulu", "Listen to the music! How does music make you feel?"]] });
+  await childTurn("music");
+  await playNative("u4-seg5-musicline", "Mimi", "You make the class interesting when you sing!");
+}
+
+/* Unit 4 第一幕《科目嘉年华》（仿 playU3Act1） */
+async function playU4Act1() {
+  const myGen = lessonGen; /* v24 补：回主菜单后结尾不再弹菜单 */
+  setActiveUnit(4);
+  $("startVeil").classList.add("hidden");
+  $("endVeilU4").classList.add("hidden");
+  $("endVeilU4b").classList.add("hidden");
+  unlockAllMedia(U4_ACT1_SEGS, U4_ACT1_AUDIO);
+  $("ttlMain").innerHTML = U4_ACT1_TTL;
+  setSubjectSlots();
+
+  /* 1 · 科目嘉年华开场 */
+  await playNative("u4-seg1-intro", "Mimi", "Welcome to our Subject Fair! Today we find your favourite subject!", { caps: [[0, "Mimi", "Welcome to our Subject Fair! Today we find your favourite subject!"], [4.94, "Lulu", "Hi! I am Lulu. What is your favourite subject?"]] });
+  await playNative("u4-seg1-fair-r2", "Mimi", "Say a subject right, and its booth lights up!", { caps: [[0, "Mimi", "Say a subject right, and its booth lights up!"], [4.84, "Peter", "Seven booths, seven lights! Let us go!"]] });
+
+  /* T1 · 数学摊 */
+  await playNative("u4-seg2-maths", "Mimi", "Welcome to our Subject Fair! Look at the numbers! What is your favourite subject?");
+  await childTurn("maths");
+  await playNative("u4-seg2-numbers", "Peter", "One, two, three! The numbers are dancing!");
+
+  /* T2 · 历史摊 */
+  await playNative("u4-seg3-history", "Mimi", "This old map is from long ago. Why do you like history?", { caps: [[0, "Mimi", "This old map is from long ago. Why do you like history?"], [5.08, "Lulu", "History is not boring! It tells stories of the past!"]] });
+  await childTurn("history");
+
+  /* T3 · 生物摊（Inchy 客串） */
+  await playNative("u4-seg3-biology", "Lulu", "Look! Inchy is on a leaf! What can you learn in biology?", { caps: [[0, "Lulu", "Look! Inchy is on a leaf! What can you learn in biology?"], [5.40, "Mimi", "Plants and animals! Biology is full of life!"]] });
+  await childTurn("biology");
+  await playNative("u4-seg3-inchy", "Mimi", "Inchy is eating a leaf! Say it right, and he gives it back!");
+
+  /* T4 · 地理摊 */
+  await playNative("u4-seg4-geography", "Peter", "Spin the globe! Where is the river? What is geography good for?");
+  await childTurn("geography");
+
+  /* T5 · 信息技术摊 */
+  await playNative("u4-seg4-it", "Lulu", "Look at the computer! What can you work out on it?", { caps: [[0, "Lulu", "Look at the computer! What can you work out on it?"], [3.86, "Peter", "Do not be late for the fair! The computers are waiting!"]] });
+  await childTurn("it");
+
+  /* 分支 1 · 体育摊 ↔ 音乐摊（顺序孩子定，两序都走；提问已在原生视频里） */
+  await playNative("u4-seg5-branch", "Mimi", "Two booths left! Do we go to the PE booth first, or the music booth first?");
+  const branch1 = await childChoice({
+    title: "🎪 嘉年华选路！先去哪？",
+    a: { emoji: "🏃", zh: "体育摊", en: "PE booth" },
+    b: { emoji: "🎵", zh: "音乐摊", en: "Music booth" }
+  });
+  if (branch1 === "peter") { await u4PeTurn(); await u4MusicTurn(); }
+  else { await u4MusicTurn(); await u4PeTurn(); }
+
+  /* 七盏灯全亮＋游戏＋贴纸（TTS 垫 seg6-fair 循环播出） */
+  await playNative("u4-seg6-fair", "Mimi", "Look! All seven lights are on! The tower is shining for you!");
+  await speakOver("u4-seg6-fair", "Mimi", "Game time! Subject Bingo! Hear a subject, tap its booth!", "mimi-game1-intro-u4", 0, 4.9);
+  await runGame("u4g1");
+  await speakOver("u4-seg6-fair", "Mimi", "You earned it! The Subject Fair sticker!", "mimi-sticker1-u4", 0, 4.9);
+  await awardStickerU4(1);
+  if (myGen !== lessonGen) return; /* 已回主菜单：不再弹 Unit 4 第一幕结束菜单 */
+  confetti();
+  pop("嘉年华贴到手 🎪");
+  await sleep(1000);
+  $("endVeilU4").classList.remove("hidden");
+}
+
+/* Unit 4 第二幕《将来想做什么》（仿 playU3Act2 的 priming 结构） */
+async function playU4Act2() {
+  const myGen = lessonGen; /* v24 补：回主菜单后结尾不再弹菜单 */
+  setActiveUnit(4);
+  /* v21：点下立刻收菜单，不等 priming */
+  $("startVeil").classList.add("hidden");
+  $("endVeilU4").classList.add("hidden");
+  $("endVeilU4b").classList.add("hidden");
+  unlockAllMedia(U4_ACT2_SEGS, U4_ACT2_AUDIO);
+  if (!u4Act2Primed) {
+    const myToken = ++act2WaitToken;
+    if (!u4Act2Ready) {
+      phaseRender(phase8);
+      $("act2LoadVeil").classList.remove("hidden");
+      await phase8.promise;
+      markU4Act2Ready();
+      if (myToken !== act2WaitToken) return;
+      if (!u4Act2Ready) { phaseRender(phase8); return; }
+      showU4Act2Go();
+      return;
+    } else {
+      $("act2LoadTxt").textContent = "正在准备梦想墙与将来…";
+      $("act2LoadVeil").classList.remove("hidden");
+    }
+    await primeAudios(U4_ACT2_AUDIO);
+    primeSfx();
+    await primeVids(U4_ACT2_SEGS);
+    $("act2LoadVeil").classList.add("hidden");
+    if (myToken !== act2WaitToken) return;
+    u4Act2Primed = true;
+  }
+  releaseU4Act1Audios();
+  $("startVeil").classList.add("hidden");
+  $("endVeilU4").classList.add("hidden");
+  $("endVeilU4b").classList.add("hidden");
+  $("book").classList.add("hidden");
+  $("ttlMain").innerHTML = U4_ACT2_TTL;
+  /* 科目卡跨幕保留，不复位 */
+
+  /* 1 · 梦想墙开场 */
+  await playNative("u4-seg7-dreamwall", "Mimi", "This afternoon, we open the dream wall!", { caps: [[0, "Mimi", "This afternoon, we open the dream wall!"], [3.90, "Peter", "Dreams live here! What do you want to be?"]] });
+
+  /* T1 · 法语 */
+  await playNative("u4-seg7-french", "Lulu", "Bonjour! That is hello in French! Do you like French?", { caps: [[0, "Lulu", "Bonjour! That is hello in French! Do you like French?"], [5.58, "Mimi", "French sounds beautiful, like a song!"]] });
+  await childTurn("french");
+
+  /* T2 · 求助 */
+  await playNative("u4-seg7-help", "Mimi", "A maths problem! Do not worry. What do you say when you need help?", { caps: [[0, "Mimi", "A maths problem! Do not worry. What do you say when you need help?"], [5.46, "Peter", "In class, we help each other!"]] });
+  await childTurn("help");
+
+  /* T3 · 钢琴 */
+  await playNative("u4-seg8-piano", "Peter", "The piano is waiting! What are you good at?", { caps: [[0, "Peter", "The piano is waiting! What are you good at?"], [5.40, "Lulu", "An instrument can sing too! Listen!"]] });
+  await childTurn("piano4");
+
+  /* 分支 2 · 歌手 ↔ 科学家（先选哪个梦想；提问＋所选路回应都在 9b 视频里） */
+  await playNative("u4-seg9-dreamwall", "Mimi", "This is our dream wall. Every star is a dream!");
+  const branch2 = await childChoice({
+    title: "🌟 梦想墙选路！将来想做什么？",
+    a: { emoji: "🎤", zh: "歌手", en: "Singer" },
+    b: { emoji: "🔬", zh: "科学家", en: "Scientist" }
+  });
+  if (branch2 === "peter") {
+    await playNative("u4-seg9-branch-singer", "Mimi", "What do you want to be in the future? A singer, or a scientist?", { caps: [[0, "Mimi", "What do you want to be in the future? A singer, or a scientist?"], [6.08, "Peter", "A singer! You will sing on stage!"]] });
+    TURNS.dream.model = "model-singer";
+    TURNS.dream.exampleHTML = "I want to be a <span class='filled'>singer</span> in the <span class='filled'>future</span>.";
+    TURNS.dream.cheerSeg = ["u4-seg9-singer", 0, 6.58];
+    TURNS.dream.rescueSeg = ["u4-seg9-singer", 0, 6.58];
+    await childTurn("dream");
+    await playNative("u4-seg9-singer", "Peter", "A singer! You will sing on a big stage! What do you want to be?");
+  } else {
+    await playNative("u4-seg9-branch-scientist", "Mimi", "What do you want to be in the future? A singer, or a scientist?", { caps: [[0, "Mimi", "What do you want to be in the future? A singer, or a scientist?"], [5.76, "Lulu", "A scientist! You will find new stars!"]] });
+    TURNS.dream.model = "model-scientist";
+    TURNS.dream.exampleHTML = "I want to be a <span class='filled'>scientist</span> in the <span class='filled'>future</span>.";
+    TURNS.dream.cheerSeg = ["u4-seg9-scientist", 0, 5.16];
+    TURNS.dream.rescueSeg = ["u4-seg9-scientist", 0, 5.16];
+    await childTurn("dream");
+    await playNative("u4-seg9-scientist", "Lulu", "A scientist! You will find new stars! What do you want to be?");
+  }
+
+  /* T5 · 努力 */
+  await playNative("u4-seg10-workhard", "Mimi", "A dream needs hard work. What will you do this term?");
+  await childTurn("workhard");
+
+  /* T6 · 选择题 */
+  await playNative("u4-seg10-choice", "Mimi", "Ask Lulu a question! Music, or maths?", { caps: [[0, "Mimi", "Ask Lulu a question! Music, or maths?"], [5.00, "Lulu", "I like music because it makes me happy!"]] });
+  await childTurn("choice");
+
+  /* T7 · 未来 */
+  await playNative("u4-seg10-future", "Mimi", "Tell us the reason you love school. What do you remember?");
+  await childTurn("future");
+
+  /* 梦想墙全亮＋游戏＋贴纸＋收尾（TTS 垫 seg11-star 循环播出） */
+  await playNative("u4-seg11-smith", "Mr Smith", "What a wonderful fair! You found your favourite subject and your dream!");
+  await playNative("u4-seg11-star", "Mimi", "Look! Every star on the dream wall is twinkling!");
+  await speakOver("u4-seg11-star", "Mimi", "Game time! Dream Catcher! Hear a word, catch its star!", "mimi-game2-intro-u4", 0, 3.88);
+  await runGame("u4g2");
+  await speakOver("u4-seg11-star", "Mimi", "You earned it! The Dream sticker!", "mimi-sticker2-u4", 0, 3.88);
+  await awardStickerU4(2);
+  await speakOver("u4-seg11-star", "Mimi", "Unit 4, complete! You know your favourite subject, and your dream is shining. See you next time!", "mimi-u4-end", 0, 3.88);
+  if (myGen !== lessonGen) return; /* 已回主菜单：不再弹 Unit 4 第二幕结束菜单 */
+  confetti();
+  pop("梦想贴到手 🌟");
+  await sleep(1000);
+  $("endVeilU4b").classList.remove("hidden");
+}
+
+/* Unit 4 结束菜单按钮 */
+$("u4Act2Btn").onclick = playU4Act2;
+$("u4AgainBtn").onclick = () => { $("endVeilU4").classList.add("hidden"); unlockAllMedia(U4_ACT1_SEGS, U4_ACT1_AUDIO); playU4Act1(); };
+$("u4GameBtn").onclick = async () => {
+  unlockAllMedia(U4_ACT1_SEGS, U4_ACT1_AUDIO);
+  $("endVeilU4").classList.add("hidden");
+  await runGame("u4g1");
+  $("endVeilU4").classList.remove("hidden");
+};
+$("u4ReportBtn").onclick = () => { setActiveUnit(4); openReport(); };
+$("u4BookBtn").onclick = () => { renderBook(); $("book").classList.remove("hidden"); };
+$("u4HomeBtn").onclick = goHome; /* v29：Unit 4 第一幕结束菜单回主菜单 */
+$("u4Act2AgainBtn").onclick = playU4Act2;
+$("u4BackToAct1Btn").onclick = () => { $("endVeilU4b").classList.add("hidden"); unlockAllMedia(U4_ACT1_SEGS, U4_ACT1_AUDIO); playU4Act1(); };
+$("u4Act2GameBtn").onclick = async () => {
+  unlockAllMedia(U4_ACT2_SEGS, U4_ACT2_AUDIO);
+  $("endVeilU4b").classList.add("hidden");
+  await runGame("u4g2");
+  $("endVeilU4b").classList.remove("hidden");
+};
+$("u4ReportBtn2").onclick = () => { setActiveUnit(4); openReport(); };
+$("u4BookBtn2").onclick = () => { renderBook(); $("book").classList.remove("hidden"); };
+$("u4HomeBtn2").onclick = goHome; /* v29：Unit 4 第二幕结束菜单回主菜单 */
 
 selectChapter(store.currentUnit); /* v24：刷新后恢复上次选的单元（开始界面仍亮，不续课） */
 renderBook();
