@@ -28,13 +28,14 @@
   }
   /* v28 fix：游戏打开时藏起顶栏信息卡——v27 起顶栏是盖在舞台上的 overlay（z-13），游戏面板 z-9 在它下面；U3 两排卡高约 260px，游戏结算按钮 #gameDone 落在笔友卡下面，真实点按 200+ 次全打在卡上、真机卡死在 U3 第二幕结尾。藏卡后顶栏只剩标题行（约 50px），游戏 padding-top:64px 能让位，结算按钮看得见也点得到；标题行按钮（主菜单/设置/贴纸册）不受影响。只在游戏打开时藏，gameDone／goHome／pageshow 回来时恢复。 */
   .topbar.game-open .card, .topbar.game-open .famcard { display:none; }
-  .topbar .ttl { font-size:13px; font-weight:700; color:#1e5c46; letter-spacing:.5px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .topbar .ttl { font-size:15px; font-weight:700; color:#1e5c46; letter-spacing:.5px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .topbar .ttl small { color:#9a8a63; font-weight:400; }
+  /* v33：贴纸册药丸改绿＋金配色（旧紫色删掉，全站只留绿＋金） */
   #bookBtn {
-    flex:none; border:2px solid #c9a7eb; background:#f7f0ff; color:#6a34b0;
-    font-size:12px; font-weight:800; border-radius:999px; padding:4px 11px; cursor:pointer;
+    flex:none; border:1.5px solid #1e5c46; background:#1e5c46; color:#fff;
+    font-size:12px; font-weight:800; border-radius:999px; padding:5px 11px; cursor:pointer;
   }
-  #bookBtn:active { background:#eee1ff; }
+  #bookBtn:active { background:#16473a; }
   /* v25b：顶栏重排——回主菜单是左上角真按钮（实底色圆角＋边框＋阴影＋按压反馈） */
   #homeBtn {
     flex:none; border:2px solid #1e7d5b; background:#2e7d5b; color:#fff;
@@ -44,10 +45,13 @@
   }
   #homeBtn:active { background:#256b4d; transform:scale(.94); box-shadow:0 1px 0 #1e5c46, 0 1px 3px rgba(0,0,0,.18); }
   #homeBtn:focus-visible { outline:3px solid #ffd77a; outline-offset:2px; }
-  #ttlMain { flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
-  #settingsBtn { flex:none; border:2px solid #d9cba6; background:#fff; color:#5c6b73; font-size:12px; font-weight:800; border-radius:999px; padding:4px 10px; cursor:pointer; }
+  /* v33：主页顶栏不放回主菜单钮（主页本身就是菜单）；课中 startVeil 藏起后自动恢复显示，goHome 等逻辑一字不动 */
+  .app:has(#startVeil:not(.hidden)) #homeBtn { display:none; }
+  #ttlMain { flex:1; min-width:0; text-align:left; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
+  /* v33：设置改齿轮小图标钮（SVG 齿轮，无 emoji、无文字） */
+  #settingsBtn { flex:none; width:32px; height:32px; padding:0; display:flex; align-items:center; justify-content:center; border:1.5px solid #1e5c46; background:#fff; border-radius:50%; cursor:pointer; }
   #settingsBtn:active { background:#f0e4c8; }
-  #sealBadge { color:#c0392b; }
+  #sealBadge { color:#ffd77a; }
   .card {
     margin-top:4px; display:flex; gap:4px; /* 2026-11-30 卡片区收紧：行间距 6→4 */
   }
@@ -399,39 +403,42 @@
   .award-name { font-size:16px; font-weight:800; color:#fff; margin-top:4px; }
   .award-sub { font-size:13px; color:#e8e2cd; margin-top:6px; }
   /* v23：章节选择（两张大卡）＋家庭卡 */
-  .chapter-pick { margin:16px 0 4px; }
-  .chapter-ttl { font-size:14px; color:#ffd77a; letter-spacing:1px; margin-bottom:10px; }
+  .chapter-pick { margin:10px 0 2px; }
+  .chapter-ttl { font-size:13px; color:#ffd77a; letter-spacing:1px; margin-bottom:8px; }
   .chapter-card { display:block; width:100%; text-align:left; border:3px solid transparent; border-radius:16px; padding:12px 14px; margin:8px 0; background:rgba(255,255,255,.08); color:#fff; cursor:pointer; font-family:inherit; }
   .chapter-card.sel { border-color:#ffd77a; background:rgba(255,215,122,.18); }
   .chapter-card .ch-emoji { font-size:28px; margin-right:10px; vertical-align:middle; }
   .chapter-card .ch-name { font-size:18px; font-weight:800; }
   .chapter-card .ch-sub { display:block; font-size:13px; color:#ffe9b0; margin:4px 0 0 42px; }
-  /* v25b：主页课程索引（与单元卡片同风格；以后加 Unit 4/5 直接往 COURSE_INDEX 里加一行） */
-  .course-index { margin-top:14px; text-align:left; }
-  .idx-row { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; text-align:left; border:2px solid rgba(255,255,255,.25); border-radius:12px; padding:10px 12px; margin:6px 0; background:rgba(255,255,255,.08); color:#fff; cursor:pointer; font-family:inherit; }
-  .idx-row.sel { border-color:#ffd77a; background:rgba(255,215,122,.18); }
-  .idx-row:active { background:rgba(255,215,122,.28); }
-  .idx-main { min-width:0; }
-  .idx-name { display:block; font-size:15px; font-weight:800; }
-  .idx-acts { display:block; font-size:12px; color:#ffe9b0; margin-top:3px; }
-  .idx-prog { flex:none; text-align:right; }
-  .idx-count { display:block; font-size:13px; font-weight:800; }
-  .idx-status { display:inline-block; font-size:12px; font-weight:800; padding:2px 9px; border-radius:999px; margin-top:4px; background:rgba(255,255,255,.18); }
-  .idx-status.st-doing { background:#ffd77a; color:#5c4a00; }
-  .idx-status.st-done { background:#2e7d5b; color:#fff; }
+  /* v33：主页课程索引——一单元一行：单元名＋细进度条＋右侧小进度数字＋状态小圆点；两幕名不再占首页行高；绿＋金配色 */
+  .course-index { margin-top:8px; text-align:left; }
+  .idx-row { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:1.5px solid rgba(255,255,255,.22); border-radius:12px; padding:9px 12px; margin:5px 0; background:rgba(255,255,255,.07); color:#fff; cursor:pointer; font-family:inherit; }
+  .idx-row.sel { border-color:#ffd77a; background:rgba(255,215,122,.16); }
+  .idx-row:active { background:rgba(255,215,122,.26); }
+  .idx-main { flex:1; min-width:0; }
+  .idx-name { display:block; font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .idx-bar { display:block; height:4px; border-radius:99px; background:rgba(255,255,255,.22); margin-top:6px; overflow:hidden; }
+  .idx-bar i { display:block; height:100%; width:0%; background:#ffd77a; border-radius:99px; }
+  .idx-prog { flex:none; display:flex; align-items:center; gap:7px; }
+  .idx-count { font-size:12px; font-weight:800; color:#ffe9b0; }
+  .idx-dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.28); flex:none; }
+  .idx-dot.st-doing { background:transparent; border:2px solid #ffd77a; width:6px; height:6px; }
+  .idx-dot.st-done { background:#ffd77a; }
   .famcard { display:flex; gap:5px; flex-wrap:wrap; margin:4px 0 0; } /* 2026-11-30 卡片区收紧：间距 8→5、上边距 8→4 */
   .famcard .slot { flex:1; min-width:90px; }
   .famcard .slot .v { font-size:14px; line-height:1.25; } /* 2026-11-30 卡片区收紧：资料卡值 18→14px（原来一行顶两行高） */
-  /* v26：书本主页封面（书名只一句，不堆副标题） */
-  .book-cover { width:100%; background:linear-gradient(160deg,#2e7d5b,#1e5c46); border:3px solid #ffd77a; border-radius:14px; padding:22px 14px; margin:8px 0 6px; box-shadow:0 6px 18px rgba(0,0,0,.35); text-align:center; }
-  .book-cover-title { font-size:22px; font-weight:900; color:#fff; line-height:1.4; text-shadow:0 2px 6px rgba(0,0,0,.35); }
+  /* v33：主页封面头图（cover-home.webp，3:4 竖版封面；CSS 裁成 1:1 方幅，顶部对齐——标题＋三张脸＋课本＋招手爪全在框内；不重出图、不重编码、不改视频） */
+  .hero { flex:none; width:100%; margin:6px 0 10px; border:2px solid #ffd77a; border-radius:14px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.35); } /* v33 fix：flex:none——开始幕是纵向 flex，内容超高时默认 flex-shrink 会把封面压扁（实测 346 被压到 253），定死不缩 */
+  .hero-img { display:block; width:100%; aspect-ratio:1/1; object-fit:cover; object-position:50% 0%; }
+  /* v33：旧主页块只留 DOM（selectChapter／开课加载仍读写 startTitle／startDesc／startBtn／act2DirectBtn，删元素会抛错），视觉上隐藏 */
+  #startTitle, #startDesc, #startBtn, #act2DirectBtn, #startVeil .book-cover { display:none; }
 </style>
 </head>
 <body>
 <div class="app">
   <button class="audioretry hidden" id="audioRetry">🔇 刚才那句没出声，点一下重听</button>
   <div class="topbar" id="topbar">
-    <div class="ttl"><button id="homeBtn">🏠 主菜单</button><span id="ttlMain">📖 少儿英语 · 课文大冒险</span><button id="settingsBtn" aria-label="设置">⚙️ 设置</button><button id="bookBtn">📖 贴纸册<span id="sealBadge"></span></button></div>
+    <div class="ttl"><button id="homeBtn">主菜单</button><span id="ttlMain">少儿英语</span><button id="settingsBtn" aria-label="设置"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#1e5c46" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></button><button id="bookBtn">📖 贴纸册<span id="sealBadge"></span></button></div>
     <div class="card" id="unit1Card">
       <div class="slot" id="slot-name"><div class="k">NAME 名字</div><div class="v">?</div></div>
       <div class="slot" id="slot-age"><div class="k">AGE 年龄</div><div class="v">?</div></div>
@@ -643,17 +650,17 @@
     <div class="veil" id="startVeil">
       <h1 id="startTitle">🎬 开学第一天 · 第 1 集</h1>
       <p id="startDesc">Mimi 老师和新同学都在校门口等你。<br>动画演到你的台词会停下来——开口说，剧情才继续！<br>先帮谁、集贴纸，都由你决定。</p>
-      <div class="book-cover"><div class="book-cover-title">📖 少儿英语 · 课文大冒险</div></div>
+      <div class="hero"><img class="hero-img" src="cover-home.webp" alt="少儿英语 · 课文大冒险——猫老师 Mimi 和 Peter、Lulu 一起开口说英语"></div>
       <div class="chapter-pick" id="chapterPick">
       <div class="course-index" id="courseIndex">
-        <div class="chapter-ttl">📚 目录 · CONTENTS</div>
-        <button class="idx-row" data-unit="1"><span class="idx-main"><span class="idx-name">Unit 1 · 开学第一天</span><span class="idx-acts">第一幕 · 自我介绍 ／ 第二幕 · 名字保卫战</span></span><span class="idx-prog"><span class="idx-count" data-prog="1">0/13</span><span class="idx-status st-todo" data-status="1">可进</span></span></button>
-        <button class="idx-row" data-unit="2"><span class="idx-main"><span class="idx-name">Unit 2 · 家庭照片日</span><span class="idx-acts">第一幕 · 全家福侦探社 ／ 第二幕 · 家庭树开花了</span></span><span class="idx-prog"><span class="idx-count" data-prog="2">0/14</span><span class="idx-status st-todo" data-status="2">可进</span></span></button>
-        <button class="idx-row" data-unit="3"><span class="idx-main"><span class="idx-name">Unit 3 · 校园参观日</span><span class="idx-acts">第一幕 · 藏宝图大冒险 ／ 第二幕 · 周一升旗与一封邮件</span></span><span class="idx-prog"><span class="idx-count" data-prog="3">0/14</span><span class="idx-status st-todo" data-status="3">可进</span></span></button>
-        <button class="idx-row" data-unit="4"><span class="idx-main"><span class="idx-name">Unit 4 · 科目嘉年华</span><span class="idx-acts">第一幕 · 科目嘉年华 ／ 第二幕 · 将来想做什么</span></span><span class="idx-prog"><span class="idx-count" data-prog="4">0/14</span><span class="idx-status st-todo" data-status="4">可进</span></span></button>
-        <button class="idx-row" data-unit="5"><span class="idx-main"><span class="idx-name">Unit 5 · 社团招新日</span><span class="idx-acts">第一幕 · 社团招新日 ／ 第二幕 · 创办自己的社团</span></span><span class="idx-prog"><span class="idx-count" data-prog="5">0/14</span><span class="idx-status st-todo" data-status="5">可进</span></span></button>
-        <button class="idx-row" data-unit="6"><span class="idx-main"><span class="idx-name">Unit 6 · 作息卡一天</span><span class="idx-acts">第一幕 · 彼得的一天 ／ 第二幕 · 放学之后</span></span><span class="idx-prog"><span class="idx-count" data-prog="6">0/14</span><span class="idx-status st-todo" data-status="6">可进</span></span></button>
-        <button class="idx-row" data-unit="7"><span class="idx-main"><span class="idx-name">Unit 7 · 生日派对</span><span class="idx-acts">第一幕 · 惊喜派对 ／ 第二幕 · 有意义的生日</span></span><span class="idx-prog"><span class="idx-count" data-prog="7">0/14</span><span class="idx-status st-todo" data-status="7">可进</span></span></button>
+        <div class="chapter-ttl">目录 · CONTENTS</div>
+        <button class="idx-row" data-unit="1"><span class="idx-main"><span class="idx-name">Unit 1 · 开学第一天</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="1">0/13</span><span class="idx-dot st-todo" data-status="1"></span></span></button>
+        <button class="idx-row" data-unit="2"><span class="idx-main"><span class="idx-name">Unit 2 · 家庭照片日</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="2">0/14</span><span class="idx-dot st-todo" data-status="2"></span></span></button>
+        <button class="idx-row" data-unit="3"><span class="idx-main"><span class="idx-name">Unit 3 · 校园参观日</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="3">0/14</span><span class="idx-dot st-todo" data-status="3"></span></span></button>
+        <button class="idx-row" data-unit="4"><span class="idx-main"><span class="idx-name">Unit 4 · 科目嘉年华</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="4">0/14</span><span class="idx-dot st-todo" data-status="4"></span></span></button>
+        <button class="idx-row" data-unit="5"><span class="idx-main"><span class="idx-name">Unit 5 · 社团招新日</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="5">0/14</span><span class="idx-dot st-todo" data-status="5"></span></span></button>
+        <button class="idx-row" data-unit="6"><span class="idx-main"><span class="idx-name">Unit 6 · 作息卡一天</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="6">0/14</span><span class="idx-dot st-todo" data-status="6"></span></span></button>
+        <button class="idx-row" data-unit="7"><span class="idx-main"><span class="idx-name">Unit 7 · 生日派对</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="7">0/14</span><span class="idx-dot st-todo" data-status="7"></span></span></button>
       </div>
       </div>
       <button class="big" id="startBtn" disabled>加载中…</button>
@@ -907,8 +914,8 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v32"; /* v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
-const BOOK_TITLE = "📖 少儿英语 · 课文大冒险"; /* v26：书本主页——顶栏在主页只显示书名 */
+const BUILD_VERSION = "v33"; /* v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
    是动态拼接的，单独走正则取名字填进中文句。句型骨架按回合 key 查 ZH_FRAME；游戏词按英文查 WORD_ZH。 */
@@ -3662,7 +3669,7 @@ async function startLoading() {
   if (gate.ok) {
     btn.disabled = false;
     btn.textContent = "开始上课";
-    $("loadTxt").textContent = phase1.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+    $("loadTxt").textContent = phase1.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点一个单元开始上课！";
   } else {
     btn.disabled = true;
     btn.textContent = "第一课还没装好";
@@ -3743,7 +3750,7 @@ $("loadRetryBtn").onclick = async () => {
     const btn = $("startBtn");
     btn.disabled = false;
     btn.textContent = "开始上课";
-    $("loadTxt").textContent = phase1.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+    $("loadTxt").textContent = phase1.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点一个单元开始上课！";
   } else {
     $("loadTxt").textContent = "⚠️ 第一课的动画/配音还没下好（" + gate.missing.join("、") + "），再点一次「重新装这几个」。";
   }
@@ -3812,7 +3819,7 @@ async function healFailed() {
       await createPhaseAudios(ACT1_AUDIO);
       phaseRender(phase1);
       if (assetsReady && !phase1.failed().length && !$("startVeil").classList.contains("hidden"))
-        $("loadTxt").textContent = "网络回来啦，装好啦，点「开始上课」！";
+        $("loadTxt").textContent = "网络回来啦，装好啦，点一个单元开始上课！";
       /* 第十轮：断网恢复后重过开课门——第一回合媒体齐了才放行 */
       if (!assetsReady && !$("startVeil").classList.contains("hidden")) {
         const gate = await ensureFirstRoundMedia();
@@ -3821,7 +3828,7 @@ async function healFailed() {
           const btn = $("startBtn");
           btn.disabled = false;
           btn.textContent = "开始上课";
-          $("loadTxt").textContent = "网络回来啦，第一课装好啦，点「开始上课」！";
+          $("loadTxt").textContent = "网络回来啦，第一课装好啦，点一个单元开始上课！";
         }
       }
     }
@@ -8452,16 +8459,15 @@ function unitDoneCount(u) {
 function renderIndex() {
   COURSE_INDEX.forEach(it => {
     const done = unitDoneCount(it.u);
-    const cnt = document.querySelector('[data-prog="' + it.u + '"]');
-    const st = document.querySelector('[data-status="' + it.u + '"]');
-    if (cnt) cnt.textContent = done + "/" + it.total;
-    if (st) {
-      const s = done >= it.total ? "已学完" : done > 0 ? "进行中" : "可进";
-      st.textContent = s;
-      st.className = "idx-status " + (done >= it.total ? "st-done" : done > 0 ? "st-doing" : "st-todo");
-    }
     const row = document.querySelector('.idx-row[data-unit="' + it.u + '"]');
-    if (row) row.classList.toggle("sel", currentUnit === it.u);
+    if (!row) return;
+    const cnt = row.querySelector('[data-prog="' + it.u + '"]');
+    const st = row.querySelector('[data-status="' + it.u + '"]');
+    const bar = row.querySelector('.idx-bar i');
+    if (cnt) cnt.textContent = done + "/" + it.total;
+    if (st) st.className = "idx-dot " + (done >= it.total ? "st-done" : done > 0 ? "st-doing" : "st-todo");
+    if (bar) bar.style.width = Math.round(done / it.total * 100) + "%";
+    row.classList.toggle("sel", currentUnit === it.u);
   });
 }
 function selectChapter(u) {
@@ -8606,8 +8612,25 @@ function selectChapter(u) {
   try { refreshInfoCards(); } catch (e) {}
   renderIndex(); /* v25b：切单元时同步课程索引进度／状态／选中行 */
 }
-/* v28：目录行点下直接切单元，不加任何过场动画 */
-document.querySelectorAll(".idx-row").forEach(r => { r.onclick = () => { selectChapter(+r.dataset.unit); }; });
+/* v33：目录行点下直接进课（主页没有开始按钮了）：先切单元，课已装好立刻开课；还在装就等装好自动开（每 300ms 看一次开始按钮是否可用，最多等 60 秒；中途切了别的单元就跟新单元走）。开始按钮仍留在 DOM 里（开课加载读写它），只在视觉上隐藏。 */
+let pendingStartUnit = 0, pendingStartTimer = null;
+function tryStartPending() {
+  if (!pendingStartUnit) return;
+  if (currentUnit !== pendingStartUnit) { pendingStartUnit = 0; return; } /* 已切别的单元：跟新单元走 */
+  const btn = $("startBtn");
+  if (btn && !btn.disabled && !$("startVeil").classList.contains("hidden")) { pendingStartUnit = 0; btn.click(); }
+}
+document.querySelectorAll(".idx-row").forEach(r => { r.onclick = () => {
+  selectChapter(+r.dataset.unit);
+  pendingStartUnit = +r.dataset.unit;
+  if (pendingStartTimer) clearInterval(pendingStartTimer);
+  tryStartPending();
+  if (pendingStartUnit) pendingStartTimer = setInterval(() => {
+    tryStartPending();
+    if (!pendingStartUnit) { clearInterval(pendingStartTimer); pendingStartTimer = null; }
+  }, 300);
+  setTimeout(() => { if (pendingStartUnit === +r.dataset.unit) pendingStartUnit = 0; }, 60000);
+}; });
 renderIndex(); /* v25b：开机首绘索引（selectChapter 在 6133 行也会再调一次） */
 
 /* Unit 2 加载门与后台装载（仿 ensureFirstRoundMedia / startLoading） */
@@ -8634,7 +8657,7 @@ function enableU2Start(gate) {
   const btn = $("startBtn");
   btn.disabled = false;
   btn.textContent = "开始上课 · Unit 2";
-  $("loadTxt").textContent = phase3.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+  $("loadTxt").textContent = phase3.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点一个单元开始上课！";
 }
 async function startU2Loading() {
   if (u2LoadingStarted) return;
@@ -8956,7 +8979,7 @@ function enableU3Start(gate) {
   const btn = $("startBtn");
   btn.disabled = false;
   btn.textContent = "开始上课 · Unit 3";
-  $("loadTxt").textContent = phase5.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+  $("loadTxt").textContent = phase5.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点一个单元开始上课！";
 }
 async function startU3Loading() {
   if (u3LoadingStarted) return;
@@ -9271,7 +9294,7 @@ function enableU4Start(gate) {
   const btn = $("startBtn");
   btn.disabled = false;
   btn.textContent = "开始上课 · Unit 4";
-  $("loadTxt").textContent = phase7.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+  $("loadTxt").textContent = phase7.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点一个单元开始上课！";
 }
 async function startU4Loading() {
   if (u4LoadingStarted) return;
@@ -9582,7 +9605,7 @@ function enableU5Start(gate) {
   const btn = $("startBtn");
   btn.disabled = false;
   btn.textContent = "开始上课 · Unit 5";
-  $("loadTxt").textContent = phase9.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+  $("loadTxt").textContent = phase9.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点一个单元开始上课！";
 }
 async function startU5Loading() {
   if (u5LoadingStarted) return;
@@ -9892,7 +9915,7 @@ function enableU6Start(gate) {
   const btn = $("startBtn");
   btn.disabled = false;
   btn.textContent = "开始上课 · Unit 6";
-  $("loadTxt").textContent = phase11.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+  $("loadTxt").textContent = phase11.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点一个单元开始上课！";
 }
 async function startU6Loading() {
   if (u6LoadingStarted) return;
@@ -10188,7 +10211,7 @@ function enableU7Start(gate) {
   const btn = $("startBtn");
   btn.disabled = false;
   btn.textContent = "开始上课 · Unit 7";
-  $("loadTxt").textContent = phase13.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点「开始上课」！";
+  $("loadTxt").textContent = phase13.failed().length ? "大部分装好啦，可以先开始上课！" : "装好啦，点一个单元开始上课！";
 }
 async function startU7Loading() {
   if (u7LoadingStarted) return;
