@@ -456,6 +456,24 @@
   .menu-set { width:86%; max-width:320px; margin:6px auto; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.08); color:#fff; font-size:14px; text-align:left; }
   .menu-set .volrow { display:flex; align-items:center; gap:8px; }
   .menu-set input[type=range] { flex:1; }
+  /* v39：二级菜单改版——分组＋双列小卡片（只改 #menuMain 内排版；各按钮 id 与点击逻辑一字不动；测验/各面板沿用上方全局样式） */
+  #menuMain .menu-ttl { font-size:20px; margin-bottom:2px; }
+  #menuMain .menu-sub { font-size:12px; margin-bottom:14px; }
+  #menuMain .menu-tools { display:flex; justify-content:flex-end; gap:8px; width:92%; max-width:340px; margin:0 auto 8px; }
+  #menuMain .menu-tool { width:36px; height:36px; padding:0; border-radius:10px; border:1.5px solid rgba(255,255,255,.35); background:rgba(255,255,255,.08); color:#fff; font-size:18px; line-height:1; cursor:pointer; font-family:inherit; }
+  #menuMain .menu-tool:active { background:rgba(255,255,255,.2); }
+  #menuMain .menu-group { width:92%; max-width:340px; margin:0 auto 12px; text-align:left; }
+  #menuMain .menu-group-ttl { font-size:13px; font-weight:800; letter-spacing:1px; margin:0 2px 6px; }
+  #menuMain .menu-group-g { color:#8be0a4; }
+  #menuMain .menu-group-o { color:#ffb74d; }
+  #menuMain .menu-group-b { color:#8fbcff; }
+  #menuMain .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #menuMain .menu-card { display:flex; align-items:center; justify-content:center; gap:6px; padding:7px 8px; border-radius:10px; border:1.5px solid; background:rgba(255,255,255,.06); color:#fff; font-size:15px; font-weight:800; line-height:1.25; cursor:pointer; font-family:inherit; }
+  #menuMain .menu-card:active { background:rgba(255,255,255,.18); }
+  #menuMain .menu-card.g { border-color:#57c785; }
+  #menuMain .menu-card.o { border-color:#ff9f2e; }
+  #menuMain .menu-card.b { border-color:#5b9dff; }
+  #menuMain .menu-back { margin-top:2px; }
   #menuUnitsHost { width:92%; max-width:340px; margin:0 auto; }
   /* v34：单元测验 */
   .quiz-q { font-size:19px; font-weight:800; line-height:1.5; margin:10px 0 14px; max-width:340px; }
@@ -732,18 +750,35 @@
 
     <div class="veil hidden" id="menuVeil">
       <div id="menuMain">
+        <div class="menu-tools">
+          <button class="menu-tool" id="menuSettingsBtn" aria-label="设置">⚙️</button>
+          <button class="menu-tool" id="menuBookBtn2" aria-label="贴纸册">📖</button>
+          <button class="menu-tool" id="menuReportBtn2" aria-label="家长报告">👨‍👩‍👧</button>
+        </div>
         <div class="menu-ttl">开始学习</div>
         <div class="menu-sub">想怎么学，你说了算</div>
-        <button class="menu-btn" id="menuUnitsBtn">📚 单元选择<small>7 个单元，自由选，点单元直接进课</small></button>
-        <button class="menu-btn" id="menuGameBtn">🎮 听力抢答<small>听单词抢卡片，每局 60 秒</small></button>
-        <button class="menu-btn" id="menuQuizBtn">📝 单元测验<small>模拟考试，10 道题，答完出分</small></button>
-        <button class="menu-btn" id="menuGrammarBtn">🔤 语法闯关<small>每单元 10 道题，只考本单元的语法点</small></button>
-        <button class="menu-btn" id="menuReadingBtn">📖 阅读理解<small>每单元 1 篇短文 + 4 道题</small></button>
-        <button class="menu-btn" id="menuWritingBtn">✍️ 写作仿写<small>每单元 1 题，写 2–3 句</small></button>
-        <button class="menu-btn" id="menuShadowBtn">🎤 跟读打分<small>每单元 3 句，读出来打分</small></button>
-        <button class="menu-btn" id="menuSettingsBtn">⚙️ 设置<small>课程音量、中文释义</small></button>
-        <button class="menu-btn" id="menuBookBtn2">📖 贴纸册<small>贴纸、封印本都在这里</small></button>
-        <button class="menu-btn" id="menuReportBtn2">👨‍👩‍👧 家长报告<small>开口任务、测验成绩都在这里</small></button>
+        <div class="menu-group">
+          <div class="menu-group-ttl menu-group-g">📗 学课文</div>
+          <div class="menu-grid">
+            <button class="menu-card g" id="menuUnitsBtn"><span>📚</span>单元选择</button>
+          </div>
+        </div>
+        <div class="menu-group">
+          <div class="menu-group-ttl menu-group-o">🎮 玩游戏</div>
+          <div class="menu-grid">
+            <button class="menu-card o" id="menuGameBtn"><span>🎮</span>听力抢答</button>
+          </div>
+        </div>
+        <div class="menu-group">
+          <div class="menu-group-ttl menu-group-b">📝 提成绩</div>
+          <div class="menu-grid">
+            <button class="menu-card b" id="menuQuizBtn"><span>📝</span>单元测验</button>
+            <button class="menu-card b" id="menuGrammarBtn"><span>🔤</span>语法闯关</button>
+            <button class="menu-card b" id="menuReadingBtn"><span>📖</span>阅读理解</button>
+            <button class="menu-card b" id="menuWritingBtn"><span>✍️</span>写作仿写</button>
+            <button class="menu-card b" id="menuShadowBtn"><span>🎤</span>跟读打分</button>
+          </div>
+        </div>
         <button class="menu-back" id="menuBackBtn">← 回封面</button>
       </div>
       <div id="menuUnitsPanel" class="hidden">
@@ -1055,7 +1090,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v38"; /* v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BUILD_VERSION = "v39"; /* v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
 const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
