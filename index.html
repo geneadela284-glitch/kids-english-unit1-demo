@@ -456,24 +456,41 @@
   .menu-set { width:86%; max-width:320px; margin:6px auto; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.08); color:#fff; font-size:14px; text-align:left; }
   .menu-set .volrow { display:flex; align-items:center; gap:8px; }
   .menu-set input[type=range] { flex:1; }
-  /* v39：二级菜单改版——分组＋双列小卡片（只改 #menuMain 内排版；各按钮 id 与点击逻辑一字不动；测验/各面板沿用上方全局样式） */
-  #menuMain .menu-ttl { font-size:20px; margin-bottom:2px; }
-  #menuMain .menu-sub { font-size:12px; margin-bottom:14px; }
-  #menuMain .menu-tools { display:flex; justify-content:flex-end; gap:8px; width:92%; max-width:340px; margin:0 auto 8px; }
-  #menuMain .menu-tool { width:36px; height:36px; padding:0; border-radius:10px; border:1.5px solid rgba(255,255,255,.35); background:rgba(255,255,255,.08); color:#fff; font-size:18px; line-height:1; cursor:pointer; font-family:inherit; }
-  #menuMain .menu-tool:active { background:rgba(255,255,255,.2); }
-  #menuMain .menu-group { width:92%; max-width:340px; margin:0 auto 12px; text-align:left; }
-  #menuMain .menu-group-ttl { font-size:13px; font-weight:800; letter-spacing:1px; margin:0 2px 6px; }
-  #menuMain .menu-group-g { color:#8be0a4; }
-  #menuMain .menu-group-o { color:#ffb74d; }
-  #menuMain .menu-group-b { color:#8fbcff; }
-  #menuMain .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  #menuMain .menu-card { display:flex; align-items:center; justify-content:center; gap:6px; padding:7px 8px; border-radius:10px; border:1.5px solid; background:rgba(255,255,255,.06); color:#fff; font-size:15px; font-weight:800; line-height:1.25; cursor:pointer; font-family:inherit; }
-  #menuMain .menu-card:active { background:rgba(255,255,255,.18); }
-  #menuMain .menu-card.g { border-color:#57c785; }
-  #menuMain .menu-card.o { border-color:#ff9f2e; }
-  #menuMain .menu-card.b { border-color:#5b9dff; }
-  #menuMain .menu-back { margin-top:2px; }
+  /* v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条＋Mimi 吉祥物（只改 #menuMain 内视觉；各按钮 id 与点击逻辑一字不动；封面与课内样式不动；各面板沿用上方全局样式） */
+  #menuMain { display:flex; flex-direction:column; align-items:center; background:#fff6e5; background-image:radial-gradient(rgba(255,183,77,.16) 1.2px, transparent 1.4px); background-size:22px 22px; color:#4a3220; border-radius:26px 26px 0 0; margin:-52px 0 0; padding:10px 0 10px; min-height:100vh; min-height:100dvh; box-sizing:border-box; }
+  #menuMain .menu-wave { display:block; width:100%; height:16px; flex:none; margin-bottom:2px; }
+  #menuMain .menu-ttl { font-size:28px; font-weight:900; color:#3a2410; margin-bottom:2px; text-shadow:none; }
+  #menuMain .menu-sub { font-size:13px; color:#9a7b52; margin-bottom:12px; }
+  #menuMain .menu-tools { display:flex; justify-content:flex-end; gap:10px; width:92%; max-width:340px; margin:0 auto 8px; }
+  #menuMain .menu-tool { width:36px; height:36px; padding:0; border-radius:50%; border:none; background:#fff; color:#4a3220; font-size:19px; line-height:1; cursor:pointer; font-family:inherit; box-shadow:0 2px 8px rgba(120,72,20,.18); }
+  #menuMain .menu-tool:active { background:#ffefd6; transform:scale(.94); }
+  #menuMain .menu-group { width:92%; max-width:340px; margin:0 auto 10px; text-align:left; }
+  #menuMain .menu-group-ttl { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; letter-spacing:1px; color:#7a5c38; margin:0 2px 8px; }
+  #menuMain .menu-group-ttl::before { content:""; width:10px; height:10px; border-radius:50%; flex:none; }
+  #menuMain .menu-group-g::before { background:#3aa864; }
+  #menuMain .menu-group-o::before { background:#ff8f1f; }
+  #menuMain .menu-group-b::before { background:#3f8cff; }
+  #menuMain .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #menuMain .menu-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 8px 6px; min-height:68px; border-radius:18px; border:none; color:#2c2417; font-size:16px; font-weight:900; line-height:1.3; cursor:pointer; font-family:inherit; box-shadow:0 3px 10px rgba(120,72,20,.16); }
+  #menuMain .menu-card span:first-child { font-size:30px; line-height:1; }
+  #menuMain .menu-card:active { transform:scale(.96); filter:brightness(.96); }
+  #menuMain .menu-card.g { background:#c2ecd0; color:#14532d; }
+  #menuMain .menu-card.o { background:#ffe1b8; color:#7c3f00; }
+  #menuMain .menu-card.b { background:#cfe6ff; color:#173f6e; }
+  #menuMain .menu-grid .menu-card:only-child { grid-column:span 2; }
+  #menuMain .menu-continue { width:92%; max-width:340px; margin:2px auto 10px; background:#fff; border-radius:18px; box-shadow:0 3px 10px rgba(120,72,20,.16); padding:10px 14px 12px; display:flex; align-items:center; gap:12px; text-align:left; box-sizing:border-box; }
+  #menuMain .menu-continue-txt { flex:1; min-width:0; }
+  #menuMain .menu-continue-ttl { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; font-weight:800; color:#e07b00; letter-spacing:1px; }
+  #menuMain .menu-continue-count { font-size:12px; font-weight:900; color:#b07818; letter-spacing:0; }
+  #menuMain .menu-continue-unit { font-size:15px; font-weight:900; color:#3a2410; margin:2px 0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #menuMain .menu-continue-bar { height:8px; border-radius:99px; background:#f3e3c8; overflow:hidden; }
+  #menuMain .menu-continue-bar i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#ffb52e,#ff8f1f); border-radius:99px; }
+  #menuMain .menu-continue-go { flex:none; border:none; background:#ffb52e; color:#5c3a00; font-size:15px; font-weight:900; font-family:inherit; padding:10px 16px; border-radius:999px; cursor:pointer; box-shadow:0 3px 0 #d18f12; }
+  #menuMain .menu-continue-go:active { transform:translateY(2px); box-shadow:0 1px 0 #d18f12; }
+  #menuMain .menu-mascot { width:92%; max-width:340px; margin:auto auto 0; display:flex; align-items:flex-end; justify-content:flex-end; gap:8px; }
+  #menuMain .menu-mascot span { font-size:12px; font-weight:800; color:#9a7b52; padding-bottom:12px; }
+  #menuMain .menu-mascot img { width:52px; height:auto; border-radius:18px; display:block; box-shadow:0 4px 12px rgba(120,72,20,.2); }
+  #menuMain .menu-back { margin-top:8px; color:#b07818; }
   #menuUnitsHost { width:92%; max-width:340px; margin:0 auto; }
   /* v34：单元测验 */
   .quiz-q { font-size:19px; font-weight:800; line-height:1.5; margin:10px 0 14px; max-width:340px; }
@@ -750,6 +767,7 @@
 
     <div class="veil hidden" id="menuVeil">
       <div id="menuMain">
+        <svg class="menu-wave" viewBox="0 0 390 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q12 0 24 8 T48 8 T72 8 T96 8 T120 8 T144 8 T168 8 T192 8 T216 8 T240 8 T264 8 T288 8 T312 8 T336 8 T360 8 T384 8 L390 8 V24 H0 Z" fill="#9fe6bb" opacity=".7"/><path d="M0 14 Q12 6 24 14 T48 14 T72 14 T96 14 T120 14 T144 14 T168 14 T192 14 T216 14 T240 14 T264 14 T288 14 T312 14 T336 14 T360 14 T384 14 L390 14 V24 H0 Z" fill="#7fb8ff" opacity=".55"/><path d="M0 20 Q12 12 24 20 T48 20 T72 20 T96 20 T120 20 T144 20 T168 20 T192 20 T216 20 T240 20 T264 20 T288 20 T312 20 T336 20 T360 20 T384 20 L390 20 V24 H0 Z" fill="#ffb52e" opacity=".8"/></svg>
         <div class="menu-tools">
           <button class="menu-tool" id="menuSettingsBtn" aria-label="设置">⚙️</button>
           <button class="menu-tool" id="menuBookBtn2" aria-label="贴纸册">📖</button>
@@ -758,19 +776,19 @@
         <div class="menu-ttl">开始学习</div>
         <div class="menu-sub">想怎么学，你说了算</div>
         <div class="menu-group">
-          <div class="menu-group-ttl menu-group-g">📗 学课文</div>
+          <div class="menu-group-ttl menu-group-g">学课文</div>
           <div class="menu-grid">
             <button class="menu-card g" id="menuUnitsBtn"><span>📚</span>单元选择</button>
           </div>
         </div>
         <div class="menu-group">
-          <div class="menu-group-ttl menu-group-o">🎮 玩游戏</div>
+          <div class="menu-group-ttl menu-group-o">玩游戏</div>
           <div class="menu-grid">
             <button class="menu-card o" id="menuGameBtn"><span>🎮</span>听力抢答</button>
           </div>
         </div>
         <div class="menu-group">
-          <div class="menu-group-ttl menu-group-b">📝 提成绩</div>
+          <div class="menu-group-ttl menu-group-b">提成绩</div>
           <div class="menu-grid">
             <button class="menu-card b" id="menuQuizBtn"><span>📝</span>单元测验</button>
             <button class="menu-card b" id="menuGrammarBtn"><span>🔤</span>语法闯关</button>
@@ -779,6 +797,15 @@
             <button class="menu-card b" id="menuShadowBtn"><span>🎤</span>跟读打分</button>
           </div>
         </div>
+        <div class="menu-continue">
+          <div class="menu-continue-txt">
+            <div class="menu-continue-ttl">📖 今天接着学<span class="menu-continue-count" id="menuContinueProg">0/13</span></div>
+            <div class="menu-continue-unit" id="menuContinueUnit">Unit 1 · 开学第一天</div>
+            <div class="menu-continue-bar"><i id="menuContinueFill"></i></div>
+          </div>
+          <button class="menu-continue-go" id="menuContinueBtn">继续 ▶</button>
+        </div>
+        <div class="menu-mascot"><span>Mimi 老师陪你一起学！</span><img src="mimi-mascot.webp" alt="Mimi 老师" onerror="this.parentElement.style.display='none'"></div>
         <button class="menu-back" id="menuBackBtn">← 回封面</button>
       </div>
       <div id="menuUnitsPanel" class="hidden">
@@ -1090,7 +1117,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v39"; /* v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BUILD_VERSION = "v40"; /* v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
 const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -8855,6 +8882,7 @@ renderIndex(); /* v25b：开机首绘索引（selectChapter 在 6133 行也会�
    单元测验（新功能，见下）。设置与贴纸册收进二级菜单；封面角落只留贴纸册。 */
 function showMenuPanel34(id) {
   ["menuMain", "menuUnitsPanel", "menuGamePanel", "menuQuizPanel", "menuGrammarPanel", "menuReadingPanel", "menuWritingPanel", "menuShadowPanel", "menuSettingsPanel"].forEach(function (p) { $(p).classList.toggle("hidden", p !== id); });
+  if (id === "menuMain") { try { refreshContinue40(); } catch (e) {} } /* v40：回主菜单时刷新今天接着学 */
 }
 function showMenu34() {
   $("startVeil").classList.remove("hidden");
@@ -8882,6 +8910,30 @@ $("menuSettingsBtn").onclick = function () { syncMenuSettings34(); showMenuPanel
 $("menuBookBtn2").onclick = function () { $("bookBtn").click(); };
 $("menuReportBtn2").onclick = function () { openReport(); };
 $("homeBookBtn").onclick = function () { $("bookBtn").click(); };
+/* v40：今天接着学——读共用存档找最该继续的单元（先找学了一半的，再找没开的；
+   全学完就回最后一单元重温）；点“继续”直接点对应目录行，复用原 tryStartPending
+   进课逻辑，不另写进课。每次回到二级菜单主面都刷新一次。 */
+function continueUnit40() {
+  var pick = null;
+  COURSE_INDEX.forEach(function (it) { var d = unitDoneCount(it.u); if (pick === null && d > 0 && d < it.total) pick = it; });
+  if (!pick) COURSE_INDEX.forEach(function (it) { if (!pick && unitDoneCount(it.u) === 0) pick = it; });
+  if (!pick) pick = COURSE_INDEX[COURSE_INDEX.length - 1];
+  return pick;
+}
+function refreshContinue40() {
+  var it = continueUnit40();
+  var done = unitDoneCount(it.u);
+  var uEl = $("menuContinueUnit"), fEl = $("menuContinueFill"), pEl = $("menuContinueProg");
+  if (uEl) uEl.textContent = it.name;
+  if (fEl) fEl.style.width = Math.round(done / it.total * 100) + "%";
+  if (pEl) pEl.textContent = done >= it.total ? "已学完 ✓" : done + "/" + it.total;
+}
+$("menuContinueBtn").onclick = function () {
+  var it = continueUnit40();
+  var row = document.querySelector('.idx-row[data-unit="' + it.u + '"]');
+  if (row) row.click();
+};
+try { refreshContinue40(); } catch (e) {}
 /* 单元目录搬进二级菜单（只搬节点，行上的点按与进度逻辑一字不动） */
 (function () { const host = $("menuUnitsHost"); if (host && $("chapterPick")) host.appendChild($("chapterPick")); })();
 /* 听力抢答 / 单元测验的选单元行 */
