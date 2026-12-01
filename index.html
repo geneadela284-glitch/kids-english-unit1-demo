@@ -443,7 +443,7 @@
   #homeCorner button { width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,.75); background:rgba(13,26,21,.55); color:#fff; font-size:19px; cursor:pointer; }
   /* v34：二级菜单（开始学习 → 三项）与单元测验，共用 .veil 底 */
   #menuVeil, #quizVeil { background:linear-gradient(#14231c, #0d1a15); justify-content:flex-start; padding-top:52px; }
-  #menuMain, #menuUnitsPanel, #menuGamePanel, #menuQuizPanel, #menuSettingsPanel { width:100%; }
+  #menuMain, #menuUnitsPanel, #menuGamePanel, #menuQuizPanel, #menuGrammarPanel, #menuReadingPanel, #menuWritingPanel, #menuShadowPanel, #menuSettingsPanel { width:100%; }
   .menu-ttl { font-size:24px; font-weight:900; margin-bottom:4px; text-shadow:0 2px 8px rgba(0,0,0,.5); }
   .menu-sub { font-size:13px; color:#e8e2cd; margin-bottom:18px; }
   .menu-btn { display:block; width:86%; max-width:320px; margin:0 auto 12px; padding:15px 20px; border-radius:16px; border:2px solid #ffd77a; background:rgba(255,255,255,.08); color:#fff; font-size:18px; font-weight:800; cursor:pointer; text-align:left; font-family:inherit; }
@@ -452,7 +452,7 @@
   .menu-back { margin-top:10px; background:none; border:none; color:#ffe9b0; font-size:14px; cursor:pointer; text-decoration:underline; font-family:inherit; }
   .menu-pick { width:92%; max-width:340px; margin:0 auto; text-align:left; }
   .menu-pick-row { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; padding:12px 14px; margin-bottom:8px; border-radius:12px; border:1.5px solid rgba(255,255,255,.35); background:rgba(255,255,255,.07); color:#fff; font-size:15px; font-weight:700; cursor:pointer; text-align:left; font-family:inherit; }
-  .menu-pick-row span:last-child { font-size:12px; color:#ffe9b0; font-weight:400; flex:none; }
+  .menu-pick-row > span:last-child { font-size:12px; color:#ffe9b0; font-weight:400; flex:none; }
   .menu-set { width:86%; max-width:320px; margin:6px auto; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.08); color:#fff; font-size:14px; text-align:left; }
   .menu-set .volrow { display:flex; align-items:center; gap:8px; }
   .menu-set input[type=range] { flex:1; }
@@ -517,6 +517,92 @@
   .shadow-sent .w-miss { color:#ff9d94; text-decoration:underline; }
   .shadow-heard { font-size:13px; color:#e8e2cd; margin-top:10px; line-height:1.6; text-align:left; } /* v38：听到的转写 */
   .shadow-score { font-size:34px; font-weight:900; color:#ffd77a; margin:8px 0 2px; }
+  /* v46：五项提分模块内部页＋七个选单元页，统一 v40 暖米绘本风（只改 #quizVeil 内与选单元面板；课内、存档、游戏、音量、v40 菜单视觉不动） */
+  #quizVeil { position:fixed; background:#fff6e5; background-image:radial-gradient(rgba(255,183,77,.16) 1.2px, transparent 1.4px); background-size:22px 22px; color:#4a3220; padding-top:20px; }
+  #quizVeil .menu-ttl { color:#3a2410; text-shadow:none; font-size:26px; }
+  #quizVeil .menu-sub { color:#9a7b52; margin-bottom:8px; }
+  .quiz-head { width:92%; max-width:340px; margin:0 auto; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; text-align:left; }
+  .quiz-head .menu-ttl { margin-bottom:2px; }
+  .quiz-head .menu-sub { margin-bottom:0; }
+  .quiz-exit { flex:none; width:36px; height:36px; border-radius:50%; border:none; background:#fff; color:#7a5c38; font-size:17px; font-weight:900; line-height:1; cursor:pointer; font-family:inherit; box-shadow:0 2px 8px rgba(120,72,20,.18); margin-top:2px; }
+  .quiz-exit:active { transform:scale(.94); }
+  .quiz-progress { width:92%; max-width:340px; height:8px; border-radius:99px; background:#f3e3c8; overflow:hidden; margin:10px auto 4px; }
+  .quiz-progress i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#ffb52e,#ff8f1f); border-radius:99px; transition:width .3s; }
+  .quiz-q { background:#fff; border-radius:18px; box-shadow:0 3px 10px rgba(120,72,20,.16); color:#3a2410; font-size:20px; padding:18px 16px; width:92%; max-width:340px; margin:12px auto 14px; box-sizing:border-box; }
+  .quiz-q .zh-line { color:#9a7b52; }
+  .quiz-listen-wrap { margin-bottom:14px; text-align:center; }
+  #quizListenBtn:not(.hidden) { display:inline-flex; align-items:center; justify-content:center; width:84px; height:84px; border-radius:50%; font-size:38px; padding:0; background:#ffb52e; color:#5c3a00; box-shadow:0 4px 0 #d18f12; }
+  #quizListenBtn:not(.hidden):active { transform:translateY(3px); box-shadow:0 1px 0 #d18f12; }
+  .quiz-opt { display:flex; align-items:center; gap:10px; background:#fff; border:2px solid #f0dfc0; color:#3a2410; font-size:17px; line-height:1.4; padding:14px 16px; border-radius:16px; box-shadow:0 2px 6px rgba(120,72,20,.10); }
+  .quiz-opt[data-letter]::before { content:attr(data-letter); flex:none; width:28px; height:28px; border-radius:50%; background:#f3e3c8; color:#7a5c38; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .quiz-opt.right { border-color:#3aa864; background:#d9f7e3; color:#14532d; }
+  .quiz-opt.right[data-letter]::before { background:#3aa864; color:#fff; }
+  .quiz-opt.right::after { content:"✓"; margin-left:auto; font-weight:900; color:#1e7a44; }
+  .quiz-opt.wrong { border-color:#e05252; background:#ffe0dd; color:#7a1f1f; }
+  .quiz-opt.wrong[data-letter]::before { background:#e05252; color:#fff; }
+  .quiz-opt.wrong::after { content:"✗"; margin-left:auto; font-weight:900; color:#b3261e; }
+  .quiz-opt:disabled { opacity:1; }
+  .quiz-opt:disabled:not(.right):not(.wrong) { opacity:.55; }
+  #quizNextBtn:not(.hidden) { display:block; width:86%; max-width:320px; margin:8px auto 0; background:#ffb52e; color:#5c3a00; box-shadow:0 3px 0 #d18f12; font-size:17px; padding:14px; }
+  #quizNextBtn:not(.hidden):active { transform:translateY(2px); box-shadow:0 1px 0 #d18f12; }
+  .quiz-explain { background:#fff3c4; color:#5c3a00; border-radius:12px; padding:12px 14px; margin-top:12px; text-align:left; font-size:15px; line-height:1.6; }
+  .quiz-explain .qe-ttl { font-weight:900; font-size:15px; margin-bottom:2px; }
+  .quiz-explain.qe-ok { background:#e7f7ec; color:#14532d; }
+  .quiz-explain.qe-next { background:#eaf3ff; color:#173f6e; }
+  #quizResult .menu-ttl { color:#3a2410; text-shadow:none; }
+  #quizResult .menu-sub { color:#9a7b52; }
+  .quiz-score { width:128px; height:128px; border-radius:50%; background:#ffb52e; color:#5c3a00; display:flex; align-items:center; justify-content:center; font-size:42px; margin:12px auto; box-shadow:0 4px 0 #d18f12, 0 8px 20px rgba(120,72,20,.25); }
+  .quiz-review { background:#fff; border-radius:18px; box-shadow:0 3px 10px rgba(120,72,20,.16); color:#3a2410; padding:14px 16px; font-size:14px; }
+  .quiz-review > div { margin-bottom:8px; }
+  .quiz-review > div:last-child { margin-bottom:0; }
+  .quiz-review .qr-wrong { color:#b3261e; font-weight:800; }
+  .quiz-review .qr-ok { color:#14532d; font-weight:800; }
+  .quiz-review .quiz-explain { margin-top:10px; }
+  #quizRetryBtn { width:86%; max-width:320px; margin:14px auto 0; display:block; background:#ffb52e; color:#5c3a00; box-shadow:0 3px 0 #d18f12; font-size:17px; padding:14px; }
+  #quizResult .menu-back { display:block; width:86%; max-width:320px; margin:10px auto 0; padding:12px; border-radius:999px; background:#fff; color:#7a5c38; font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 2px 8px rgba(120,72,20,.18); }
+  .reading-passage { background:transparent; max-height:none; overflow-y:visible; color:#3a2410; font-size:16px; line-height:1.9; padding:0; margin:0; max-width:none; }
+  .reading-passage .rp-title { color:#3a2410; font-size:18px; }
+  #quizQ #readingLookBtn { background:#cfe6ff; border-color:#7fb8ff; color:#173f6e; width:100%; max-width:none; margin:12px 0 0; justify-content:center; font-size:16px; }
+  .writing-area { background:#fff; border:2px solid #f0dfc0; color:#3a2410; font-size:17px; min-height:120px; border-radius:16px; box-shadow:0 2px 6px rgba(120,72,20,.10); }
+  .writing-area::placeholder { color:#b89a6d; }
+  #quizOpts #writingSubmit { background:#ffb52e; border-color:#d18f12; color:#5c3a00; justify-content:center; font-size:17px; }
+  .writing-fb { color:#3a2410; font-size:15px; }
+  .writing-fb .fb-ok { color:#14532d; font-weight:700; }
+  .writing-fb .fb-fix { color:#b3261e; font-weight:700; }
+  .writing-fb .fb-model { background:#e7f7ec; color:#3a2410; }
+  .shadow-sent { color:#3a2410; font-size:22px; }
+  .shadow-sent .w-ok { color:#1e7a44; }
+  .shadow-sent .w-miss { color:#d43d2a; }
+  .shadow-heard { color:#7a5c38; }
+  .shadow-score { width:96px; height:96px; border-radius:50%; background:#ffb52e; color:#5c3a00; display:flex; align-items:center; justify-content:center; font-size:32px; margin:4px auto 10px; box-shadow:0 3px 0 #d18f12; }
+  #quizOpts #shadowListenBtn { background:#cfe6ff; border-color:#7fb8ff; color:#173f6e; justify-content:center; }
+  #quizOpts #shadowRecBtn { width:88px; height:88px; border-radius:50%; margin:0 auto 12px; padding:6px; background:#ffb52e; border-color:#d18f12; color:#5c3a00; font-size:14px; line-height:1.35; text-align:center; justify-content:center; box-shadow:0 4px 0 #d18f12; }
+  #quizOpts #shadowRetryBtn { background:#ffb52e; border-color:#d18f12; color:#5c3a00; justify-content:center; }
+  /* v46：七个选单元页（单元选择／听力抢答／测验／语法／阅读／写作／跟读）——暖米纸底＋顶部三色彩条＋实心状态卡（学完薄荷绿／当前蜜桃橙／没学浅米白）；回菜单改圆角白钮 */
+  #menuUnitsPanel, #menuGamePanel, #menuQuizPanel, #menuGrammarPanel, #menuReadingPanel, #menuWritingPanel, #menuShadowPanel { background:#fff6e5; background-image:radial-gradient(rgba(255,183,77,.16) 1.2px, transparent 1.4px); background-size:22px 22px; color:#4a3220; border-radius:26px 26px 0 0; margin:-52px 0 0; padding:10px 0 24px; min-height:100vh; min-height:100dvh; box-sizing:border-box; }
+  #menuUnitsPanel::before, #menuGamePanel::before, #menuQuizPanel::before, #menuGrammarPanel::before, #menuReadingPanel::before, #menuWritingPanel::before, #menuShadowPanel::before { content:""; display:block; height:10px; margin:-10px 0 12px; border-radius:26px 26px 0 0; background:linear-gradient(90deg,#9fe6bb,#7fb8ff,#ffb52e); }
+  #menuUnitsPanel .menu-ttl, #menuGamePanel .menu-ttl, #menuQuizPanel .menu-ttl, #menuGrammarPanel .menu-ttl, #menuReadingPanel .menu-ttl, #menuWritingPanel .menu-ttl, #menuShadowPanel .menu-ttl { color:#3a2410; text-shadow:none; font-size:28px; }
+  #menuUnitsPanel .menu-sub, #menuGamePanel .menu-sub, #menuQuizPanel .menu-sub, #menuGrammarPanel .menu-sub, #menuReadingPanel .menu-sub, #menuWritingPanel .menu-sub, #menuShadowPanel .menu-sub { color:#9a7b52; }
+  #menuUnitsPanel .menu-back, #menuGamePanel .menu-back, #menuQuizPanel .menu-back, #menuGrammarPanel .menu-back, #menuReadingPanel .menu-back, #menuWritingPanel .menu-back, #menuShadowPanel .menu-back { display:block; width:86%; max-width:320px; margin:16px auto 0; padding:12px; border-radius:999px; background:#fff; color:#7a5c38; font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 2px 8px rgba(120,72,20,.18); }
+  #menuUnitsPanel .chapter-ttl { color:#7a5c38; font-size:13px; font-weight:800; }
+  #menuUnitsPanel .idx-row { background:#fffdf6; border:none; color:#3a2410; border-radius:16px; box-shadow:0 2px 6px rgba(120,72,20,.12); padding:12px 14px; }
+  #menuUnitsPanel .idx-row.idx-done { background:#c2ecd0; }
+  #menuUnitsPanel .idx-row.idx-now { background:#ffe1b8; }
+  #menuUnitsPanel .idx-row.sel { box-shadow:0 0 0 2px #ffb52e, 0 2px 6px rgba(120,72,20,.12); }
+  #menuUnitsPanel .idx-name { color:#3a2410; }
+  #menuUnitsPanel .idx-bar { background:#f3e3c8; }
+  #menuUnitsPanel .idx-bar i { background:linear-gradient(90deg,#57c98a,#2e9e6b); }
+  #menuUnitsPanel .idx-row.idx-now .idx-bar i { background:linear-gradient(90deg,#ffb52e,#ff8f1f); }
+  #menuUnitsPanel .idx-count { color:#7a5c38; }
+  #menuUnitsPanel .idx-dot { background:rgba(120,72,20,.25); }
+  #menuUnitsPanel .idx-dot.st-doing { border-color:#ff8f1f; background:transparent; }
+  #menuUnitsPanel .idx-dot.st-done { background:#2e9e6b; }
+  #menuUnitsPanel .idx-row.idx-now .idx-prog::before { content:"继续"; font-size:11px; font-weight:900; color:#5c3a00; background:#ffb52e; padding:2px 8px; border-radius:99px; }
+  #menuGamePanel .menu-pick-row, #menuQuizPanel .menu-pick-row, #menuGrammarPanel .menu-pick-row, #menuReadingPanel .menu-pick-row, #menuWritingPanel .menu-pick-row, #menuShadowPanel .menu-pick-row { background:#fffdf6; border:none; color:#3a2410; border-radius:16px; box-shadow:0 2px 6px rgba(120,72,20,.12); padding:14px 16px; font-size:16px; }
+  #menuGamePanel .menu-pick-row.pick-done, #menuQuizPanel .menu-pick-row.pick-done, #menuGrammarPanel .menu-pick-row.pick-done, #menuReadingPanel .menu-pick-row.pick-done, #menuWritingPanel .menu-pick-row.pick-done, #menuShadowPanel .menu-pick-row.pick-done { background:#c2ecd0; color:#14532d; }
+  #menuGamePanel .menu-pick-row.pick-now, #menuQuizPanel .menu-pick-row.pick-now, #menuGrammarPanel .menu-pick-row.pick-now, #menuReadingPanel .menu-pick-row.pick-now, #menuWritingPanel .menu-pick-row.pick-now, #menuShadowPanel .menu-pick-row.pick-now { background:#ffe1b8; color:#7c3f00; }
+  #menuGamePanel .menu-pick-row .pick-right, #menuQuizPanel .menu-pick-row .pick-right, #menuGrammarPanel .menu-pick-row .pick-right, #menuReadingPanel .menu-pick-row .pick-right, #menuWritingPanel .menu-pick-row .pick-right, #menuShadowPanel .menu-pick-row .pick-right { color:inherit; opacity:1; font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .pick-tag { display:inline-block; background:#ffb52e; color:#5c3a00; font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; margin-right:0; flex:none; opacity:1; }
 </style>
 </head>
 <body>
@@ -861,13 +947,18 @@
 
     <div class="veil hidden" id="quizVeil">
       <div id="quizPlay" style="width:100%;">
-        <div class="menu-ttl" id="quizTitle">单元测验</div>
-        <div class="menu-sub" id="quizProg">准备中…</div>
+        <div class="quiz-head">
+          <div class="quiz-head-txt">
+            <div class="menu-ttl" id="quizTitle">单元测验</div>
+            <div class="menu-sub" id="quizProg">准备中…</div>
+          </div>
+          <button class="quiz-exit" id="quizExitBtn" aria-label="退出">✕</button>
+        </div>
+        <div class="quiz-progress"><i id="quizProgFill"></i></div>
         <div class="quiz-q" id="quizQ"></div>
-        <div style="margin-bottom:12px;"><button class="btn go hidden" id="quizListenBtn">🔊 听一听</button></div>
+        <div class="quiz-listen-wrap"><button class="btn go hidden" id="quizListenBtn" aria-label="听一听">🔊</button></div>
         <div id="quizOpts"></div>
         <button class="btn go hidden" id="quizNextBtn" style="margin-top:6px;">下一题 ▶</button>
-        <button class="menu-back" id="quizExitBtn">退出测验</button>
       </div>
       <div id="quizResult" class="hidden" style="width:100%;">
         <div class="menu-ttl" id="quizResTitle">测验完成！</div>
@@ -1117,7 +1208,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v45"; /* v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BUILD_VERSION = "v47"; /* v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
 const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -8709,6 +8800,7 @@ function renderIndex() {
     const bar = row.querySelector('.idx-bar i');
     if (cnt) cnt.textContent = done + "/" + it.total;
     if (st) st.className = "idx-dot " + (done >= it.total ? "st-done" : done > 0 ? "st-doing" : "st-todo");
+    try { row.classList.toggle("idx-now", continueUnit40().u === it.u); row.classList.toggle("idx-done", done >= it.total); } catch (e) {}
     if (bar) bar.style.width = Math.round(done / it.total * 100) + "%";
     row.classList.toggle("sel", currentUnit === it.u);
   });
@@ -8883,6 +8975,7 @@ renderIndex(); /* v25b：开机首绘索引（selectChapter 在 6133 行也会�
 function showMenuPanel34(id) {
   ["menuMain", "menuUnitsPanel", "menuGamePanel", "menuQuizPanel", "menuGrammarPanel", "menuReadingPanel", "menuWritingPanel", "menuShadowPanel", "menuSettingsPanel"].forEach(function (p) { $(p).classList.toggle("hidden", p !== id); });
   if (id === "menuMain") { try { refreshContinue40(); } catch (e) {} } /* v40：回主菜单时刷新今天接着学 */
+  if (id !== "menuMain") { try { refreshPickRows46(); } catch (e) {} } /* v46：进选单元页时刷新行状态 */
 }
 function showMenu34() {
   $("startVeil").classList.remove("hidden");
@@ -8936,39 +9029,69 @@ $("menuContinueBtn").onclick = function () {
 try { refreshContinue40(); } catch (e) {}
 /* 单元目录搬进二级菜单（只搬节点，行上的点按与进度逻辑一字不动） */
 (function () { const host = $("menuUnitsHost"); if (host && $("chapterPick")) host.appendChild($("chapterPick")); })();
+/* v46：选单元行按进度着色（学完薄荷绿、当前蜜桃橙＋“继续”、没学浅米白），右侧只留进度 */
+var pickRows46 = { game: [], quiz: [], grammar: [], reading: [], writing: [], shadow: [] };
+function pickState46(kind, u) {
+  var done = false, label = "";
+  if (kind === "game") { var d = unitDoneCount(u); var it = COURSE_INDEX[u - 1]; done = d >= it.total; label = done ? "已学完 ✓" : (d > 0 ? ("已学 " + d + "/" + it.total) : "还没玩过"); }
+  else if (kind === "quiz") { var st = store.quiz && store.quiz["u" + u]; done = !!st; label = done ? ("最好 " + st.best + " 分") : "还没测过"; }
+  else if (kind === "grammar") { var st2 = store.grammar && store.grammar["u" + u]; done = !!st2; label = done ? ("最好 " + st2.best + " 分") : "还没闯过"; }
+  else if (kind === "reading") { var st3 = store.reading && store.reading["u" + u]; done = !!st3; label = done ? ("最好 " + st3.best + " 分") : "还没读过"; }
+  else if (kind === "writing") { var w = store.writing && store.writing["u" + u]; done = !!(w && w.done); label = done ? "已写完 ✓" : "还没写过"; }
+  else if (kind === "shadow") { var s2 = store.shadow && store.shadow["u" + u]; done = !!(s2 && typeof s2.avg === "number"); label = done ? ("平均 " + s2.avg + " 分") : "还没读过"; }
+  var now = false; try { now = continueUnit40().u === u; } catch (e) {}
+  return { done: done, now: now, label: label };
+}
+function refreshPickRows46() {
+  Object.keys(pickRows46).forEach(function (kind) {
+    pickRows46[kind].forEach(function (r) {
+      var st = pickState46(kind, r.u);
+      r.btn.classList.toggle("pick-done", st.done);
+      r.btn.classList.toggle("pick-now", !st.done && st.now);
+      r.right.innerHTML = ((!st.done && st.now) ? "<span class='pick-tag'>继续</span>" : "") + "<span>" + st.label + "</span>";
+    });
+  });
+}
 /* 听力抢答 / 单元测验的选单元行 */
 COURSE_INDEX.forEach(function (it) {
   const g = document.createElement("button");
   g.className = "menu-pick-row";
-  g.innerHTML = "<span>" + it.name + "</span><span>听该单元的单词</span>";
+  g.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
+  pickRows46.game.push({ btn: g, u: it.u, right: g.querySelector(".pick-right") });
   g.onclick = function () { unlockAudio(); startStandaloneGame34(it.u); };
   $("menuGamePick").appendChild(g);
   const q = document.createElement("button");
   q.className = "menu-pick-row";
-  q.innerHTML = "<span>" + it.name + "</span><span>10 道题 · 模拟考试</span>";
+  q.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
+  pickRows46.quiz.push({ btn: q, u: it.u, right: q.querySelector(".pick-right") });
   q.onclick = function () { unlockAudio(); startQuiz34(it.u); };
   $("menuQuizPick").appendChild(q);
   const gr = document.createElement("button"); /* v35 */
   gr.className = "menu-pick-row";
-  gr.innerHTML = "<span>" + it.name + "</span><span>10 道题 · 只考本单元语法</span>";
+  gr.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
+  pickRows46.grammar.push({ btn: gr, u: it.u, right: gr.querySelector(".pick-right") });
   gr.onclick = function () { unlockAudio(); startGrammar35(it.u); };
   $("menuGrammarPick").appendChild(gr);
   const rd = document.createElement("button"); /* v36 */
   rd.className = "menu-pick-row";
-  rd.innerHTML = "<span>" + it.name + "</span><span>1 篇短文 · 4 道题</span>";
+  rd.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
+  pickRows46.reading.push({ btn: rd, u: it.u, right: rd.querySelector(".pick-right") });
   rd.onclick = function () { unlockAudio(); startReading36(it.u); };
   $("menuReadingPick").appendChild(rd);
   const wr = document.createElement("button"); /* v37 */
   wr.className = "menu-pick-row";
-  wr.innerHTML = "<span>" + it.name + "</span><span>1 道题 · 写 2–3 句</span>";
+  wr.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
+  pickRows46.writing.push({ btn: wr, u: it.u, right: wr.querySelector(".pick-right") });
   wr.onclick = function () { unlockAudio(); startWriting37(it.u); };
   $("menuWritingPick").appendChild(wr);
   const sh = document.createElement("button"); /* v38 */
   sh.className = "menu-pick-row";
-  sh.innerHTML = "<span>" + it.name + "</span><span>3 句 · 读出来打分</span>";
+  sh.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
+  pickRows46.shadow.push({ btn: sh, u: it.u, right: sh.querySelector(".pick-right") });
   sh.onclick = function () { unlockAudio(); startShadow38(it.u); };
   $("menuShadowPick").appendChild(sh);
 });
+try { refreshPickRows46(); } catch (e) {}
 /* 二级菜单里的音量／中文（与顶栏同一份 masterVol／zhOn，打开时同步一次） */
 (function () {
   const msl = $("menuVolSlider");
@@ -9026,10 +9149,10 @@ const WRITING_BANK = {"units": [
 
 
 /* ================= v36：阅读理解题库（7 篇原创改编短文，60–90 词；每篇 4 道选择题） ================= */
-const READING_BANK = {"units": [{"unit": 1, "title": "My New Friend", "passage": "My name is Lily. I am twelve years old. I am in Class 1, Grade 7. This is my new friend, Tom. He is from Beijing. He is twelve years old, too. We are in the same class. Tom likes music a lot. He is in the school band. He can play the guitar. I like tennis. After school, we often play tennis together. Tom likes Chinese food. His favourite food is hot pot. We are good friends. We help each other and have fun together every day.", "questions": [{"q": "What class is Lily in?", "options": ["Class 2, Grade 7", "Class 1, Grade 7", "Class 1, Grade 8", "Class 7, Grade 1"], "answer": 1, "why": "短文第 2 句：I am in Class 1, Grade 7."}, {"q": "What is the passage mainly about?", "options": ["Lily and her new friend Tom", "A school band", "Chinese food", "A tennis game"], "answer": 0, "why": "短文讲的是 Lily 和新朋友 Tom——介绍、爱好、一起玩。"}, {"q": "What can we learn about Lily and Tom?", "options": ["They are twins.", "They are in different classes.", "They help each other and enjoy spending time together.", "They never talk to each other."], "answer": 2, "why": "短文最后两句：We are good friends. We help each other and have fun together every day."}, {"q": "The word \"band\" in the passage means ____.", "options": ["a group of musicians", "a kind of food", "a school subject", "a ball game"], "answer": 0, "why": "短文里：He is in the school band. band 是“乐队”，一群一起演奏音乐的人。"}]}, {"unit": 2, "title": "My Family", "passage": "Here is a photo of my family. There are four people in it. My grandpa is on the left. My father is in the middle. He likes to play ping-pong. My mother is on the right. She is next to my father. She can play the piano. I am in the photo, too. I have a pink hat. My family likes to spend time together. On Sunday, we go hiking. At night, my mother reads me a story. We are all different, but we have a lot of fun together.", "questions": [{"q": "Where is the father in the photo?", "options": ["On the left", "On the right", "In the middle", "Next to the piano"], "answer": 2, "why": "短文里：My father is in the middle."}, {"q": "What is the passage mainly about?", "options": ["A piano lesson", "A family photo", "A hiking trip", "A pink hat"], "answer": 1, "why": "短文围着一张全家福讲家里人——谁在哪儿、各喜欢什么。"}, {"q": "What can we learn about the family?", "options": ["The family enjoys doing things together.", "They never talk to each other.", "They live in different cities.", "They do not like photos."], "answer": 0, "why": "短文里：My family likes to spend time together."}, {"q": "The word \"fun\" in \"have a lot of fun together\" means ____.", "options": ["a sad story", "a big house", "a long day", "a happy time"], "answer": 3, "why": "短文里：have a lot of fun together——fun 是“开心的时光”。"}]}, {"unit": 3, "title": "My School", "passage": "My school is large and modern. There is a dining hall in front of the school hall. The sports field is across from the gym. The teachers' building is next to the science building. My classroom is on the second floor. There is a smart whiteboard next to the blackboard. There are forty student desks in the room. We have a reading corner at the back of the classroom. Every Monday, we raise the flag on the sports field. Then we do exercises. I love my school.", "questions": [{"q": "Where is the dining hall?", "options": ["In front of the school hall", "Across from the gym", "Next to the science building", "At the back of the classroom"], "answer": 0, "why": "短文第 2 句：There is a dining hall in front of the school hall."}, {"q": "What is the passage mainly about?", "options": ["A sports field", "A reading corner", "My school", "A Monday morning"], "answer": 2, "why": "短文讲的是我的学校——各处建筑和教室。"}, {"q": "What can we learn about the writer's school?", "options": ["It is small and old.", "It is large and modern.", "It has no gym.", "It has only one building."], "answer": 1, "why": "短文第 1 句：My school is large and modern."}, {"q": "The words \"raise the flag\" mean ____.", "options": ["buy a flag", "paint a flag", "wash a flag", "put up the flag"], "answer": 3, "why": "短文里：Every Monday, we raise the flag on the sports field. raise the flag 是“升旗”，就是把旗升起来。"}]}, {"unit": 4, "title": "My Favourite Subject", "passage": "My favourite subject is history. I like it because it is interesting to learn about the past. My friend Peter likes PE best. He says PE is exciting. He is good at sports. I am good with numbers, so I like maths, too. Our music teacher makes the class interesting. Music always makes me happy. In the future, I want to be a singer. My friend Lily likes biology because she loves plants and animals. What is your favourite subject?", "questions": [{"q": "Why does the writer like history?", "options": ["Because he is good with numbers.", "Because the teacher is nice.", "Because it is boring.", "Because it is interesting to learn about the past."], "answer": 3, "why": "短文第 2 句：I like it because it is interesting to learn about the past."}, {"q": "What is the passage mainly about?", "options": ["A music class", "Favourite subjects", "A singer's life", "A maths problem"], "answer": 1, "why": "短文讲的是大家最喜欢的学科和原因。"}, {"q": "Why does the writer like maths?", "options": ["Because he is good with numbers.", "Because it is interesting to learn about the past.", "Because his teacher is nice.", "Because Lily likes it."], "answer": 0, "why": "短文里：I am good with numbers, so I like maths, too."}, {"q": "The word \"exciting\" in the passage means ____.", "options": ["making people feel happy and interested", "making people feel bored", "making people feel tired", "making people feel sad"], "answer": 0, "why": "短文里：He says PE is exciting. exciting 是“让人觉得开心又感兴趣的”。"}]}, {"unit": 5, "title": "Fun Clubs", "passage": "There are many fun clubs in our school. I want to join the drama club. I am good at telling stories. I can act out a story with feeling. My friend Tom wants to join the music club. He can play the drums, but he can't play any other musical instrument. Lily likes the nature club. She is interested in wildlife. She likes to take photos of insects and collect leaves. She says books can open your mind. Which club do you want to join?", "questions": [{"q": "What club does the writer want to join?", "options": ["The music club", "The drama club", "The nature club", "The chess club"], "answer": 1, "why": "短文第 2 句：I want to join the drama club."}, {"q": "What is the passage mainly about?", "options": ["A school trip", "A story book", "A music lesson", "Fun clubs at school"], "answer": 3, "why": "短文讲的是学校里好玩的社团和每个人想参加哪个。"}, {"q": "What can we learn about Tom?", "options": ["He can play many instruments.", "He can only play the drums.", "He wants to join the drama club.", "He likes insects."], "answer": 1, "why": "短文里：He can play the drums, but he can't play any other musical instrument."}, {"q": "The words \"interested in\" mean ____.", "options": ["afraid of", "good at", "wanting to know more about", "tired of"], "answer": 2, "why": "短文里：She is interested in wildlife. interested in 是“对……感兴趣，想多了解”。"}]}, {"unit": 6, "title": "A Day in the Life", "passage": "I am a student. I get up at half past six every day. First, I take a shower and brush my teeth. Then I have breakfast with my family. I walk to school at half past seven. Each lesson is forty-five minutes long, and there is a break between lessons. After school, I do my homework. Sometimes I play basketball for a while. At nine thirty, it is time for me to go to bed. Early to bed, early to rise!", "questions": [{"q": "What time does the writer get up?", "options": ["At half past six", "At seven o'clock", "At a quarter past six", "At nine thirty"], "answer": 0, "why": "短文第 2 句：I get up at half past six every day."}, {"q": "What is the passage mainly about?", "options": ["A day in the writer's life", "A basketball game", "A school lesson", "A shower in the morning"], "answer": 0, "why": "短文讲的是作者一天的生活——几点做什么。"}, {"q": "What can we learn about the writer?", "options": ["He goes to bed very late.", "He never does homework.", "He goes to school by bus every day.", "He has a healthy daily routine."], "answer": 3, "why": "短文里：每天早起、做作业、九点半睡觉——生活很有规律。"}, {"q": "The word \"routine\" in \"daily routine\" means ____.", "options": ["a birthday party", "the usual things you do every day", "a school trip", "a sports game"], "answer": 1, "why": "短文标题就是 A Day in the Life，routine 是“每天常做的事”。"}]}, {"unit": 7, "title": "Happy Birthday", "passage": "My birthday is on 23rd November. This year, my friends want to have a surprise party for me. They make a shopping list. They buy a birthday cake, some balloons and chocolate. The cake is 165 yuan. At the party, we sing and take photos. Then I make a wish and blow out the candles. My grandmother says long noodles are a symbol of a long life, so we eat noodles, too. I also plant a tree on my birthday. It makes my birthday meaningful.", "questions": [{"q": "When is the writer's birthday?", "options": ["On 23rd November", "On 23rd December", "On 3rd November", "On 13th November"], "answer": 0, "why": "短文第 1 句：My birthday is on 23rd November."}, {"q": "What is the passage mainly about?", "options": ["A shopping list", "A birthday cake", "A birthday party", "A tree in the garden"], "answer": 2, "why": "短文讲的是一个生日派对——买东西、庆祝、种树。"}, {"q": "Why does the writer plant a tree on his birthday?", "options": ["To get more gifts", "To make the birthday meaningful", "To buy a cake", "To make a wish"], "answer": 1, "why": "短文最后：I also plant a tree on my birthday. It makes my birthday meaningful."}, {"q": "The word \"meaningful\" in the passage means ____.", "options": ["boring", "expensive", "sad", "having a special meaning"], "answer": 3, "why": "短文里：It makes my birthday meaningful. meaningful 是“有特别意义的”。"}]}]};
+const READING_BANK = {"units": [{"unit": 1, "title": "My New Friend", "passage": "My name is Lily. I am twelve years old. I am in Class 1, Grade 7. This is my new friend, Tom. He is from Beijing. He is twelve years old, too. We are in the same class. Tom likes music a lot. He is in the school band. He can play the guitar. I like tennis. After school, we often play tennis together. Tom likes Chinese food. His favourite food is hot pot. We are good friends. We help each other and have fun together every day.", "questions": [{"q": "What class is Lily in?", "options": ["Class 2, Grade 7", "Class 1, Grade 7", "Class 1, Grade 8", "Class 7, Grade 1"], "answer": 1, "why": "短文第 2 句：I am in Class 1, Grade 7."}, {"q": "What is the passage mainly about?", "options": ["Lily and her new friend Tom", "A school band", "Chinese food", "A tennis game"], "answer": 0, "why": "短文讲的是 Lily 和新朋友 Tom——介绍、爱好、一起玩。"}, {"q": "What can we learn about Lily and Tom?", "options": ["They are twins.", "They are in different classes.", "They help each other and enjoy spending time together.", "They never talk to each other."], "answer": 2, "why": "短文最后：We help each other and have fun together."}, {"q": "The word \"band\" in the passage means ____.", "options": ["a group of musicians", "a kind of food", "a school subject", "a ball game"], "answer": 0, "why": "band 是“乐队”，一群一起演奏音乐的人。"}]}, {"unit": 2, "title": "My Family", "passage": "Here is a photo of my family. There are four people in it. My grandpa is on the left. My father is in the middle. He likes to play ping-pong. My mother is on the right. She is next to my father. She can play the piano. I am in the photo, too. I have a pink hat. My family likes to spend time together. On Sunday, we go hiking. At night, my mother reads me a story. We are all different, but we have a lot of fun together.", "questions": [{"q": "Where is the father in the photo?", "options": ["On the left", "On the right", "In the middle", "Next to the piano"], "answer": 2, "why": "短文里：My father is in the middle."}, {"q": "What is the passage mainly about?", "options": ["A piano lesson", "A family photo", "A hiking trip", "A pink hat"], "answer": 1, "why": "短文围着一张全家福讲家里人——谁在哪儿、各喜欢什么。"}, {"q": "What can we learn about the family?", "options": ["The family enjoys doing things together.", "They never talk to each other.", "They live in different cities.", "They do not like photos."], "answer": 0, "why": "短文里：My family likes to spend time together."}, {"q": "The word \"fun\" in \"have a lot of fun together\" means ____.", "options": ["a sad story", "a big house", "a long day", "a happy time"], "answer": 3, "why": "短文里：have a lot of fun together——fun 是“开心的时光”。"}]}, {"unit": 3, "title": "My School", "passage": "My school is large and modern. There is a dining hall in front of the school hall. The sports field is across from the gym. The teachers' building is next to the science building. My classroom is on the second floor. There is a smart whiteboard next to the blackboard. There are forty student desks in the room. We have a reading corner at the back of the classroom. Every Monday, we raise the flag on the sports field. Then we do exercises. I love my school.", "questions": [{"q": "Where is the dining hall?", "options": ["In front of the school hall", "Across from the gym", "Next to the science building", "At the back of the classroom"], "answer": 0, "why": "短文第 2 句：in front of the school hall。"}, {"q": "What is the passage mainly about?", "options": ["A sports field", "A reading corner", "My school", "A Monday morning"], "answer": 2, "why": "短文讲的是我的学校——各处建筑和教室。"}, {"q": "What can we learn about the writer's school?", "options": ["It is small and old.", "It is large and modern.", "It has no gym.", "It has only one building."], "answer": 1, "why": "短文第 1 句：My school is large and modern."}, {"q": "The words \"raise the flag\" mean ____.", "options": ["buy a flag", "paint a flag", "wash a flag", "put up the flag"], "answer": 3, "why": "raise the flag 是“升旗”，就是把旗升起来。"}]}, {"unit": 4, "title": "My Favourite Subject", "passage": "My favourite subject is history. I like it because it is interesting to learn about the past. My friend Peter likes PE best. He says PE is exciting. He is good at sports. I am good with numbers, so I like maths, too. Our music teacher makes the class interesting. Music always makes me happy. In the future, I want to be a singer. My friend Lily likes biology because she loves plants and animals. What is your favourite subject?", "questions": [{"q": "Why does the writer like history?", "options": ["Because he is good with numbers.", "Because the teacher is nice.", "Because it is boring.", "Because it is interesting to learn about the past."], "answer": 3, "why": "短文第 2 句：because it is interesting to learn about the past。"}, {"q": "What is the passage mainly about?", "options": ["A music class", "Favourite subjects", "A singer's life", "A maths problem"], "answer": 1, "why": "短文讲的是大家最喜欢的学科和原因。"}, {"q": "Why does the writer like maths?", "options": ["Because he is good with numbers.", "Because it is interesting to learn about the past.", "Because his teacher is nice.", "Because Lily likes it."], "answer": 0, "why": "短文里：I am good with numbers, so I like maths."}, {"q": "The word \"exciting\" in the passage means ____.", "options": ["making people feel happy and interested", "making people feel bored", "making people feel tired", "making people feel sad"], "answer": 0, "why": "exciting 是“让人觉得开心又感兴趣的”。"}]}, {"unit": 5, "title": "Fun Clubs", "passage": "There are many fun clubs in our school. I want to join the drama club. I am good at telling stories. I can act out a story with feeling. My friend Tom wants to join the music club. He can play the drums, but he can't play any other musical instrument. Lily likes the nature club. She is interested in wildlife. She likes to take photos of insects and collect leaves. She says books can open your mind. Which club do you want to join?", "questions": [{"q": "What club does the writer want to join?", "options": ["The music club", "The drama club", "The nature club", "The chess club"], "answer": 1, "why": "短文第 2 句：I want to join the drama club."}, {"q": "What is the passage mainly about?", "options": ["A school trip", "A story book", "A music lesson", "Fun clubs at school"], "answer": 3, "why": "短文讲的是学校里好玩的社团和每个人想参加哪个。"}, {"q": "What can we learn about Tom?", "options": ["He can play many instruments.", "He can only play the drums.", "He wants to join the drama club.", "He likes insects."], "answer": 1, "why": "短文里：he can't play any other musical instrument。"}, {"q": "The words \"interested in\" mean ____.", "options": ["afraid of", "good at", "wanting to know more about", "tired of"], "answer": 2, "why": "interested in 是“对……感兴趣，想多了解”。"}]}, {"unit": 6, "title": "A Day in the Life", "passage": "I am a student. I get up at half past six every day. First, I take a shower and brush my teeth. Then I have breakfast with my family. I walk to school at half past seven. Each lesson is forty-five minutes long, and there is a break between lessons. After school, I do my homework. Sometimes I play basketball for a while. At nine thirty, it is time for me to go to bed. Early to bed, early to rise!", "questions": [{"q": "What time does the writer get up?", "options": ["At half past six", "At seven o'clock", "At a quarter past six", "At nine thirty"], "answer": 0, "why": "短文第 2 句：I get up at half past six every day."}, {"q": "What is the passage mainly about?", "options": ["A day in the writer's life", "A basketball game", "A school lesson", "A shower in the morning"], "answer": 0, "why": "短文讲的是作者一天的生活——几点做什么。"}, {"q": "What can we learn about the writer?", "options": ["He goes to bed very late.", "He never does homework.", "He goes to school by bus every day.", "He has a healthy daily routine."], "answer": 3, "why": "短文里：每天早起、做作业、九点半睡觉——生活很有规律。"}, {"q": "The word \"routine\" in \"daily routine\" means ____.", "options": ["a birthday party", "the usual things you do every day", "a school trip", "a sports game"], "answer": 1, "why": "短文标题就是 A Day in the Life，routine 是“每天常做的事”。"}]}, {"unit": 7, "title": "Happy Birthday", "passage": "My birthday is on 23rd November. This year, my friends want to have a surprise party for me. They make a shopping list. They buy a birthday cake, some balloons and chocolate. The cake is 165 yuan. At the party, we sing and take photos. Then I make a wish and blow out the candles. My grandmother says long noodles are a symbol of a long life, so we eat noodles, too. I also plant a tree on my birthday. It makes my birthday meaningful.", "questions": [{"q": "When is the writer's birthday?", "options": ["On 23rd November", "On 23rd December", "On 3rd November", "On 13th November"], "answer": 0, "why": "短文第 1 句：My birthday is on 23rd November."}, {"q": "What is the passage mainly about?", "options": ["A shopping list", "A birthday cake", "A birthday party", "A tree in the garden"], "answer": 2, "why": "短文讲的是一个生日派对——买东西、庆祝、种树。"}, {"q": "Why does the writer plant a tree on his birthday?", "options": ["To get more gifts", "To make the birthday meaningful", "To buy a cake", "To make a wish"], "answer": 1, "why": "短文最后：It makes my birthday meaningful。"}, {"q": "The word \"meaningful\" in the passage means ____.", "options": ["boring", "expensive", "sad", "having a special meaning"], "answer": 3, "why": "meaningful 是“有特别意义的”。"}]}]};
 
 /* ================= v35：语法闯关题库（70 题，7 单元×10 题；考点只用各单元骨架文件里的语法点，不超纲） ================= */
-const GRAMMAR_BANK = {"units": [{"grammar": "be 动词 am/is/are；人称代词主格；形容词性物主代词", "questions": [{"answer": 2, "explain": "主语是 I，be 动词用 am。", "options": ["be", "are", "am", "is"], "stem": "I ___ 12 years old."}, {"answer": 2, "explain": "主语是 she，be 动词用 is。", "options": ["be", "am", "is", "are"], "stem": "She ___ in Class 1, Grade 7."}, {"answer": 3, "explain": "主语是 they，be 动词用 are。", "options": ["is", "am", "be", "are"], "stem": "They ___ my new friends."}, {"answer": 1, "explain": "名字前面要加形容词性物主代词 my，表示“我的”。", "options": ["I", "My", "Am", "Me"], "stem": "___ name is Li Ming."}, {"answer": 2, "explain": "这里要用人称代词主格 he 作主语，Mr Smith 是男士。", "options": ["His", "Him", "He", "They"], "stem": "This is Mr Smith. ___ is our class teacher."}, {"answer": 2, "explain": "问“你的名字”，name 前面用形容词性物主代词 your。", "options": ["yours", "you", "your", "you're"], "stem": "—What's ___ name? —My name is Ann."}, {"answer": 0, "explain": "主语是 we，be 动词用 are。", "options": ["are", "be", "is", "am"], "stem": "We ___ from China."}, {"answer": 3, "explain": "guitar 是东西，用 it 指代，作主语。", "options": ["They", "Its", "He", "It"], "stem": "This is a guitar. ___ is new."}, {"answer": 2, "explain": "Tom 是男生，name 前面用形容词性物主代词 his。", "options": ["Him", "He", "His", "Their"], "stem": "This is my twin. ___ name is Tom."}, {"answer": 2, "explain": "you and I 是“我们两个人”，be 动词用 are。", "options": ["be", "am", "are", "is"], "stem": "You and I ___ in the same class."}], "unit": 1}, {"grammar": "一般现在时 do/does 与第三人称单数；名词所有格与 whose；方位短语", "questions": [{"answer": 3, "explain": "does 后面跟动词原形，所以用 have，不用 has。", "options": ["had", "having", "has", "have"], "stem": "—Does your mother ___ a piano? —Yes, she does."}, {"answer": 0, "explain": "主语是 he，动词要加 s，spend 变成 spends。", "options": ["spends", "spending", "spent", "spend"], "stem": "He ___ a lot of time fishing."}, {"answer": 3, "explain": "表示“妈妈的”，要在 mother 后面加 's。", "options": ["mother", "mothers", "mother'", "mother's"], "stem": "—Whose book is this? —It's my ___."}, {"answer": 0, "explain": "主语是 she，动词要加 s，read 变成 reads。", "options": ["reads", "read", "to read", "reading"], "stem": "She always ___ me a story at night."}, {"answer": 2, "explain": "说“在左边”，固定搭配是 on the left。", "options": ["of", "at", "on", "in"], "stem": "The boy ___ the left is my son."}, {"answer": 0, "explain": "主语是 my father，动词要加 s，play 变成 plays。", "options": ["plays", "play", "to play", "playing"], "stem": "My father ___ ping-pong every day."}, {"answer": 2, "explain": "Do 开头的问句，肯定回答用 Yes, they do。", "options": ["they does", "they are", "they do", "they have"], "stem": "—Do they watch films at night? —Yes, ___."}, {"answer": 1, "explain": "“一张我家的照片”用 a photo of my family。", "options": ["with", "of", "for", "to"], "stem": "This is a photo ___ my family."}, {"answer": 1, "explain": "这里要用人称代词主格 she 作主语，sister 是女生。", "options": ["Hers", "She", "They", "Her"], "stem": "The girl in the middle is my sister. ___ likes the violin."}, {"answer": 3, "explain": "does 后面跟动词原形，所以用 play，不用 plays。", "options": ["played", "plays", "playing", "play"], "stem": "—Does he ___ Chinese chess? —No, he doesn't."}], "unit": 2}, {"grammar": "There be 句型；方位介词短语；different from / similar to", "questions": [{"answer": 2, "explain": "a smart whiteboard 是单数，There be 句型用 is。", "options": ["am", "be", "is", "are"], "stem": "There ___ a smart whiteboard in the room."}, {"answer": 0, "explain": "40 desks 是复数，There be 句型用 are。", "options": ["are", "is", "be", "am"], "stem": "There ___ 40 desks in the room."}, {"answer": 3, "explain": "“在……对面”用 across from，后面要跟地点。", "options": ["between", "in front of", "next to", "across from"], "stem": "The gym is ___ the dining hall, on the other side of the street."}, {"answer": 0, "explain": "“在两者之间”用 between…and…。", "options": ["between", "among", "next to", "in front of"], "stem": "The library is ___ the gym and the office."}, {"answer": 0, "explain": "“与……不同”固定搭配是 different from。", "options": ["from", "of", "with", "to"], "stem": "My school is different ___ your school."}, {"answer": 1, "explain": "“与……相似”固定搭配是 similar to。", "options": ["with", "to", "of", "from"], "stem": "His school is similar ___ mine."}, {"answer": 1, "explain": "a bookcase 是单数，There be 句型用 is。", "options": ["be", "is", "am", "are"], "stem": "There ___ a bookcase next to the whiteboard."}, {"answer": 3, "explain": "“在……前面”用 in front of，后面要跟地点。", "options": ["next to", "across from", "behind", "in front of"], "stem": "The teachers' desk is ___ the blackboard."}, {"answer": 1, "explain": "Is there…? 的肯定回答是 Yes, there is。", "options": ["it is", "there is", "there be", "there are"], "stem": "—Is there a gym in your school? —Yes, ___."}, {"answer": 3, "explain": "“许多种类的书”固定搭配是 many kinds of books。", "options": ["with", "to", "for", "of"], "stem": "There are many kinds ___ books in the library."}], "unit": 3}, {"grammar": "Why…? —Because…；be good at / be good with；make sb＋形容词", "questions": [{"answer": 0, "explain": "回答 Why 的问题讲原因，用 Because 开头。", "options": ["Because", "So", "But", "And"], "stem": "—Why do you like history? —___ it's interesting."}, {"answer": 1, "explain": "“擅长和数字打交道”用 be good with numbers。", "options": ["at", "with", "on", "in"], "stem": "I am good ___ numbers."}, {"answer": 2, "explain": "“擅长英语”用 be good at English。", "options": ["on", "in", "at", "with"], "stem": "She is good ___ English."}, {"answer": 3, "explain": "make sb＋形容词表示“使某人……”，主语 music 是单数，make 要加 s。", "options": ["making", "made", "make", "makes"], "stem": "Music always ___ me happy."}, {"answer": 1, "explain": "主语是 it，be 动词用 is。", "options": ["am", "is", "are", "be"], "stem": "—Why is PE your favourite subject? —Because it ___ exciting."}, {"answer": 0, "explain": "“帮我做这道数学题”用 help sb with sth。", "options": ["with", "for", "to", "of"], "stem": "Can you help me ___ this maths problem?"}, {"answer": 2, "explain": "“在将来”固定搭配是 in the future。", "options": ["at", "on", "in", "of"], "stem": "He wants to be a scientist ___ the future."}, {"answer": 1, "explain": "“了解动植物”用 learn about plants and animals。", "options": ["for", "about", "with", "of"], "stem": "I like biology because I can learn ___ plants and animals."}, {"answer": 0, "explain": "二选一的问句中间用 or。", "options": ["or", "but", "so", "and"], "stem": "—Do you like music ___ maths? —Music."}, {"answer": 0, "explain": "make the class＋形容词，“使课堂有趣”，用 interesting。", "options": ["interesting", "interestingly", "interested", "interest"], "stem": "The teacher makes the class ___."}], "unit": 4}, {"grammar": "情态动词 can；want to do / would like to do；be good at＋动名词", "questions": [{"answer": 0, "explain": "Can 开头的问句，肯定回答用 Sure, I can。", "options": ["can", "do", "does", "can't"], "stem": "—Can you play Chinese chess? —Sure, I ___."}, {"answer": 3, "explain": "want to do 表示“想做某事”，want 后面跟 to＋动词原形。", "options": ["joining", "join", "joins", "to join"], "stem": "I want ___ the drama club."}, {"answer": 3, "explain": "Can I…? 问可不可以，肯定回答用 Sure, you can。", "options": ["do", "does", "can't", "can"], "stem": "—Can I learn to play weiqi too? —Sure, you ___."}, {"answer": 0, "explain": "be good at 后面跟动词的 -ing 形式，tell 变成 telling。", "options": ["telling", "tell", "to tell", "tells"], "stem": "She is good at ___ stories."}, {"answer": 1, "explain": "否定句里“任何”用 any，不用 some。", "options": ["an", "any", "some", "a"], "stem": "I'd love to, but I can't play ___ musical instruments."}, {"answer": 0, "explain": "“对大自然感兴趣”固定搭配是 be interested in。", "options": ["in", "on", "of", "at"], "stem": "He is interested ___ nature."}, {"answer": 2, "explain": "drama club 是“戏剧社团”，club 在这里是单数名词。", "options": ["clubs", "club", "clubhouse", "clubbing"], "stem": "I want to join the drama ___."}, {"answer": 0, "explain": "can 后面跟动词原形，所以用 play。", "options": ["play", "to play", "playing", "plays"], "stem": "Can you ___ the drums?"}, {"answer": 3, "explain": "can 后面跟动词原形，所以用 take。", "options": ["took", "taking", "takes", "take"], "stem": "We can ___ photos of wildlife in the nature club."}, {"answer": 0, "explain": "“我想加入”委婉的说法是 I would like to…。", "options": ["would", "do", "will", "can"], "stem": "I ___ like to join the art club."}], "unit": 5}, {"grammar": "一般现在时第三人称单数；What time…? 与钟点表达；频度词的位置与形式", "questions": [{"answer": 1, "explain": "主语是 Mike，问时间的一般现在时疑问句用 does。", "options": ["are", "does", "do", "is"], "stem": "—What time ___ Mike usually get to school? —At 7:30 a.m."}, {"answer": 0, "explain": "主语是 he，动词要加 s，play 变成 plays。", "options": ["plays", "playing", "play", "to play"], "stem": "He usually ___ ping-pong after school."}, {"answer": 2, "explain": "主语是 she，动词要加 s，brush 变成 brushes。", "options": ["to brush", "brushing", "brushes", "brush"], "stem": "She ___ her teeth every morning."}, {"answer": 3, "explain": "“七点一刻”是 a quarter past seven，past 表示“过”。如果用 to，就是“差一刻七点”。", "options": ["to", "on", "at", "past"], "stem": "It's a quarter ___ seven now."}, {"answer": 0, "explain": "“八点半”是 half past eight，past 表示“过”。", "options": ["past", "on", "to", "at"], "stem": "It's half ___ eight."}, {"answer": 1, "explain": "usually 是副词，放在动词前面表示“通常”；usual 是形容词，use/uses 是动词，都不能放在这里。", "options": ["usual", "usually", "use", "uses"], "stem": "He ___ plays basketball on Sunday."}, {"answer": 0, "explain": "说具体的几点钟，前面用介词 at。", "options": ["At", "On", "In", "For"], "stem": "—What time do you go to bed? —___ 9:30."}, {"answer": 2, "explain": "主语是 my mother，动词要加 s，prepare 变成 prepares。", "options": ["preparing", "prepare", "prepares", "to prepare"], "stem": "My mother ___ breakfast for me every day."}, {"answer": 2, "explain": "这是谚语“早睡早起”，to 后面跟动词原形 rise。", "options": ["rising", "rose", "rise", "rises"], "stem": "\"Early to bed, early to ___!\""}, {"answer": 3, "explain": "主语是 each lesson，是单数，be 动词用 is。", "options": ["am", "are", "be", "is"], "stem": "Each lesson ___ 45 minutes long."}], "unit": 6}, {"grammar": "序数词与日期表达；How much / How many；购物交际用语；数量词", "questions": [{"answer": 0, "explain": "说具体的某一天，日期前面用介词 on。", "options": ["on", "in", "at", "of"], "stem": "—When is your birthday? —It's ___ 23rd November."}, {"answer": 1, "explain": "问价格用 How much，问数量才用 How many。", "options": ["long", "much", "many", "old"], "stem": "—How ___ is the birthday cake? —165 yuan."}, {"answer": 2, "explain": "kilos 是可以数的，问数量用 How many。", "options": ["old", "much", "many", "long"], "stem": "—How ___ kilos do you want? —Two kilos."}, {"answer": 0, "explain": "商店里接受帮助，礼貌地回答 Yes, please。", "options": ["please", "please to", "pleases", "pleasing"], "stem": "—Can I help you? —Yes, ___."}, {"answer": 3, "explain": "“一双鞋”固定搭配是 a pair of shoes。", "options": ["to", "for", "with", "of"], "stem": "I want to buy a pair ___ shoes for the party."}, {"answer": 2, "explain": "How many 后面跟可数名词复数，kilo 的复数是 kilos。", "options": ["kilogram", "a kilo", "kilos", "kilo"], "stem": "—How many ___ of yogurt do you want? —Two."}, {"answer": 1, "explain": "“总价是 165 元”用 The total is 165 yuan，total 在这里是名词。", "options": ["all", "total", "totaling", "totally"], "stem": "—How much is the cake? —The ___ is 165 yuan."}, {"answer": 3, "explain": "“……的象征”固定搭配是 a symbol of。", "options": ["to", "for", "with", "of"], "stem": "Long noodles are a symbol ___ a long life."}, {"answer": 2, "explain": "and 连接两个并列的动作，make 是原形，blow 也用原形。", "options": ["blew", "blows", "blow", "blowing"], "stem": "Then I make a wish and ___ out the candles."}, {"answer": 3, "explain": "“好主意”用 Good idea，idea 在这里是单数名词。", "options": ["ideal", "ideas", "ideally", "idea"], "stem": "—How about a surprise party for them? —Good ___."}], "unit": 7}]};
+const GRAMMAR_BANK = {"units": [{"grammar": "be 动词 am/is/are；人称代词主格；形容词性物主代词", "questions": [{"answer": 2, "explain": "主语是 I，be 动词用 am。", "options": ["be", "are", "am", "is"], "stem": "I ___ 12 years old."}, {"answer": 2, "explain": "主语是 she，be 动词用 is。", "options": ["be", "am", "is", "are"], "stem": "She ___ in Class 1, Grade 7."}, {"answer": 3, "explain": "主语是 they，be 动词用 are。", "options": ["is", "am", "be", "are"], "stem": "They ___ my new friends."}, {"answer": 1, "explain": "名字前面要加形容词性物主代词 my，表示“我的”。", "options": ["I", "My", "Am", "Me"], "stem": "___ name is Li Ming."}, {"answer": 2, "explain": "这里要用人称代词主格 he 作主语，Mr Smith 是男士。", "options": ["His", "Him", "He", "They"], "stem": "This is Mr Smith. ___ is our class teacher."}, {"answer": 2, "explain": "问“你的名字”，name 前面用形容词性物主代词 your。", "options": ["yours", "you", "your", "you're"], "stem": "—What's ___ name? —My name is Ann."}, {"answer": 0, "explain": "主语是 we，be 动词用 are。", "options": ["are", "be", "is", "am"], "stem": "We ___ from China."}, {"answer": 3, "explain": "guitar 是东西，用 it 指代，作主语。", "options": ["They", "Its", "He", "It"], "stem": "This is a guitar. ___ is new."}, {"answer": 2, "explain": "Tom 是男生，name 前面用形容词性物主代词 his。", "options": ["Him", "He", "His", "Their"], "stem": "This is my twin. ___ name is Tom."}, {"answer": 2, "explain": "you and I 是“我们两个人”，be 动词用 are。", "options": ["be", "am", "are", "is"], "stem": "You and I ___ in the same class."}], "unit": 1}, {"grammar": "一般现在时 do/does 与第三人称单数；名词所有格与 whose；方位短语", "questions": [{"answer": 3, "explain": "does 后面跟动词原形，所以用 have，不用 has。", "options": ["had", "having", "has", "have"], "stem": "—Does your mother ___ a piano? —Yes, she does."}, {"answer": 0, "explain": "主语是 he，动词要加 s，spend 变成 spends。", "options": ["spends", "spending", "spent", "spend"], "stem": "He ___ a lot of time fishing."}, {"answer": 3, "explain": "表示“妈妈的”，要在 mother 后面加 's。", "options": ["mother", "mothers", "mother'", "mother's"], "stem": "—Whose book is this? —It's my ___."}, {"answer": 0, "explain": "主语是 she，动词要加 s，read 变成 reads。", "options": ["reads", "read", "to read", "reading"], "stem": "She always ___ me a story at night."}, {"answer": 2, "explain": "说“在左边”，固定搭配是 on the left。", "options": ["of", "at", "on", "in"], "stem": "The boy ___ the left is my son."}, {"answer": 0, "explain": "主语是 my father，动词要加 s，play 变成 plays。", "options": ["plays", "play", "to play", "playing"], "stem": "My father ___ ping-pong every day."}, {"answer": 2, "explain": "Do 开头的问句，肯定回答用 Yes, they do。", "options": ["they does", "they are", "they do", "they have"], "stem": "—Do they watch films at night? —Yes, ___."}, {"answer": 1, "explain": "“一张我家的照片”用 a photo of my family。", "options": ["with", "of", "for", "to"], "stem": "This is a photo ___ my family."}, {"answer": 1, "explain": "这里要用人称代词主格 she 作主语，sister 是女生。", "options": ["Hers", "She", "They", "Her"], "stem": "The girl in the middle is my sister. ___ likes the violin."}, {"answer": 3, "explain": "does 后面跟动词原形，所以用 play，不用 plays。", "options": ["played", "plays", "playing", "play"], "stem": "—Does he ___ Chinese chess? —No, he doesn't."}], "unit": 2}, {"grammar": "There be 句型；方位介词短语；different from / similar to", "questions": [{"answer": 2, "explain": "a smart whiteboard 是单数，There be 句型用 is。", "options": ["am", "be", "is", "are"], "stem": "There ___ a smart whiteboard in the room."}, {"answer": 0, "explain": "40 desks 是复数，There be 句型用 are。", "options": ["are", "is", "be", "am"], "stem": "There ___ 40 desks in the room."}, {"answer": 3, "explain": "“在……对面”用 across from，后面要跟地点。", "options": ["between", "in front of", "next to", "across from"], "stem": "The gym is ___ the dining hall, on the other side of the street."}, {"answer": 0, "explain": "“在两者之间”用 between…and…。", "options": ["between", "among", "next to", "in front of"], "stem": "The library is ___ the gym and the office."}, {"answer": 0, "explain": "“与……不同”固定搭配是 different from。", "options": ["from", "of", "with", "to"], "stem": "My school is different ___ your school."}, {"answer": 1, "explain": "“与……相似”固定搭配是 similar to。", "options": ["with", "to", "of", "from"], "stem": "His school is similar ___ mine."}, {"answer": 1, "explain": "a bookcase 是单数，There be 句型用 is。", "options": ["be", "is", "am", "are"], "stem": "There ___ a bookcase next to the whiteboard."}, {"answer": 3, "explain": "“在……前面”用 in front of，后面要跟地点。", "options": ["next to", "across from", "behind", "in front of"], "stem": "The teachers' desk is ___ the blackboard."}, {"answer": 1, "explain": "Is there…? 的肯定回答是 Yes, there is。", "options": ["it is", "there is", "there be", "there are"], "stem": "—Is there a gym in your school? —Yes, ___."}, {"answer": 3, "explain": "“许多种类的书”固定搭配是 many kinds of books。", "options": ["with", "to", "for", "of"], "stem": "There are many kinds ___ books in the library."}], "unit": 3}, {"grammar": "Why…? —Because…；be good at / be good with；make sb＋形容词", "questions": [{"answer": 0, "explain": "回答 Why 的问题讲原因，用 Because 开头。", "options": ["Because", "So", "But", "And"], "stem": "—Why do you like history? —___ it's interesting."}, {"answer": 1, "explain": "“擅长和数字打交道”用 be good with numbers。", "options": ["at", "with", "on", "in"], "stem": "I am good ___ numbers."}, {"answer": 2, "explain": "“擅长英语”用 be good at English。", "options": ["on", "in", "at", "with"], "stem": "She is good ___ English."}, {"answer": 3, "explain": "make sb＋形容词表示“使某人……”，主语 music 是单数，make 要加 s。", "options": ["making", "made", "make", "makes"], "stem": "Music always ___ me happy."}, {"answer": 1, "explain": "主语是 it，be 动词用 is。", "options": ["am", "is", "are", "be"], "stem": "—Why is PE your favourite subject? —Because it ___ exciting."}, {"answer": 0, "explain": "“帮我做这道数学题”用 help sb with sth。", "options": ["with", "for", "to", "of"], "stem": "Can you help me ___ this maths problem?"}, {"answer": 2, "explain": "“在将来”固定搭配是 in the future。", "options": ["at", "on", "in", "of"], "stem": "He wants to be a scientist ___ the future."}, {"answer": 1, "explain": "“了解动植物”用 learn about plants and animals。", "options": ["for", "about", "with", "of"], "stem": "I like biology because I can learn ___ plants and animals."}, {"answer": 0, "explain": "二选一的问句中间用 or。", "options": ["or", "but", "so", "and"], "stem": "—Do you like music ___ maths? —Music."}, {"answer": 0, "explain": "make the class＋形容词，“使课堂有趣”，用 interesting。", "options": ["interesting", "interestingly", "interested", "interest"], "stem": "The teacher makes the class ___."}], "unit": 4}, {"grammar": "情态动词 can；want to do / would like to do；be good at＋动名词", "questions": [{"answer": 0, "explain": "Can 开头的问句，肯定回答用 Sure, I can。", "options": ["can", "do", "does", "can't"], "stem": "—Can you play Chinese chess? —Sure, I ___."}, {"answer": 3, "explain": "want to do 表示“想做某事”，want 后面跟 to＋动词原形。", "options": ["joining", "join", "joins", "to join"], "stem": "I want ___ the drama club."}, {"answer": 3, "explain": "Can I…? 问可不可以，肯定回答用 Sure, you can。", "options": ["do", "does", "can't", "can"], "stem": "—Can I learn to play weiqi too? —Sure, you ___."}, {"answer": 0, "explain": "be good at 后面跟动词的 -ing 形式，tell 变成 telling。", "options": ["telling", "tell", "to tell", "tells"], "stem": "She is good at ___ stories."}, {"answer": 1, "explain": "否定句里“任何”用 any，不用 some。", "options": ["an", "any", "some", "a"], "stem": "I'd love to, but I can't play ___ musical instruments."}, {"answer": 0, "explain": "“对大自然感兴趣”固定搭配是 be interested in。", "options": ["in", "on", "of", "at"], "stem": "He is interested ___ nature."}, {"answer": 2, "explain": "drama club 是“戏剧社团”，club 在这里是单数名词。", "options": ["clubs", "club", "clubhouse", "clubbing"], "stem": "I want to join the drama ___."}, {"answer": 0, "explain": "can 后面跟动词原形，所以用 play。", "options": ["play", "to play", "playing", "plays"], "stem": "Can you ___ the drums?"}, {"answer": 3, "explain": "can 后面跟动词原形，所以用 take。", "options": ["took", "taking", "takes", "take"], "stem": "We can ___ photos of wildlife in the nature club."}, {"answer": 0, "explain": "“我想加入”委婉的说法是 I would like to…。", "options": ["would", "do", "will", "can"], "stem": "I ___ like to join the art club."}], "unit": 5}, {"grammar": "一般现在时第三人称单数；What time…? 与钟点表达；频度词的位置与形式", "questions": [{"answer": 1, "explain": "主语是 Mike，问时间的一般现在时疑问句用 does。", "options": ["are", "does", "do", "is"], "stem": "—What time ___ Mike usually get to school? —At 7:30 a.m."}, {"answer": 0, "explain": "主语是 he，动词要加 s，play 变成 plays。", "options": ["plays", "playing", "play", "to play"], "stem": "He usually ___ ping-pong after school."}, {"answer": 2, "explain": "主语是 she，动词要加 s，brush 变成 brushes。", "options": ["to brush", "brushing", "brushes", "brush"], "stem": "She ___ her teeth every morning."}, {"answer": 3, "explain": "“七点一刻”是 a quarter past seven，past 表示“过”。", "options": ["to", "on", "at", "past"], "stem": "It's a quarter ___ seven now."}, {"answer": 0, "explain": "“八点半”是 half past eight，past 表示“过”。", "options": ["past", "on", "to", "at"], "stem": "It's half ___ eight."}, {"answer": 1, "explain": "这里要填副词 usually，usual 是形容词，use/uses 是动词，都不对。", "options": ["usual", "usually", "use", "uses"], "stem": "He ___ plays basketball on Sunday."}, {"answer": 0, "explain": "说具体的几点钟，前面用介词 at。", "options": ["At", "On", "In", "For"], "stem": "—What time do you go to bed? —___ 9:30."}, {"answer": 2, "explain": "主语是 my mother，动词要加 s，prepare 变成 prepares。", "options": ["preparing", "prepare", "prepares", "to prepare"], "stem": "My mother ___ breakfast for me every day."}, {"answer": 2, "explain": "这是谚语“早睡早起”，to 后面跟动词原形 rise。", "options": ["rising", "rose", "rise", "rises"], "stem": "\"Early to bed, early to ___!\""}, {"answer": 3, "explain": "主语是 each lesson，是单数，be 动词用 is。", "options": ["am", "are", "be", "is"], "stem": "Each lesson ___ 45 minutes long."}], "unit": 6}, {"grammar": "序数词与日期表达；How much / How many；购物交际用语；数量词", "questions": [{"answer": 0, "explain": "说具体的某一天，日期前面用介词 on。", "options": ["on", "in", "at", "of"], "stem": "—When is your birthday? —It's ___ 23rd November."}, {"answer": 1, "explain": "问价格用 How much，问数量才用 How many。", "options": ["long", "much", "many", "old"], "stem": "—How ___ is the birthday cake? —165 yuan."}, {"answer": 2, "explain": "kilos 是可以数的，问数量用 How many。", "options": ["old", "much", "many", "long"], "stem": "—How ___ kilos do you want? —Two kilos."}, {"answer": 0, "explain": "商店里接受帮助，礼貌地回答 Yes, please。", "options": ["please", "please to", "pleases", "pleasing"], "stem": "—Can I help you? —Yes, ___."}, {"answer": 3, "explain": "“一双鞋”固定搭配是 a pair of shoes。", "options": ["to", "for", "with", "of"], "stem": "I want to buy a pair ___ shoes for the party."}, {"answer": 2, "explain": "How many 后面跟可数名词复数，kilo 的复数是 kilos。", "options": ["kilogram", "a kilo", "kilos", "kilo"], "stem": "—How many ___ of yogurt do you want? —Two."}, {"answer": 1, "explain": "“总价是 165 元”用 The total is 165 yuan，total 在这里是名词。", "options": ["all", "total", "totaling", "totally"], "stem": "—How much is the cake? —The ___ is 165 yuan."}, {"answer": 3, "explain": "“……的象征”固定搭配是 a symbol of。", "options": ["to", "for", "with", "of"], "stem": "Long noodles are a symbol ___ a long life."}, {"answer": 2, "explain": "and 连接两个并列的动作，make 是原形，blow 也用原形。", "options": ["blew", "blows", "blow", "blowing"], "stem": "Then I make a wish and ___ out the candles."}, {"answer": 3, "explain": "“好主意”用 Good idea，idea 在这里是单数名词。", "options": ["ideal", "ideas", "ideally", "idea"], "stem": "—How about a surprise party for them? —Good ___."}], "unit": 7}]};
 
 /* ================= v34：单元测验（模拟考试） =================
    每单元 10 题：听音选词×4（放单词音频，复用 playWord）＋看词选义×3（复用
@@ -9088,6 +9211,12 @@ let readingState36 = null; /* v36：阅读理解状态 */
 let writingState37 = null; /* v37：写作仿写状态 */
 let shadowState38 = null; /* v38：跟读打分状态 */
 let shadowRec38 = null, shadowStream38 = null, shadowGen38 = 0, shadowBusy38 = false, shadowTimer38 = null;
+/* v46：做题页顶部进度条（第 X/Y 题）——写作单题无进度，隐藏进度条 */
+function quizProg46(done, total) {
+  const f = $("quizProgFill"); if (!f) return;
+  f.parentElement.style.display = "";
+  f.style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+}
 async function startQuiz34(u) {
   setActiveUnit(u);
   $("menuVeil").classList.add("hidden");
@@ -9112,15 +9241,17 @@ function showQuizQ34() {
   const q = s.qs[s.idx];
   s.answered = false;
   $("quizProg").textContent = "第 " + (s.idx + 1) + "/" + s.qs.length + " 题 · 已对 " + s.correct + " 题";
+  quizProg46(s.idx + 1, s.qs.length);
   $("quizNextBtn").classList.add("hidden");
   const lb = $("quizListenBtn");
-  if (q.type === "listen-word" || q.type === "listen-sentence") { lb.classList.remove("hidden"); lb.textContent = "🔊 听一听"; }
+  if (q.type === "listen-word" || q.type === "listen-sentence") { lb.classList.remove("hidden"); lb.textContent = "🔊"; }
   else lb.classList.add("hidden");
   $("quizQ").innerHTML = quizEsc34(q.prompt);
   const box = $("quizOpts"); box.innerHTML = "";
-  q.opts.forEach(function (opt) {
+  q.opts.forEach(function (opt, i) {
     const b = document.createElement("button");
     b.className = "quiz-opt";
+    b.dataset.letter = "ABCD"[i];
     b.dataset.val = (typeof opt === "string") ? opt : opt.id;
     b.textContent = (typeof opt === "string") ? opt : (opt.icon + " " + opt.en);
     b.onclick = function () { quizAnswer34(b); };
@@ -9152,7 +9283,7 @@ function quizAnswer34(btn) {
     s.wrongs.push({ type: q.type, q: reviewQ, correct: reviewA, picked: pickedText, explain: explain41, word: q.word ? q.word.en : null });
     if (q.type === "listen-word" || q.type === "word-zh") { try { sealWord(q.word.id); } catch (e) {} }
   }
-  if (!ok) { $("quizQ").innerHTML += "<div class='quiz-explain'>❌ 答错了 " + quizEsc34(s.wrongs[s.wrongs.length - 1].explain) + "</div>"; }
+  if (!ok) { $("quizQ").innerHTML += "<div class='quiz-explain'><div class='qe-ttl'>💡 为什么错</div>" + quizEsc34(s.wrongs[s.wrongs.length - 1].explain) + "</div>"; }
   $("quizProg").textContent = "第 " + (s.idx + 1) + "/" + s.qs.length + " 题 · " + (ok ? "答对啦！" : "看讲解，再继续");
   const nb = $("quizNextBtn");
   nb.textContent = (s.idx + 1 >= s.qs.length) ? "看成绩 ▶" : "下一题 ▶";
@@ -9208,11 +9339,11 @@ function finishQuiz34() {
   const wrongWords41 = s.wrongs.filter(function (w) { return w.word; }).map(function (w) { return w.word; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
   const sentWrong41 = s.wrongs.filter(function (w) { return w.type === "listen-sentence"; }).length;
   const next41 = s.wrongs.length
-    ? "下次练什么：把上面 " + s.wrongs.length + " 道错题读一遍" + (wrongWords41.length ? "——错的词（" + wrongWords41.join("、") + "）去听音抢答里再认一次" : "") + (sentWrong41 ? "；听句选答错了 " + sentWrong41 + " 道，再听两遍原声" : "") + "。"
-    : "下次练：全对！去下一单元测一测。";
+    ? "把上面 " + s.wrongs.length + " 道错题读一遍" + (wrongWords41.length ? "——错的词（" + wrongWords41.join("、") + "）去听音抢答里再认一次" : "") + (sentWrong41 ? "；听句选答错了 " + sentWrong41 + " 道，再听两遍原声" : "") + "。"
+    : "全对！去下一单元测一测。";
   $("quizReview").innerHTML = (s.wrongs.length
     ? "<div class='qr-wrong'>错题回顾（错词已收进封印本，听音抢答里会再遇到）：</div>" + s.wrongs.map(function (w) { return "<div>✗ " + quizEsc34(w.q) + " → 正确答案：" + quizEsc34(w.correct) + "（你选了 " + quizEsc34(w.picked) + "）" + (w.explain ? "<br>💡 " + quizEsc34(w.explain) : "") + "</div>"; }).join("")
-    : "<div class='qr-ok'>全部答对，一个错题都没有！</div>") + "<div class='quiz-explain' style='margin-top:10px;'>📝 " + quizEsc34(next41) + "</div>";
+    : "<div class='qr-ok'>全部答对，一个错题都没有！</div>") + "<div class='quiz-explain qe-next'><div class='qe-ttl'>📝 下次练什么</div>" + quizEsc34(next41) + "</div>";
 }
 
 /* ================= v35：语法闯关 =================
@@ -9238,6 +9369,7 @@ function showGrammarQ35() {
   const q = s.qs[s.idx];
   s.answered = false;
   $("quizProg").textContent = "第 " + (s.idx + 1) + "/" + s.qs.length + " 题 · " + s.grammar + " · 已对 " + s.correct + " 题";
+  quizProg46(s.idx + 1, s.qs.length);
   $("quizNextBtn").classList.add("hidden");
   $("quizListenBtn").classList.add("hidden");
   $("quizQ").innerHTML = quizEsc34(q.stem);
@@ -9245,6 +9377,7 @@ function showGrammarQ35() {
   q.options.forEach(function (opt, i) {
     const b = document.createElement("button");
     b.className = "quiz-opt";
+    b.dataset.letter = "ABCD"[i];
     b.dataset.val = String(i);
     b.textContent = opt;
     b.onclick = function () { grammarAnswer35(b); };
@@ -9264,7 +9397,7 @@ function grammarAnswer35(btn) {
     try { playSfx("whistle"); } catch (e) {}
     s.wrongs.push({ q: q.stem, correct: q.options[q.answer], picked: q.options[picked], explain: q.explain });
   }
-  $("quizQ").innerHTML = quizEsc34(q.stem) + "<div class='quiz-explain'>" + (ok ? "✅ 答对了！" : "❌ 答错了") + " " + quizEsc34(q.explain) + "</div>";
+  $("quizQ").innerHTML = quizEsc34(q.stem) + "<div class='quiz-explain" + (ok ? " qe-ok" : "") + "'><div class='qe-ttl'>" + (ok ? "✅ 答对了！" : "💡 为什么错") + "</div>" + quizEsc34(q.explain) + "</div>";
   $("quizProg").textContent = "第 " + (s.idx + 1) + "/" + s.qs.length + " 题 · " + (ok ? "答对啦！" : "看讲解，再继续");
   const nb = $("quizNextBtn");
   nb.textContent = (s.idx + 1 >= s.qs.length) ? "看成绩 ▶" : "下一题 ▶";
@@ -9284,11 +9417,11 @@ function finishGrammar35() {
   $("quizScore").textContent = score + " 分";
   $("quizResSub").textContent = "答对 " + s.correct + "/" + s.qs.length + " 题" + (score >= 80 ? " · 太棒了！" : score >= 60 ? " · 继续加油！" : " · 多练练，下次更好！");
   const next42 = s.wrongs.length
-    ? "下次练什么：把上面 " + s.wrongs.length + " 道错题的讲解读一遍，重点是“" + s.grammar + "”，再测一次，目标 100 分。"
-    : "下次练：全对！去下一单元闯关。";
+    ? "把上面 " + s.wrongs.length + " 道错题的讲解读一遍，重点是“" + s.grammar + "”，再测一次，目标 100 分。"
+    : "全对！去下一单元闯关。";
   $("quizReview").innerHTML = (s.wrongs.length
     ? "<div class='qr-wrong'>错题回顾（讲解都在下面，记住了下次别再错）：</div>" + s.wrongs.map(function (w) { return "<div>✗ " + quizEsc34(w.q) + " → 正确答案：" + quizEsc34(w.correct) + "（你选了 " + quizEsc34(w.picked) + "）<br>💡 " + quizEsc34(w.explain) + "</div>"; }).join("")
-    : "<div class='qr-ok'>全部答对，一个错题都没有！</div>") + "<div class='quiz-explain' style='margin-top:10px;'>📝 " + quizEsc34(next42) + "</div>";
+    : "<div class='qr-ok'>全部答对，一个错题都没有！</div>") + "<div class='quiz-explain qe-next'><div class='qe-ttl'>📝 下次练什么</div>" + quizEsc34(next42) + "</div>";
 }
 
 /* ================= v36：阅读理解 =================
@@ -9307,6 +9440,7 @@ async function startReading36(u) {
   quizMode35 = "reading"; quizState34 = null; window.__quiz34 = null; grammarState35 = null; window.__grammar35 = null;
   window.__reading36 = readingState36;
   $("quizProg").textContent = "读一读短文，再回答 4 道题";
+  quizProg46(0, 4);
   $("quizNextBtn").classList.add("hidden");
   $("quizListenBtn").classList.add("hidden");
   $("quizQ").innerHTML = "<div class='reading-passage'><div class='rp-title'>" + quizEsc34(bank.title) + "</div>" + quizEsc34(bank.passage) + "</div>";
@@ -9322,6 +9456,7 @@ function showReadingQ36() {
   const q = s.qs[s.idx];
   s.answered = false;
   $("quizProg").textContent = "第 " + (s.idx + 1) + "/" + s.qs.length + " 题 · 已对 " + s.correct + " 题";
+  quizProg46(s.idx + 1, s.qs.length);
   $("quizNextBtn").classList.add("hidden");
   $("quizListenBtn").classList.add("hidden");
   $("quizQ").innerHTML = quizEsc34(q.q) + "<div><button class='quiz-opt' id='readingLookBtn' style='margin-top:10px;'>📖 看短文</button></div><div class='reading-passage hidden' id='readingPassageBox'><div class='rp-title'>" + quizEsc34(s.title) + "</div>" + quizEsc34(s.passage) + "</div>";
@@ -9330,6 +9465,7 @@ function showReadingQ36() {
   q.options.forEach(function (opt, i) {
     const b = document.createElement("button");
     b.className = "quiz-opt";
+    b.dataset.letter = "ABCD"[i];
     b.dataset.val = String(i);
     b.textContent = opt;
     b.onclick = function () { readingAnswer36(b); };
@@ -9349,7 +9485,7 @@ function readingAnswer36(btn) {
     try { playSfx("whistle"); } catch (e) {}
     s.wrongs.push({ q: q.q, correct: q.options[q.answer], picked: q.options[picked], explain: q.why || "" });
   }
-  if (!ok && q.why) { $("quizQ").innerHTML += "<div class='quiz-explain'>❌ 答错了 💡 " + quizEsc34(q.why) + "</div>"; }
+  if (!ok && q.why) { $("quizQ").innerHTML += "<div class='quiz-explain'><div class='qe-ttl'>💡 为什么错</div>" + quizEsc34(q.why) + "</div>"; }
   $("quizProg").textContent = "第 " + (s.idx + 1) + "/" + s.qs.length + " 题 · " + (ok ? "答对啦！" : "看定位，再继续");
   const nb = $("quizNextBtn");
   nb.textContent = (s.idx + 1 >= s.qs.length) ? "看成绩 ▶" : "下一题 ▶";
@@ -9372,11 +9508,11 @@ function finishReading36() {
   const nVocab43 = s.wrongs.filter(function (w) { return /means/.test(w.q); }).length;
   const nDetail43 = s.wrongs.length - nMain43 - nVocab43;
   const next43 = s.wrongs.length
-    ? "下次练什么：错了 " + s.wrongs.length + " 道（细节 " + nDetail43 + " 道、主旨 " + nMain43 + " 道、词义 " + nVocab43 + " 道）——答题前先点“看短文”，在短文里找到那句话再选。"
-    : "下次练：全对！去下一单元读一读。";
+    ? "错了 " + s.wrongs.length + " 道（细节 " + nDetail43 + " 道、主旨 " + nMain43 + " 道、词义 " + nVocab43 + " 道）——答题前先点“看短文”，在短文里找到那句话再选。"
+    : "全对！去下一单元读一读。";
   $("quizReview").innerHTML = (s.wrongs.length
     ? "<div class='qr-wrong'>错题回顾（定位都在下面，记住答案在短文哪一句）：</div>" + s.wrongs.map(function (w) { return "<div>✗ " + quizEsc34(w.q) + " → 正确答案：" + quizEsc34(w.correct) + "（你选了 " + quizEsc34(w.picked) + "）" + (w.explain ? "<br>💡 " + quizEsc34(w.explain) : "") + "</div>"; }).join("")
-    : "<div class='qr-ok'>全部答对，一个错题都没有！</div>") + "<div class='quiz-explain' style='margin-top:10px;'>📝 " + quizEsc34(next43) + "</div>";
+    : "<div class='qr-ok'>全部答对，一个错题都没有！</div>") + "<div class='quiz-explain qe-next'><div class='qe-ttl'>📝 下次练什么</div>" + quizEsc34(next43) + "</div>";
 }
 
 /* ================= v37：写作仿写 =================
@@ -9384,7 +9520,7 @@ function finishReading36() {
    提交后本地规则当场给修改意见（句数／句首大写／句末标点／核心句型／拼写提示）＋范文一句，
    不打分。页面内无大模型调用——意见是本地规则检查＋人工范文，不是 AI 生成，文案不写“AI”。
    完成状态与原文记进共用存档 store.writing，家长报告同处展示。 */
-const WRITING_COMMON37 = ("i am is are my the a an in on at to and because very much like likes want can go goes get gets up school day every he she it we they this that there here what when where who how why not no yes do does did have has with for of from by as be been was were will would so then but or if").split(" ");
+const WRITING_COMMON37 = ("i am is are my the a an in on at to and because very much like likes want can go goes get gets up school day every he she it we they this that there here what when where who how why not no yes do does did have has with for of from by as be been was were will would so then but or if hello hi morning afternoon evening welcome thanks thank sorry excuse nice meet bye goodbye").split(" ");
 function writingVocab37(u) {
   const v = new Set(WRITING_COMMON37);
   quizWords34(u).forEach(function (w) { v.add(w.en.toLowerCase()); });
@@ -9425,6 +9561,7 @@ async function startWriting37(u) {
   quizMode35 = "writing"; quizState34 = null; window.__quiz34 = null; grammarState35 = null; window.__grammar35 = null; readingState36 = null; window.__reading36 = null;
   window.__writing37 = writingState37;
   $("quizProg").textContent = bank.prompt;
+  const pb46 = document.querySelector("#quizVeil .quiz-progress"); if (pb46) pb46.style.display = "none";
   $("quizNextBtn").classList.add("hidden");
   $("quizListenBtn").classList.add("hidden");
   $("quizQ").innerHTML = "<div style='font-size:15px;line-height:1.6;'>" + quizEsc34(bank.prompt) + "<div class='zh-line'>仿写句型：" + quizEsc34(bank.patternHint) + "</div></div>";
@@ -9525,6 +9662,7 @@ function showShadowQ38() {
   const s = shadowState38; if (!s) return;
   const it = s.items[s.idx];
   $("quizProg").textContent = "第 " + (s.idx + 1) + "/" + s.items.length + " 句 · 先听原声，再点麦克风跟读";
+  quizProg46(s.idx + 1, s.items.length);
   $("quizNextBtn").classList.add("hidden");
   $("quizListenBtn").classList.add("hidden");
   $("quizQ").innerHTML = "<div class='shadow-sent'>" + quizEsc34(it.text) + "</div>";
@@ -9627,12 +9765,12 @@ function finishShadow38() {
   $("quizResSub").textContent = "3 句平均分 · " + scores.join(" / ") + " 分" + (avg >= 80 ? " · 太棒了！" : avg >= 60 ? " · 继续加油！" : " · 多读几遍，下次更好！");
   const allMissed45 = [];
   s.results.forEach(function (r) { if (r) r.marks.forEach(function (m) { if (!m.ok && allMissed45.indexOf(m.w) === -1) allMissed45.push(m.w); }); });
-  const next45 = allMissed45.length ? "下次练什么：把读错的词（" + allMissed45.join("、") + "）每个读三遍，再来一次，目标 90 分以上。" : "下次练：全对！去下一单元读一读。";
+  const next45 = allMissed45.length ? "把读错的词（" + allMissed45.join("、") + "）每个读三遍，再来一次，目标 90 分以上。" : "全对！去下一单元读一读。";
   $("quizReview").innerHTML = s.results.map(function (r, i) {
     if (!r) return "<div>第 " + (i + 1) + " 句：没读过</div>";
     const miss45 = r.marks.filter(function (m) { return !m.ok; }).map(function (m) { return m.w; });
     return "<div>第 " + (i + 1) + " 句 " + r.score + " 分： " + quizEsc34(r.text) + (miss45.length ? "（读错：" + quizEsc34(miss45.join("、")) + "）" : "") + "</div>";
-  }).join("") + "<div class='quiz-explain' style='margin-top:10px;'>📝 " + quizEsc34(next45) + "</div>";
+  }).join("") + "<div class='quiz-explain qe-next'><div class='qe-ttl'>📝 下次练什么</div>" + quizEsc34(next45) + "</div>";
 }
 
 /* Unit 2 加载门与后台装载（仿 ensureFirstRoundMedia / startLoading） */
