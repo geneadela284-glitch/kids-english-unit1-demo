@@ -320,11 +320,23 @@
   .timerbar { height:10px; background:#e8dcbb; border-radius:99px; margin:10px 0 4px; overflow:hidden; }
   .timerbar i { display:block; height:100%; width:100%; transform-origin:left center; background:linear-gradient(90deg,#1e9e75,#ffb52e,#ff6b5e); border-radius:99px; }
   .timer-num { font-size:12px; color:#a08c5f; font-weight:700; text-align:right; min-height:15px; }
-  .game-prompt { display:flex; align-items:center; gap:10px; margin:8px 0 10px; }
+  .game-prompt { display:flex; align-items:center; justify-content:center; gap:10px; margin:2px 0 10px; min-height:0; }
   .game-sealtag { font-size:12px; font-weight:800; color:#6a34b0; background:#f7f0ff; border:2px solid #c9a7eb; border-radius:999px; padding:4px 10px; display:none; }
   .game-sealtag.show { display:inline-block; }
   #gameListen.listen-pulse { animation:listenPulse .9s ease-in-out infinite; }
   @keyframes listenPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.12);} }
+  /* v56：听一听改放底部拇指区——大圆钮（单手握持拇指自然落点），按压有回缩＋阴影收小 */
+  .game-listen-dock { margin-top:20px; display:flex; justify-content:center; padding-bottom:10px; }
+  .game-listen {
+    width:92px; height:92px; border-radius:50%; border:3px solid #0f7a58; cursor:pointer;
+    background:radial-gradient(circle at 35% 30%, #2fbf8f, #1e9e75 60%, #157a58); color:#fff;
+    box-shadow:0 6px 0 #0f6b4c, 0 12px 24px rgba(21,122,88,.35);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    transition:transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color:transparent;
+  }
+  .game-listen:active { transform:scale(.93) translateY(2px); box-shadow:0 2px 0 #0f6b4c, 0 6px 12px rgba(21,122,88,.3); }
+  .game-listen .gl-ico { font-size:34px; line-height:1; }
+  .game-listen .gl-txt { font-size:15px; font-weight:900; line-height:1; }
   .game-cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .gcard {
     border:3px solid #d9cba6; background:#fff; border-radius:16px; padding:14px 6px 11px;
@@ -759,6 +771,12 @@
   .auth-input:focus { outline:2px solid #2f80ed; outline-offset:0; }
   .auth-err { background:#fde8e8; color:#b91c1c; border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.5; margin:10px 0 0; text-align:left; }
   .auth-note { font-size:12px; color:#7a5c38; margin-top:12px; line-height:1.6; }
+  .auth-consent { display:flex; align-items:center; gap:6px; font-size:13px; color:#7a5c38; margin:10px 2px 0; text-align:left; line-height:1.5; }
+  .auth-consent input { width:18px; height:18px; accent-color:#22a06b; flex:none; }
+  .auth-consent a { color:#2f80ed; }
+  .auth-ok { background:#e6f4ea; color:#1e7a4c; border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.5; margin:10px 0 0; text-align:left; }
+  .privacy-body { font-size:14px; line-height:1.7; color:#4a3220; text-align:left; }
+  .privacy-body p { margin:8px 0; }
   .auth-card .big { width:100%; padding:14px 0; margin-top:14px; }
   .auth-card .menu-back { margin-top:10px; }
   .child-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 4px; }
@@ -952,12 +970,14 @@
       <div class="timer-num" id="timerNum"></div>
       <div id="gamePlay">
         <div class="game-prompt">
-          <button class="btn go" id="gameListen">🔊 听一听</button>
           <span class="game-sealtag" id="gameSealTag"></span>
         </div>
         <div class="game-cards" id="gameCards"></div>
         <div class="game-msg" id="gameMsg">听清楚，点对的词卡！</div>
         <div class="game-msg-zh zh-line" id="gameMsgZh"></div>
+        <div class="game-listen-dock">
+          <button class="game-listen" id="gameListen" aria-label="听一听"><span class="gl-ico">🔊</span><span class="gl-txt">听一听</span></button>
+        </div>
       </div>
       <div class="game-end hidden" id="gameEnd">
         <div class="game-end-title" id="gameEndTitle"></div>
@@ -1131,25 +1151,65 @@
             <div class="auth-err hidden" id="acctPwErr53"></div>
             <button class="btn go" id="acctPwSubmit53" style="width:100%;margin-top:10px;">确认改密码</button>
           </div>
+          <div class="acct-row"><span>📧 找回邮箱</span><b id="acctRecovery53">—</b></div>
+          <div id="acctRecoveryForm53">
+            <input class="auth-input" id="acctRecoveryInput53" type="email" placeholder="绑定邮箱，用于找回密码">
+            <div class="auth-err hidden" id="acctRecoveryErr53"></div>
+            <button class="btn go" id="acctRecoverySubmit53" style="width:100%;margin-top:10px;">保存找回邮箱</button>
+          </div>
+          <button class="menu-back" id="acctPrivacy53">《隐私政策》</button>
         </div>
         <button class="menu-back" data-menu-back>← 回菜单</button>
       </div>
     </div>
 
 
-    <!-- v53：家长帐号 -->
+    <!-- v53：家长帐号；v55：找回密码＋找回邮箱＋隐私政策 -->
     <div class="veil hidden" id="authVeil">
       <div class="auth-card">
         <img class="auth-mimi" src="mimi-mascot.webp" alt="Mimi 老师">
         <div class="menu-ttl">家长登录</div>
         <div class="menu-sub">一个帐号，管家里所有孩子 · 进度存云端，换设备也不丢</div>
         <div class="auth-err hidden" id="authErr"></div>
-        <input class="auth-input" id="authLogin" type="text" placeholder="手机号或邮箱" autocomplete="username" inputmode="email">
-        <input class="auth-input" id="authPass" type="password" placeholder="密码（至少 8 位）" autocomplete="current-password">
-        <button class="big" id="authSubmit">登录</button>
-        <button class="menu-back" id="authToggle">还没有帐号？点这里注册</button>
-        <button class="menu-back" id="authOffline">离线试用（只存本机）</button>
-        <div class="auth-note">离线试用：进度只存在这台设备上，不同步，换设备会丢；联网后点菜单里的提示登录同步。</div>
+        <div id="authForm">
+          <input class="auth-input" id="authLogin" type="text" placeholder="手机号或邮箱" autocomplete="username" inputmode="email">
+          <input class="auth-input" id="authPass" type="password" placeholder="密码（至少 8 位）" autocomplete="current-password">
+          <input class="auth-input hidden" id="authRecovery" type="email" placeholder="找回邮箱（选填，手机号注册时建议填）" autocomplete="email">
+          <label class="auth-consent hidden" id="authConsentRow"><input type="checkbox" id="authConsent"> 我已阅读并同意<a href="javascript:void(0)" id="authPrivacyLink">《隐私政策》</a></label>
+          <button class="big" id="authSubmit">登录</button>
+          <button class="menu-back" id="authForgot">忘记密码？</button>
+          <button class="menu-back" id="authToggle">还没有帐号？点这里注册</button>
+          <button class="menu-back" id="authOffline">离线试用（只存本机）</button>
+          <div class="auth-note">离线试用：进度只存在这台设备上，不同步，换设备会丢；联网后点菜单里的提示登录同步。</div>
+        </div>
+        <div id="resetBox" class="hidden">
+          <div class="menu-sub" style="margin-bottom:4px;">验证码会发到帐号绑定的邮箱，15 分钟内有效</div>
+          <div class="auth-err hidden" id="resetErr"></div>
+          <div class="auth-ok hidden" id="resetMsg"></div>
+          <input class="auth-input" id="resetLogin" type="text" placeholder="手机号或邮箱" autocomplete="username" inputmode="email">
+          <button class="btn go" id="resetSendBtn" style="width:100%;">发送验证码</button>
+          <div id="resetStep2" class="hidden">
+            <input class="auth-input" id="resetCode" type="text" placeholder="6 位验证码" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+            <input class="auth-input" id="resetNewPw" type="password" placeholder="新密码（至少 8 位）" autocomplete="new-password">
+            <button class="btn go" id="resetDoBtn" style="width:100%;">重置密码并登录</button>
+          </div>
+          <button class="menu-back" id="resetBack">返回登录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="veil hidden" id="privacyVeil">
+      <div class="auth-card">
+        <div class="menu-ttl">隐私政策</div>
+        <div class="privacy-body">
+          <p>少儿英语陪练是给初一孩子练英语口语的学习工具，由家长注册和管理。</p>
+          <p><b>我们收集什么：</b>家长的手机号或邮箱、加密保存的密码；孩子的昵称、年级、当前单元；学习进度（做对的句子、测验分数、贴纸、封印本）。孩子跟读的录音只存在本机，服务端只存一份录音清单，不存录音本身。</p>
+          <p><b>用来做什么：</b>只用来让孩子接着学、给家长看学习报告。不做广告，不卖给任何人，不用来做别的事。</p>
+          <p><b>存在哪：</b>我们自己的服务器（国内阿里云），只有管理员能看。</p>
+          <p><b>家长可以：</b>随时在设置里改密码、绑定或更换找回邮箱、删除孩子的录音、退出登录。想删除帐号和全部数据，请通过收到本链接的渠道联系管理员删除。</p>
+          <p>注册即表示家长同意以上内容。政策有变时，会在登录页提示。</p>
+        </div>
+        <button class="btn go" id="privacyClose" style="width:100%;margin-top:10px;">知道了</button>
       </div>
     </div>
 
@@ -1451,7 +1511,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v54"; /* v54：登录一直保持——token 一年滑动有效（剩不到 30 天自动续满一年），每次联网返回 token_expires_at 即刷新本机存的过期时间；只有退出登录/改密码才掉线。v53：家长帐号＋多用户同步一期接线——登录/注册（手机号或邮箱＋密码≥8位）、选孩子（最多4个）、首次迁移提示、进菜单/进课拉快照（服务端为准，本机进度更多时先推后拉）、persist 节流推（30秒）、离线只存本机、原声删、设置页退出登录/改密码；只改本文件新增帐号模块＋报告删钮＋设置帐号区，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色 #9a7b52→#7a5c38；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动。v51：全站底色统一 #E1C7AE（封面顶部墙面取色；主页罩层底／二级菜单／七张选单元页／五项做题与结果页／听力抢答／课内／设置／家长报告／贴纸册全改平底 #E1C7AE，v48 顶部淡模块色渐变＋底部装饰圆点全删；模块主色只留页头／进度条／A-D 徽章／主按钮／分数环）＋全站按钮按压反馈（:active 缩 0.96＋阴影收小，开始学习钮 2.8s 呼吸光晕）；只改 CSS，题目、答案、分数逻辑、题序、媒体一字不动。v50：主页封面重出＋删顶部实色标题带——新封面 1008×2128（约 9:19 超高竖版；390×844 屏 cover 可见宽 97.6%，主副标题与三人完整无裁切；9:16 图在该屏只见 82% 宽、标题首尾字必被裁，故未用 9:16）；.cover-title 的 CSS 与 div 全删，贴纸册钮与开始学习钮保留；其余一字不动。v49：选单元页标题掉单字修复——.pick-title 与单元选择 .idx-name 由 15px 改 14px（实测七张页 U1–U6 标题单行 124px/卡宽 128px，末张 Unit 7 通栏卡标题加 text-wrap:balance 断在“·”后成“Unit 7 · / 生日派对”两行、不断词）；其余 v48 一字不动。v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BUILD_VERSION = "v56"; /* v56：seg12-nameok 重出无名版（视频不再喊占位名 Leo；语音窗 0–7.82s，NATIVE_END 8.22→7.82，响度 −23.5 dB）＋听力抢答听一听改底部 92px 绿圆大钮＋首轮悄悄试自动播＋speakOver 短句播一遍不定格（v55 未上线时并入的修法，见 v55 条）；只改 seg12 媒体、游戏听一听与 speakOver 循环，题目、答案、分数逻辑、题序、课内流程一字不动。v55：找回密码（邮箱验证码重置）＋找回邮箱（注册选填／设置绑定）＋隐私政策（注册须勾选同意）；只改帐号模块与设置页，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v54：登录一直保持——token 一年滑动有效（剩不到 30 天自动续满一年），每次联网返回 token_expires_at 即刷新本机存的过期时间；只有退出登录/改密码才掉线。v53：家长帐号＋多用户同步一期接线——登录/注册（手机号或邮箱＋密码≥8位）、选孩子（最多4个）、首次迁移提示、进菜单/进课拉快照（服务端为准，本机进度更多时先推后拉）、persist 节流推（30秒）、离线只存本机、原声删、设置页退出登录/改密码；只改本文件新增帐号模块＋报告删钮＋设置帐号区，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色 #9a7b52→#7a5c38；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动。v51：全站底色统一 #E1C7AE（封面顶部墙面取色；主页罩层底／二级菜单／七张选单元页／五项做题与结果页／听力抢答／课内／设置／家长报告／贴纸册全改平底 #E1C7AE，v48 顶部淡模块色渐变＋底部装饰圆点全删；模块主色只留页头／进度条／A-D 徽章／主按钮／分数环）＋全站按钮按压反馈（:active 缩 0.96＋阴影收小，开始学习钮 2.8s 呼吸光晕）；只改 CSS，题目、答案、分数逻辑、题序、媒体一字不动。v50：主页封面重出＋删顶部实色标题带——新封面 1008×2128（约 9:19 超高竖版；390×844 屏 cover 可见宽 97.6%，主副标题与三人完整无裁切；9:16 图在该屏只见 82% 宽、标题首尾字必被裁，故未用 9:16）；.cover-title 的 CSS 与 div 全删，贴纸册钮与开始学习钮保留；其余一字不动。v49：选单元页标题掉单字修复——.pick-title 与单元选择 .idx-name 由 15px 改 14px（实测七张页 U1–U6 标题单行 124px/卡宽 128px，末张 Unit 7 通栏卡标题加 text-wrap:balance 断在“·”后成“Unit 7 · / 生日派对”两行、不断词）；其余 v48 一字不动。v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
 const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -2770,7 +2830,7 @@ const NATIVE_END = {
   seg1: 7.70, seg2: 9.60, seg3: 7.20, seg4: 9.60, seg5: 7.40, seg6: 9.50, seg7: 9.40,
   seg8chaos: 8.86, seg8defend: 8.72, seg8fullname: 9.66, seg8thatme: 9.68, seg8tennis: 9.58, seg8hobby: 10.00,
   seg9: 9.40, seg10: 9.30, seg11: 8.60,
-  seg12ok2: 5.00, seg12ok3: 7.60, seg12nameok: 8.22, seg12namerescue: 5.92, seg12namerescue2: 9.10,
+  seg12ok2: 5.00, seg12ok3: 7.60, seg12nameok: 7.82, seg12namerescue: 5.92, seg12namerescue2: 9.10,
   seg12branchask: 9.04, seg12agerescue: 6.84, seg12fromrescue: 7.38, seg12classrescue: 8.04,
   seg12parrot: 9.10, seg12act2intro: 5.94,
   /* ===== v23 Unit 2：语音窗结束点（r3 按新窗取）===== */
@@ -4693,6 +4753,20 @@ async function playSegment(segKey, lines) {
   freezeFrame(v);
 }
 /* 反应台词专用：垫上说话角色本人的动画重播（可指定循环窗口），嘴动着说，不再对着静帧说话 */
+/* v56：取一句 TTS 的实际时长（秒），供 speakOver 判断循环窗是否需要。
+   先看 Web Audio 解好的 buffer，再看 <audio> 元素的 metadata；都拿不到返回 0，
+   调用方按未知处理（保持旧行为，不冒险）。 */
+function dlgDuration(file) {
+  try {
+    const b = dlgBuffers["audio/" + file];
+    if (b && isFinite(b.duration) && b.duration > 0) return b.duration;
+  } catch (e) {}
+  try {
+    const a = getAudio(file);
+    if (a && isFinite(a.duration) && a.duration > 0) return a.duration;
+  } catch (e) {}
+  return 0;
+}
 async function speakOver(segKey, who, text, audio, fromT, loopToT) {
   const myGen = lessonGen; /* v24 补：回主菜单后后台链路在此停住——见 goHome */
   teardownMic(); /* v20 音量修复：TTS 播出前也停掉麦克风流，iOS 音频会话回媒体模式 */
@@ -4705,7 +4779,12 @@ async function speakOver(segKey, who, text, audio, fromT, loopToT) {
   let loopTimer = null;
   if (loopToT != null) {
     loopTimer = setInterval(() => {
-      if (v.currentTime >= loopToT || v.ended) { try { v.currentTime = fromT || 0; } catch (e) {} }
+      if (v.currentTime >= loopToT || v.ended) {
+        /* v56：只有语音长于循环窗才跳回起点——短句播一遍自然定格，消除约 250ms 回跳感；
+           时长未知时保持旧行为（继续循环），不让画面提前冻住 */
+        const dur = dlgDuration(audio);
+        if (!dur || dur > (loopToT - (fromT || 0)) + 0.3) { try { v.currentTime = fromT || 0; } catch (e) {} }
+      }
     }, 120);
   }
   await playVid(v);
@@ -8170,6 +8249,19 @@ function nextRound() {
     $("gameMsg").textContent = "点一下 🔊 听一听，先听一遍！";
     const lb = $("gameListen");
     if (lb) lb.classList.add("listen-pulse");
+    /* v56：首轮也悄悄试一次自动播——进游戏那一下点按就是手势，能响就直接响；
+       被拒不报错、不改文案，喇叭继续抖、等孩子点（旧逻辑：首轮完全不自动播，进门一片静） */
+    setTimeout(() => {
+      if (!gameState || gameState.over || gameState.roundSeq !== seq || !gameState.firstRound) return;
+      if (gameState.wordHeard || gameState.wordClaimed) return;
+      playGameWord(t.id).then(ok => {
+        if (ok && gameState && !gameState.over && gameState.roundSeq === seq) {
+          gameState.firstRound = false;
+          const b2 = $("gameListen");
+          if (b2) b2.classList.remove("listen-pulse");
+        }
+      }).catch(() => {});
+    }, 300);
     return;
   }
   /* 单词自动播：只播本轮目标词；本轮已答完/已换轮/已听过就不播（旧词不许漏进新一轮）。
@@ -8733,9 +8825,8 @@ async function playAct1() {
   /* 1 · Mimi 校门口迎新（配音 +150ms：等第一个张嘴动作起来） */
   await playNative("seg1", "Mimi", "Hey! You made it! First day at our school. I'm Mimi. What's YOUR name, new friend?");
   await childTurn("name");
-  /* v20：name-ok 走原生 seg12-nameok。注意：视频里说的是占位名 "Leo"，孩子名字
-     不是 Leo 时，耳听 "Leo" 与字幕上的孩子真名会对不上——已报父级定夺；
-     此处先按原生接，勿擅自改回 TTS。 */
+  /* v56：seg12-nameok 已重出无名版（r2）——视频里不再喊占位名 Leo，耳听与字幕
+     上的孩子真名一致；语音窗实测 0–7.82 秒，NATIVE_END 8.22→7.82；旧片已备份。 */
   await playNative("seg12nameok", "Mimi", "Nice to meet you, " + state.name + "! This card is yours. By the end of today, it will be FULL of you!");
 
   /* 2 · 分支点：先帮谁，孩子决定 */
@@ -11880,24 +11971,28 @@ resetVeilsToStart(); /* v21：初始化复位到开始界面（刷新回初始�
       服务器连不上不许白屏卡死，登录页有离线试用入口。
    8) 本机 kidsEnglish.v1 仍是离线缓存；退出登录不删本机数据，下次登录同一孩子可再迁。
    9) 登录一直保持：token 一年有效，每次联网用、剩不到 30 天时服务端自动续满一年；
-      只有家长自己点退出登录、或改密码，才会掉线重登。 */
+      只有家长自己点退出登录、或改密码，才会掉线重登。
+  10) v55 找回密码：登录页“忘记密码？”发 6 位邮箱验证码（15 分钟有效）重置；
+      手机号帐号可在注册时填找回邮箱、或在设置里绑定；注册须勾选同意《隐私政策》。 */
 var ACCT53_API = "https://huage-erp.kdns.fr/kidsapi";
 var ACCT53_TOK = "kidsAccounts.token";
 var ACCT53_EXP = "kidsAccounts.expires";
 var ACCT53_LOGIN = "kidsAccounts.login";
 var ACCT53_CHILD = "kidsAccounts.childId";
 var ACCT53_OFF = "kidsAccounts.offline";
+var ACCT53_REC = "kidsAccounts.recoveryMasked";
 var ACCT53_TOTAL_TURNS = 97;
 var ACCT53_CHILD_COLORS = ["#22a06b", "#2f80ed", "#8b5cf6", "#f59e0b"];
 var ACCT53_GRADES = ["七年级上", "七年级下", "八年级上", "八年级下", "九年级上", "九年级下"];
 var ACCT53_UNIT_NAMES = ["开学第一天", "家庭照片日", "校园参观日", "科目嘉年华", "社团招新日", "作息卡一天", "生日派对"];
-var acct53 = { token: null, expires: 0, login: "", childId: 0, offline: false, children: [] };
+var acct53 = { token: null, expires: 0, login: "", childId: 0, offline: false, children: [], recoveryMasked: null };
 try {
   acct53.token = localStorage.getItem(ACCT53_TOK) || null;
   acct53.expires = parseInt(localStorage.getItem(ACCT53_EXP) || "0", 10) || 0;
   acct53.login = localStorage.getItem(ACCT53_LOGIN) || "";
   acct53.childId = parseInt(localStorage.getItem(ACCT53_CHILD) || "0", 10) || 0;
   acct53.offline = localStorage.getItem(ACCT53_OFF) === "1";
+  acct53.recoveryMasked = localStorage.getItem(ACCT53_REC) || null;
 } catch (e) {}
 var acct53AuthMode = "login";
 var acct53CurrentChild = null;
@@ -11915,6 +12010,7 @@ function acct53SaveSession() {
     else { localStorage.removeItem(ACCT53_TOK); localStorage.removeItem(ACCT53_EXP); localStorage.removeItem(ACCT53_LOGIN); }
     if (acct53.childId) localStorage.setItem(ACCT53_CHILD, String(acct53.childId)); else localStorage.removeItem(ACCT53_CHILD);
     if (acct53.offline) localStorage.setItem(ACCT53_OFF, "1"); else localStorage.removeItem(ACCT53_OFF);
+    if (acct53.recoveryMasked) localStorage.setItem(ACCT53_REC, acct53.recoveryMasked); else localStorage.removeItem(ACCT53_REC);
   } catch (e) {}
 }
 function acct53Expired() { return !acct53.token || (Date.now() / 1000) > (acct53.expires - 60); }
@@ -11948,11 +12044,20 @@ async function acct53Fetch(path, opts) {
 }
 function acct53Show(id) { var el = $(id); if (el) el.classList.remove("hidden"); }
 function acct53Hide(id) { var el = $(id); if (el) el.classList.add("hidden"); }
+function acct53ApplyAuthMode() {
+  var reg = acct53AuthMode === "register";
+  var rec = $("authRecovery"); if (rec) rec.classList.toggle("hidden", !reg);
+  var con = $("authConsentRow"); if (con) con.classList.toggle("hidden", !reg);
+  var fg = $("authForgot"); if (fg) fg.classList.toggle("hidden", reg);
+  var btn = $("authSubmit"); if (btn) { btn.disabled = false; btn.textContent = reg ? "注册并登录" : "登录"; }
+  var tg = $("authToggle"); if (tg) tg.textContent = reg ? "已有帐号？点这里登录" : "还没有帐号？点这里注册";
+}
 function acct53ShowAuth(msg) {
   acct53Hide("childVeil"); acct53Hide("migrateVeil");
+  acct53Hide("resetBox"); acct53Show("authForm");
   var err = $("authErr");
   if (msg) { err.textContent = msg; err.classList.remove("hidden"); } else { err.classList.add("hidden"); }
-  var btn = $("authSubmit"); btn.disabled = false; btn.textContent = acct53AuthMode === "login" ? "登录" : "注册并登录";
+  acct53ApplyAuthMode();
   acct53Show("authVeil");
 }
 function acct53HideAuth() { acct53Hide("authVeil"); }
@@ -12105,7 +12210,7 @@ async function migrate53(child) {
   return { ok: true, body: r.body };
 }
 function acct53ClearSession() {
-  acct53.token = null; acct53.expires = 0; acct53.login = ""; acct53.childId = 0; acct53.children = []; acct53CurrentChild = null; acct53.offline = false; acct53AuthExpired = false;
+  acct53.token = null; acct53.expires = 0; acct53.login = ""; acct53.childId = 0; acct53.children = []; acct53CurrentChild = null; acct53.offline = false; acct53AuthExpired = false; acct53.recoveryMasked = null;
   pushPending53 = false;
   if (pushTimer53) { clearTimeout(pushTimer53); pushTimer53 = null; }
   try { localStorage.removeItem(ACCT53_TOK); localStorage.removeItem(ACCT53_EXP); localStorage.removeItem(ACCT53_LOGIN); localStorage.removeItem(ACCT53_CHILD); localStorage.removeItem(ACCT53_OFF); } catch (e) {}
@@ -12134,6 +12239,10 @@ function refreshAcct53() {
   var child = acct53CurrentChild;
   if (!child && acct53.childId) { (acct53.children || []).forEach(function (c) { if (c.id === acct53.childId) child = c; }); }
   childEl.textContent = child ? (child.nickname + " · " + (child.grade || "") + " · Unit " + (child.current_unit || 1)) : "—";
+  var recEl = $("acctRecovery53");
+  if (recEl) recEl.textContent = acct53.recoveryMasked || "—";
+  var recForm = $("acctRecoveryForm53");
+  if (recForm) recForm.style.display = (acct53.token && !acct53.offline) ? "" : "none";
   var pwBtn = $("acctPwBtn53");
   if (pwBtn) pwBtn.style.display = (acct53.token && !acct53.offline) ? "" : "none";
   var loBtn = $("acctLogoutBtn53");
@@ -12151,7 +12260,10 @@ async function acct53Submit() {
   try {
     var r;
     if (acct53AuthMode === "register") {
-      r = await acct53Fetch("/register", { method: "POST", body: JSON.stringify({ login: login, password: pw }) });
+      if (!$("authConsent").checked) { fail("请先勾选同意《隐私政策》"); btn.disabled = false; btn.textContent = "注册并登录"; return; }
+      var rec = $("authRecovery").value.trim();
+      if (rec && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec)) { fail("找回邮箱格式不对"); btn.disabled = false; btn.textContent = "注册并登录"; return; }
+      r = await acct53Fetch("/register", { method: "POST", body: JSON.stringify({ login: login, password: pw, recovery_email: rec || undefined }) });
       if (r.status === 201) {
         r = await acct53Fetch("/login", { method: "POST", body: JSON.stringify({ login: login, password: pw }) });
       } else { fail(acct53ErrMsg(r.status, r.body)); btn.disabled = false; btn.textContent = "注册并登录"; return; }
@@ -12160,6 +12272,7 @@ async function acct53Submit() {
     }
     if (r.status === 200 && r.body.token) {
       acct53.token = r.body.token; acct53.expires = r.body.expires_at || 0; acct53.login = login; acct53.offline = false; acct53AuthExpired = false;
+      if (r.body.recovery_email_masked !== undefined) acct53.recoveryMasked = r.body.recovery_email_masked;
       acct53SaveSession();
       acct53HideAuth();
       await acct53LoadChildren();
@@ -12179,6 +12292,7 @@ async function acct53LoadChildren() {
   if (r.status === 401) { acct53ClearSession(); acct53ShowAuth("登录已过期，请重新登录。"); return; }
   if (r.status !== 200) { acct53ShowAuth(acct53ErrMsg(r.status, r.body)); return; }
   acct53.children = r.body.children || [];
+  if (r.body.recovery_email_masked !== undefined) { acct53.recoveryMasked = r.body.recovery_email_masked; acct53SaveSession(); }
   await acct53RenderChildren();
   acct53Show("childVeil");
 }
@@ -12321,6 +12435,7 @@ async function acct53Gate() {
   if (r.status === 401) { acct53ClearSession(); acct53ShowAuth("登录已过期，请重新登录。"); return; }
   if (r.status !== 200) { acct53ShowAuth(acct53ErrMsg(r.status, r.body)); return; }
   acct53.children = r.body.children || [];
+  if (r.body.recovery_email_masked !== undefined) { acct53.recoveryMasked = r.body.recovery_email_masked; acct53SaveSession(); }
   await acct53RenderChildren();
   acct53Show("childVeil");
 }
@@ -12343,6 +12458,75 @@ async function acct53ChangePw() {
   }
   if (r.status === 401) { err.textContent = "旧密码不对"; err.classList.remove("hidden"); return; }
   err.textContent = acct53ErrMsg(r.status, r.body); err.classList.remove("hidden");
+}
+/* v55：找回密码（邮箱验证码）＋找回邮箱（设置里绑定） */
+function acct53ForgotShow() {
+  $("authForm").classList.add("hidden"); $("resetBox").classList.remove("hidden");
+  $("resetStep2").classList.add("hidden");
+  $("resetErr").classList.add("hidden"); $("resetMsg").classList.add("hidden");
+  $("resetLogin").value = $("authLogin").value.trim();
+  $("resetCode").value = ""; $("resetNewPw").value = "";
+  var b = $("resetSendBtn"); b.disabled = false; b.textContent = "发送验证码";
+}
+function acct53ForgotBack() { $("resetBox").classList.add("hidden"); $("authForm").classList.remove("hidden"); }
+async function acct53ResetSend() {
+  var login = $("resetLogin").value.trim();
+  var err = $("resetErr"), msg = $("resetMsg");
+  err.classList.add("hidden"); msg.classList.add("hidden");
+  if (!acct53ValidLogin(login)) { err.textContent = "请输入手机号或邮箱"; err.classList.remove("hidden"); return; }
+  var btn = $("resetSendBtn"); btn.disabled = true; btn.textContent = "发送中…";
+  var r;
+  try { r = await acct53Fetch("/forgot-password", { method: "POST", body: JSON.stringify({ login: login }) }); }
+  catch (e) { err.textContent = "服务器暂时连不上，请检查网络。"; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = "发送验证码"; return; }
+  if (r.status === 200) {
+    msg.textContent = (r.body.message || "验证码已发送") + (r.body.email_masked ? "（" + r.body.email_masked + "）" : "");
+    msg.classList.remove("hidden");
+    $("resetStep2").classList.remove("hidden");
+    var left = 60;
+    btn.textContent = "重新发送（" + left + "）";
+    var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); btn.disabled = false; btn.textContent = "重新发送"; } else btn.textContent = "重新发送（" + left + "）"; }, 1000);
+  } else {
+    err.textContent = r.body.message || acct53ErrMsg(r.status, r.body); err.classList.remove("hidden");
+    btn.disabled = false; btn.textContent = "发送验证码";
+  }
+}
+async function acct53ResetDo() {
+  var login = $("resetLogin").value.trim();
+  var code = $("resetCode").value.trim();
+  var npw = $("resetNewPw").value;
+  var err = $("resetErr"); err.classList.add("hidden");
+  if (!/^\d{6}$/.test(code)) { err.textContent = "验证码是 6 位数字"; err.classList.remove("hidden"); return; }
+  if (npw.length < 8) { err.textContent = "新密码至少 8 位"; err.classList.remove("hidden"); return; }
+  var btn = $("resetDoBtn"); btn.disabled = true; btn.textContent = "重置中…";
+  var r;
+  try { r = await acct53Fetch("/reset-password", { method: "POST", body: JSON.stringify({ login: login, code: code, new_password: npw }) }); }
+  catch (e) { err.textContent = "服务器暂时连不上，请检查网络。"; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = "重置密码并登录"; return; }
+  btn.disabled = false; btn.textContent = "重置密码并登录";
+  if (r.status === 200) {
+    acct53ForgotBack();
+    $("authLogin").value = login; $("authPass").value = npw;
+    var ae = $("authErr"); ae.textContent = "密码已重置，请登录"; ae.classList.remove("hidden");
+    acct53Submit();
+  } else {
+    err.textContent = r.body.message || acct53ErrMsg(r.status, r.body); err.classList.remove("hidden");
+  }
+}
+async function acct53SaveRecovery() {
+  var v = $("acctRecoveryInput53").value.trim();
+  var err = $("acctRecoveryErr53"); err.classList.add("hidden");
+  if (v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = "邮箱格式不对"; err.classList.remove("hidden"); return; }
+  var btn = $("acctRecoverySubmit53"); btn.disabled = true; btn.textContent = "保存中…";
+  var r;
+  try { r = await acct53Fetch("/recovery-email", { method: "POST", body: JSON.stringify({ email: v }) }); }
+  catch (e) { err.textContent = "服务器暂时连不上，请稍后再试。"; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = "保存找回邮箱"; return; }
+  btn.disabled = false; btn.textContent = "保存找回邮箱";
+  if (r.status === 200) {
+    acct53.recoveryMasked = r.body.recovery_email_masked || null; acct53SaveSession();
+    $("acctRecoveryInput53").value = "";
+    refreshAcct53();
+  } else {
+    err.textContent = r.body.message || acct53ErrMsg(r.status, r.body); err.classList.remove("hidden");
+  }
 }
 function delVoice53(dbName, key) {
   return new Promise(function (res) {
@@ -12384,11 +12568,18 @@ $("learnBtn").onclick = function () { unlockAudio(); acct53Gate(); };
 $("authSubmit").onclick = acct53Submit;
 $("authToggle").onclick = function () {
   acct53AuthMode = acct53AuthMode === "login" ? "register" : "login";
-  $("authSubmit").textContent = acct53AuthMode === "login" ? "登录" : "注册并登录";
-  $("authToggle").textContent = acct53AuthMode === "login" ? "还没有帐号？点这里注册" : "已有帐号？点这里登录";
   $("authErr").classList.add("hidden");
   $("authPass").setAttribute("autocomplete", acct53AuthMode === "login" ? "current-password" : "new-password");
+  acct53ApplyAuthMode();
 };
+$("authForgot").onclick = acct53ForgotShow;
+$("resetBack").onclick = acct53ForgotBack;
+$("resetSendBtn").onclick = acct53ResetSend;
+$("resetDoBtn").onclick = acct53ResetDo;
+$("authPrivacyLink").onclick = function () { acct53Show("privacyVeil"); };
+$("privacyClose").onclick = function () { acct53Hide("privacyVeil"); };
+$("acctPrivacy53").onclick = function () { acct53Show("privacyVeil"); };
+$("acctRecoverySubmit53").onclick = acct53SaveRecovery;
 $("authOffline").onclick = function () {
   acct53.offline = true; acct53SaveSession();
   acct53HideAuth(); refreshOfflineBar53(); _learnBtn53();
