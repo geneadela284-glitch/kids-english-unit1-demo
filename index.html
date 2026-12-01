@@ -580,7 +580,7 @@
   #quizOpts #shadowRetryBtn { background:#ffb52e; border-color:#d18f12; color:#5c3a00; justify-content:center; }
   /* v46：七个选单元页（单元选择／听力抢答／测验／语法／阅读／写作／跟读）——暖米纸底＋顶部三色彩条＋实心状态卡（学完薄荷绿／当前蜜桃橙／没学浅米白）；回菜单改圆角白钮 */
   #menuUnitsPanel, #menuGamePanel, #menuQuizPanel, #menuGrammarPanel, #menuReadingPanel, #menuWritingPanel, #menuShadowPanel { background:#fff6e5; background-image:radial-gradient(rgba(255,183,77,.16) 1.2px, transparent 1.4px); background-size:22px 22px; color:#4a3220; border-radius:26px 26px 0 0; margin:-52px 0 0; padding:10px 0 24px; min-height:100vh; min-height:100dvh; box-sizing:border-box; }
-  #menuUnitsPanel::before, #menuGamePanel::before, #menuQuizPanel::before, #menuGrammarPanel::before, #menuReadingPanel::before, #menuWritingPanel::before, #menuShadowPanel::before { content:""; display:block; height:10px; margin:-10px 0 12px; border-radius:26px 26px 0 0; background:linear-gradient(90deg,#9fe6bb,#7fb8ff,#ffb52e); }
+  /* v48：删七张选单元页顶的细彩虹条（像切坏的 glitch） */
   #menuUnitsPanel .menu-ttl, #menuGamePanel .menu-ttl, #menuQuizPanel .menu-ttl, #menuGrammarPanel .menu-ttl, #menuReadingPanel .menu-ttl, #menuWritingPanel .menu-ttl, #menuShadowPanel .menu-ttl { color:#3a2410; text-shadow:none; font-size:28px; }
   #menuUnitsPanel .menu-sub, #menuGamePanel .menu-sub, #menuQuizPanel .menu-sub, #menuGrammarPanel .menu-sub, #menuReadingPanel .menu-sub, #menuWritingPanel .menu-sub, #menuShadowPanel .menu-sub { color:#9a7b52; }
   #menuUnitsPanel .menu-back, #menuGamePanel .menu-back, #menuQuizPanel .menu-back, #menuGrammarPanel .menu-back, #menuReadingPanel .menu-back, #menuWritingPanel .menu-back, #menuShadowPanel .menu-back { display:block; width:86%; max-width:320px; margin:16px auto 0; padding:12px; border-radius:999px; background:#fff; color:#7a5c38; font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 2px 8px rgba(120,72,20,.18); }
@@ -603,6 +603,112 @@
   #menuGamePanel .menu-pick-row.pick-now, #menuQuizPanel .menu-pick-row.pick-now, #menuGrammarPanel .menu-pick-row.pick-now, #menuReadingPanel .menu-pick-row.pick-now, #menuWritingPanel .menu-pick-row.pick-now, #menuShadowPanel .menu-pick-row.pick-now { background:#ffe1b8; color:#7c3f00; }
   #menuGamePanel .menu-pick-row .pick-right, #menuQuizPanel .menu-pick-row .pick-right, #menuGrammarPanel .menu-pick-row .pick-right, #menuReadingPanel .menu-pick-row .pick-right, #menuWritingPanel .menu-pick-row .pick-right, #menuShadowPanel .menu-pick-row .pick-right { color:inherit; opacity:1; font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   .pick-tag { display:inline-block; background:#ffb52e; color:#5c3a00; font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; margin-right:0; flex:none; opacity:1; }
+
+  /* v48：视觉系统重做（只改视觉层；题目、答案、分数逻辑、题序、媒体、存档键、函数名一字不动） */
+  /* ---- 主页：封面真满屏 cover，删模糊 letterbox 层；开始学习钮贴底留安全边距 ---- */
+  #startVeil { background:#1d2b26; }
+  #startVeil .cover-bg { display:none; }
+  #startVeil .cover-sharp { background:url(cover-home.webp) center / cover no-repeat; }
+  #learnBtn { bottom:max(22px, env(safe-area-inset-bottom, 22px)); }
+  /* v48 fix：cover 下 3:4 封面图的 baked-in 标题在 390 宽视口下左右各被裁约两字（只剩“儿英语·课文大冒”）——加一道实色标题带盖住残影，HTML 白字标题叠在图上加阴影；副标题在图里完整，留着不动 */
+  #startVeil .cover-title { position:absolute; left:0; right:0; top:0; z-index:2; padding:64px 12px 26px; text-align:center; font-size:30px; font-weight:900; color:#fff; letter-spacing:1px; line-height:1.2; text-shadow:0 2px 12px rgba(0,0,0,.75); background:#0d1a15; pointer-events:none; }
+  /* ---- 每模块主色：单元绿 / 听力橙 / 测验蓝 / 语法紫 / 阅读青 / 写作橙 / 跟读粉 ---- */
+  #menuUnitsPanel { --pm:#22a06b; --pm-deep:#14663f; --pm-soft:#d9f7e3; --pm-tint:#eafaf0; }
+  #menuGamePanel { --pm:#f97316; --pm-deep:#9a3412; --pm-soft:#ffedd5; --pm-tint:#fff4e5; }
+  #menuQuizPanel { --pm:#2f80ed; --pm-deep:#1d4ed8; --pm-soft:#dbeafe; --pm-tint:#eaf3fe; }
+  #menuGrammarPanel { --pm:#8b5cf6; --pm-deep:#5b21b6; --pm-soft:#ede9fe; --pm-tint:#f3efff; }
+  #menuReadingPanel { --pm:#0ea5a4; --pm-deep:#0f766e; --pm-soft:#ccfbf1; --pm-tint:#e6fafa; }
+  #menuWritingPanel { --pm:#f59e0b; --pm-deep:#92400e; --pm-soft:#fef3c7; --pm-tint:#fff8e6; }
+  #menuShadowPanel { --pm:#ec4899; --pm-deep:#9d174d; --pm-soft:#fce7f3; --pm-tint:#fdf0f7; }
+  /* ---- 选单元页底：顶部淡模块色渐变到底部暖米白＋底部少量装饰圆点 ---- */
+  #menuUnitsPanel , #menuGamePanel , #menuQuizPanel , #menuGrammarPanel , #menuReadingPanel , #menuWritingPanel , #menuShadowPanel  { background-color:#fff6e5; background-image:radial-gradient(circle at 10% 97%, var(--pm-soft) 0 24px, transparent 25px), radial-gradient(circle at 90% 95%, var(--pm-soft) 0 15px, transparent 16px), radial-gradient(circle at 76% 99%, var(--pm-soft) 0 10px, transparent 11px), linear-gradient(180deg, var(--pm-tint), #fff6e5 55%); background-repeat:no-repeat; }
+  /* ---- 选单元页头：模块色 hero 条 ---- */
+  #menuUnitsPanel .menu-ttl, #menuGamePanel .menu-ttl, #menuQuizPanel .menu-ttl, #menuGrammarPanel .menu-ttl, #menuReadingPanel .menu-ttl, #menuWritingPanel .menu-ttl, #menuShadowPanel .menu-ttl { display:flex; align-items:center; gap:10px; background:var(--pm); color:#fff; font-size:23px; padding:13px 16px; border-radius:18px; margin:0 14px 4px; text-align:left; box-shadow:0 4px 14px rgba(60,40,10,.20); }
+  #menuUnitsPanel .menu-ttl::before { content:"📚"; font-size:24px; }
+  #menuGamePanel .menu-ttl::before { content:"🎧"; font-size:24px; }
+  #menuQuizPanel .menu-ttl::before { content:"📝"; font-size:24px; }
+  #menuGrammarPanel .menu-ttl::before { content:"🔤"; font-size:24px; }
+  #menuReadingPanel .menu-ttl::before { content:"📖"; font-size:24px; }
+  #menuWritingPanel .menu-ttl::before { content:"✍️"; font-size:24px; }
+  #menuShadowPanel .menu-ttl::before { content:"🎤"; font-size:24px; }
+  #menuUnitsPanel .menu-sub, #menuGamePanel .menu-sub, #menuQuizPanel .menu-sub, #menuGrammarPanel .menu-sub, #menuReadingPanel .menu-sub, #menuWritingPanel .menu-sub, #menuShadowPanel .menu-sub { color:var(--pm-deep); font-weight:700; text-align:left; margin:0 18px 12px; }
+  /* ---- 回菜单收成小按钮 ---- */
+  #menuUnitsPanel .menu-back, #menuGamePanel .menu-back, #menuQuizPanel .menu-back, #menuGrammarPanel .menu-back, #menuReadingPanel .menu-back, #menuWritingPanel .menu-back, #menuShadowPanel .menu-back { display:block; width:max-content; margin:16px auto 0; padding:10px 24px; }
+  /* ---- 选单元双列网格卡 ---- */
+  .menu-pick { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #menuGamePanel .menu-pick-row, #menuQuizPanel .menu-pick-row, #menuGrammarPanel .menu-pick-row, #menuReadingPanel .menu-pick-row, #menuWritingPanel .menu-pick-row, #menuShadowPanel .menu-pick-row { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:3px; margin-bottom:0; padding:13px 12px 12px; min-height:158px; background:#fffdf6; border:2px solid transparent; border-radius:18px; box-shadow:0 2px 8px rgba(120,72,20,.12); font-size:15px; }
+  #menuGamePanel .menu-pick-row.pick-done, #menuQuizPanel .menu-pick-row.pick-done, #menuGrammarPanel .menu-pick-row.pick-done, #menuReadingPanel .menu-pick-row.pick-done, #menuWritingPanel .menu-pick-row.pick-done, #menuShadowPanel .menu-pick-row.pick-done { background:#c2ecd0; border-color:#3aa864; }
+  #menuGamePanel .menu-pick-row.pick-now, #menuQuizPanel .menu-pick-row.pick-now, #menuGrammarPanel .menu-pick-row.pick-now, #menuReadingPanel .menu-pick-row.pick-now, #menuWritingPanel .menu-pick-row.pick-now, #menuShadowPanel .menu-pick-row.pick-now { background:#ffe1b8; border-color:#ff8f1f; }
+  .pick-top { display:flex; align-items:center; justify-content:space-between; width:100%; }
+  .pick-num { width:32px; height:32px; border-radius:50%; background:var(--pm); color:#fff; font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:none; }
+  .pick-ico { width:42px; height:42px; border-radius:50%; background:var(--pm-soft); font-size:22px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .pick-title { font-size:15px; font-weight:900; color:#3a2410; line-height:1.35; }
+  .pick-en { font-size:12px; font-weight:700; color:#9a7b52; line-height:1.3; }
+  .pick-bar { display:block; width:100%; height:6px; border-radius:99px; background:#f3e3c8; overflow:hidden; margin-top:auto; }
+  .pick-bar i { display:block; height:100%; width:0%; background:var(--pm); border-radius:99px; transition:width .3s; }
+  #menuGamePanel .menu-pick-row .pick-right, #menuQuizPanel .menu-pick-row .pick-right, #menuGrammarPanel .menu-pick-row .pick-right, #menuReadingPanel .menu-pick-row .pick-right, #menuWritingPanel .menu-pick-row .pick-right, #menuShadowPanel .menu-pick-row .pick-right { color:var(--pm-deep); font-size:12px; font-weight:800; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  #menuGamePanel .menu-pick-row .pick-tag, #menuQuizPanel .menu-pick-row .pick-tag, #menuGrammarPanel .menu-pick-row .pick-tag, #menuReadingPanel .menu-pick-row .pick-tag, #menuWritingPanel .menu-pick-row .pick-tag, #menuShadowPanel .menu-pick-row .pick-tag { background:var(--pm); color:#fff; }
+  #menuGamePanel .menu-pick-row:last-child, #menuQuizPanel .menu-pick-row:last-child, #menuGrammarPanel .menu-pick-row:last-child, #menuReadingPanel .menu-pick-row:last-child, #menuWritingPanel .menu-pick-row:last-child, #menuShadowPanel .menu-pick-row:last-child { grid-column:span 2; flex-direction:row; align-items:center; gap:10px; min-height:64px; padding:10px 14px; }
+  #menuGamePanel .menu-pick-row:last-child .pick-top, #menuQuizPanel .menu-pick-row:last-child .pick-top, #menuGrammarPanel .menu-pick-row:last-child .pick-top, #menuReadingPanel .menu-pick-row:last-child .pick-top, #menuWritingPanel .menu-pick-row:last-child .pick-top, #menuShadowPanel .menu-pick-row:last-child .pick-top { width:auto; }
+  #menuGamePanel .menu-pick-row:last-child .pick-title, #menuQuizPanel .menu-pick-row:last-child .pick-title, #menuGrammarPanel .menu-pick-row:last-child .pick-title, #menuReadingPanel .menu-pick-row:last-child .pick-title, #menuWritingPanel .menu-pick-row:last-child .pick-title, #menuShadowPanel .menu-pick-row:last-child .pick-title { flex:1; }
+  #menuGamePanel .menu-pick-row:last-child .pick-en, #menuQuizPanel .menu-pick-row:last-child .pick-en, #menuGrammarPanel .menu-pick-row:last-child .pick-en, #menuReadingPanel .menu-pick-row:last-child .pick-en, #menuWritingPanel .menu-pick-row:last-child .pick-en, #menuShadowPanel .menu-pick-row:last-child .pick-en { display:none; }
+  #menuGamePanel .menu-pick-row:last-child .pick-bar, #menuQuizPanel .menu-pick-row:last-child .pick-bar, #menuGrammarPanel .menu-pick-row:last-child .pick-bar, #menuReadingPanel .menu-pick-row:last-child .pick-bar, #menuWritingPanel .menu-pick-row:last-child .pick-bar, #menuShadowPanel .menu-pick-row:last-child .pick-bar { flex:1; margin-top:0; }
+  #menuGamePanel .menu-pick-row:last-child .pick-right, #menuQuizPanel .menu-pick-row:last-child .pick-right, #menuGrammarPanel .menu-pick-row:last-child .pick-right, #menuReadingPanel .menu-pick-row:last-child .pick-right, #menuWritingPanel .menu-pick-row:last-child .pick-right, #menuShadowPanel .menu-pick-row:last-child .pick-right { flex:none; }
+  /* ---- 单元选择（目录行）同样改双列网格卡 ---- */
+  #menuUnitsPanel .course-index { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+  #menuUnitsPanel .course-index .chapter-ttl { grid-column:1 / -1; color:#7a5c38; margin-bottom:0; }
+  #menuUnitsPanel .idx-row { flex-direction:column; align-items:flex-start; gap:3px; padding:13px 12px 12px; min-height:158px; margin:0; background:#fffdf6; border:2px solid transparent; border-radius:18px; box-shadow:0 2px 8px rgba(120,72,20,.12); }
+  #menuUnitsPanel .idx-row.idx-done { border-color:#3aa864; }
+  #menuUnitsPanel .idx-row.idx-now { border-color:#ff8f1f; }
+  #menuUnitsPanel .idx-row::before { content:attr(data-unit); width:32px; height:32px; border-radius:50%; background:#22a06b; color:#fff; font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:none; }
+  #menuUnitsPanel .idx-main { width:100%; }
+  #menuUnitsPanel .idx-name { white-space:normal; font-size:15px; line-height:1.35; }
+  #menuUnitsPanel .idx-name::after { display:block; font-size:12px; font-weight:700; color:#9a7b52; margin-top:2px; }
+  #menuUnitsPanel .idx-row[data-unit="1"] .idx-name::after { content:"You and Me"; }
+  #menuUnitsPanel .idx-row[data-unit="2"] .idx-name::after { content:"We're Family!"; }
+  #menuUnitsPanel .idx-row[data-unit="3"] .idx-name::after { content:"My School"; }
+  #menuUnitsPanel .idx-row[data-unit="4"] .idx-name::after { content:"My Favourite Subject"; }
+  #menuUnitsPanel .idx-row[data-unit="5"] .idx-name::after { content:"Fun Clubs"; }
+  #menuUnitsPanel .idx-row[data-unit="6"] .idx-name::after { content:"A Day in the Life"; }
+  #menuUnitsPanel .idx-row[data-unit="7"] .idx-name::after { content:"Happy Birthday!"; }
+  #menuUnitsPanel .idx-bar { width:100%; margin-top:auto; }
+  #menuUnitsPanel .idx-prog { width:100%; justify-content:space-between; margin-top:2px; }
+  #menuUnitsPanel .idx-row:last-child { grid-column:span 2; flex-direction:row; align-items:center; gap:10px; min-height:64px; padding:10px 14px; }
+  #menuUnitsPanel .idx-row:last-child .idx-main { flex:1; }
+  #menuUnitsPanel .idx-row:last-child .idx-name::after { display:inline; margin-left:6px; }
+  #menuUnitsPanel .idx-row:last-child .idx-prog { width:auto; }
+  /* ---- 做题页：模块主色 ---- */
+  #quizVeil { --qm:#2f80ed; --qm-deep:#1d4ed8; --qm-soft:#dbeafe; --qm-tint:#eaf3fe; background-color:#fff6e5; background-image:radial-gradient(circle at 10% 97%, var(--qm-soft) 0 22px, transparent 23px), radial-gradient(circle at 88% 95%, var(--qm-soft) 0 14px, transparent 15px), linear-gradient(180deg, var(--qm-tint), #fff6e5 52%); background-repeat:no-repeat; }
+  #quizVeil[data-mod="grammar"] { --qm:#8b5cf6; --qm-deep:#5b21b6; --qm-soft:#ede9fe; --qm-tint:#f3efff; }
+  #quizVeil[data-mod="reading"] { --qm:#0ea5a4; --qm-deep:#0f766e; --qm-soft:#ccfbf1; --qm-tint:#e6fafa; }
+  #quizVeil[data-mod="writing"] { --qm:#f59e0b; --qm-deep:#92400e; --qm-soft:#fef3c7; --qm-tint:#fff8e6; }
+  #quizVeil[data-mod="shadow"] { --qm:#ec4899; --qm-deep:#9d174d; --qm-soft:#fce7f3; --qm-tint:#fdf0f7; }
+  #quizVeil .quiz-head { background:var(--qm); border-radius:18px; padding:12px 14px; box-shadow:0 4px 14px rgba(60,40,10,.18); }
+  #quizVeil .quiz-head .menu-ttl { color:#fff; font-size:22px; }
+  #quizVeil .quiz-head .menu-sub { color:rgba(255,255,255,.88); }
+  #quizVeil .quiz-exit { background:rgba(255,255,255,.22); color:#fff; box-shadow:none; }
+  #quizVeil .quiz-progress i { background:var(--qm); }
+  #quizVeil .quiz-q { box-shadow:0 6px 18px rgba(60,40,10,.16); }
+  #quizVeil .quiz-opt { margin-bottom:8px; }
+  #quizVeil .quiz-opt[data-letter]::before { background:var(--qm); color:#fff; }
+  #quizVeil .quiz-opt.right[data-letter]::before { background:#3aa864; color:#fff; }
+  #quizVeil .quiz-opt.wrong[data-letter]::before { background:#e05252; color:#fff; }
+  #quizListenBtn:not(.hidden) { background:var(--qm); color:#fff; box-shadow:0 4px 0 var(--qm-deep); }
+  #quizNextBtn:not(.hidden) { background:var(--qm); color:#fff; box-shadow:0 3px 0 var(--qm-deep); }
+  #quizVeil .quiz-score { background:var(--qm); color:#fff; box-shadow:0 4px 0 var(--qm-deep), 0 8px 20px rgba(60,40,10,.25); }
+  #quizVeil #quizRetryBtn { background:var(--qm); color:#fff; box-shadow:0 3px 0 var(--qm-deep); }
+  #quizVeil .shadow-score { background:var(--qm); color:#fff; box-shadow:0 3px 0 var(--qm-deep); }
+  #quizQ #readingLookBtn { background:var(--qm-soft); border-color:var(--qm); color:var(--qm-deep); }
+  #quizOpts #writingSubmit { background:var(--qm); border-color:var(--qm-deep); color:#fff; }
+  #quizOpts #shadowListenBtn { background:var(--qm-soft); border-color:var(--qm); color:var(--qm-deep); }
+  #quizOpts #shadowRecBtn { background:var(--qm); border-color:var(--qm-deep); color:#fff; box-shadow:0 4px 0 var(--qm-deep); }
+  #quizOpts #shadowRetryBtn { background:var(--qm); border-color:var(--qm-deep); color:#fff; }
+  /* ---- 做题页底部 Mimi 吉祥物＋鼓励语，杜绝下半屏空洞 ---- */
+  #quizPlay { display:flex; flex-direction:column; min-height:calc(100dvh - 54px); }
+  #quizResult { display:flex; flex-direction:column; min-height:calc(100dvh - 54px); }
+  .quiz-mimi { margin-top:auto; display:flex; align-items:center; justify-content:center; gap:10px; padding:20px 0 6px; }
+  .quiz-mimi img { width:56px; height:auto; border-radius:16px; box-shadow:0 4px 12px rgba(120,72,20,.22); }
+  .quiz-mimi span { font-size:13px; font-weight:800; color:#9a7b52; max-width:210px; line-height:1.5; text-align:left; }
 </style>
 </head>
 <body>
@@ -821,6 +927,7 @@
     <div class="veil" id="startVeil">
       <div class="cover-bg" aria-hidden="true"></div>
       <div class="cover-sharp" aria-hidden="true"></div>
+      <div class="cover-title">少儿英语 · 课文大冒险</div>
       <div id="homeCorner"><button id="homeBookBtn" aria-label="贴纸册">📖</button></div>
       <button class="big" id="learnBtn">▶ 开始学习</button>
       <h1 id="startTitle">🎬 开学第一天 · 第 1 集</h1>
@@ -959,6 +1066,7 @@
         <div class="quiz-listen-wrap"><button class="btn go hidden" id="quizListenBtn" aria-label="听一听">🔊</button></div>
         <div id="quizOpts"></div>
         <button class="btn go hidden" id="quizNextBtn" style="margin-top:6px;">下一题 ▶</button>
+        <div class="quiz-mimi"><img src="mimi-mascot.webp" alt="Mimi 老师"><span>Mimi 老师陪你一起学，加油！</span></div>
       </div>
       <div id="quizResult" class="hidden" style="width:100%;">
         <div class="menu-ttl" id="quizResTitle">测验完成！</div>
@@ -967,6 +1075,7 @@
         <div class="quiz-review" id="quizReview"></div>
         <button class="btn go" id="quizRetryBtn" style="margin:6px auto;display:block;">再测一次</button>
         <button class="menu-back" id="quizBackBtn">回菜单</button>
+        <div class="quiz-mimi"><img src="mimi-mascot.webp" alt="Mimi 老师"><span>不管几分，Mimi 老师都为你鼓掌！</span></div>
       </div>
     </div>
 
@@ -1208,7 +1317,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v47"; /* v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BUILD_VERSION = "v48"; /* v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
 const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -9030,17 +9139,18 @@ try { refreshContinue40(); } catch (e) {}
 /* 单元目录搬进二级菜单（只搬节点，行上的点按与进度逻辑一字不动） */
 (function () { const host = $("menuUnitsHost"); if (host && $("chapterPick")) host.appendChild($("chapterPick")); })();
 /* v46：选单元行按进度着色（学完薄荷绿、当前蜜桃橙＋“继续”、没学浅米白），右侧只留进度 */
+var UNIT_EN48 = { 1: "You and Me", 2: "We're Family!", 3: "My School", 4: "My Favourite Subject", 5: "Fun Clubs", 6: "A Day in the Life", 7: "Happy Birthday!" }; /* v48：选单元卡英文副标题（人教版七上单元名） */
 var pickRows46 = { game: [], quiz: [], grammar: [], reading: [], writing: [], shadow: [] };
 function pickState46(kind, u) {
-  var done = false, label = "";
-  if (kind === "game") { var d = unitDoneCount(u); var it = COURSE_INDEX[u - 1]; done = d >= it.total; label = done ? "已学完 ✓" : (d > 0 ? ("已学 " + d + "/" + it.total) : "还没玩过"); }
-  else if (kind === "quiz") { var st = store.quiz && store.quiz["u" + u]; done = !!st; label = done ? ("最好 " + st.best + " 分") : "还没测过"; }
-  else if (kind === "grammar") { var st2 = store.grammar && store.grammar["u" + u]; done = !!st2; label = done ? ("最好 " + st2.best + " 分") : "还没闯过"; }
-  else if (kind === "reading") { var st3 = store.reading && store.reading["u" + u]; done = !!st3; label = done ? ("最好 " + st3.best + " 分") : "还没读过"; }
-  else if (kind === "writing") { var w = store.writing && store.writing["u" + u]; done = !!(w && w.done); label = done ? "已写完 ✓" : "还没写过"; }
-  else if (kind === "shadow") { var s2 = store.shadow && store.shadow["u" + u]; done = !!(s2 && typeof s2.avg === "number"); label = done ? ("平均 " + s2.avg + " 分") : "还没读过"; }
+  var done = false, label = "", prog = 0;
+  if (kind === "game") { var d = unitDoneCount(u); var it = COURSE_INDEX[u - 1]; done = d >= it.total; label = done ? "已学完 ✓" : (d > 0 ? ("已学 " + d + "/" + it.total) : "还没玩过"); prog = it.total ? d / it.total : 0; }
+  else if (kind === "quiz") { var st = store.quiz && store.quiz["u" + u]; done = !!st; label = done ? ("最好 " + st.best + " 分") : "还没测过"; prog = st ? st.best / 100 : 0; }
+  else if (kind === "grammar") { var st2 = store.grammar && store.grammar["u" + u]; done = !!st2; label = done ? ("最好 " + st2.best + " 分") : "还没闯过"; prog = st2 ? st2.best / 100 : 0; }
+  else if (kind === "reading") { var st3 = store.reading && store.reading["u" + u]; done = !!st3; label = done ? ("最好 " + st3.best + " 分") : "还没读过"; prog = st3 ? st3.best / 100 : 0; }
+  else if (kind === "writing") { var w = store.writing && store.writing["u" + u]; done = !!(w && w.done); label = done ? "已写完 ✓" : "还没写过"; prog = done ? 1 : 0; }
+  else if (kind === "shadow") { var s2 = store.shadow && store.shadow["u" + u]; done = !!(s2 && typeof s2.avg === "number"); label = done ? ("平均 " + s2.avg + " 分") : "还没读过"; prog = (s2 && typeof s2.avg === "number") ? s2.avg / 100 : 0; }
   var now = false; try { now = continueUnit40().u === u; } catch (e) {}
-  return { done: done, now: now, label: label };
+  return { done: done, now: now, label: label, prog: prog };
 }
 function refreshPickRows46() {
   Object.keys(pickRows46).forEach(function (kind) {
@@ -9049,6 +9159,7 @@ function refreshPickRows46() {
       r.btn.classList.toggle("pick-done", st.done);
       r.btn.classList.toggle("pick-now", !st.done && st.now);
       r.right.innerHTML = ((!st.done && st.now) ? "<span class='pick-tag'>继续</span>" : "") + "<span>" + st.label + "</span>";
+      if (r.bar) r.bar.style.width = Math.round((st.prog || 0) * 100) + "%"; /* v48：卡片进度条 */
     });
   });
 }
@@ -9056,38 +9167,38 @@ function refreshPickRows46() {
 COURSE_INDEX.forEach(function (it) {
   const g = document.createElement("button");
   g.className = "menu-pick-row";
-  g.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
-  pickRows46.game.push({ btn: g, u: it.u, right: g.querySelector(".pick-right") });
+  g.innerHTML = "<span class='pick-top'><span class='pick-num'>" + it.u + "</span><span class='pick-ico'>🎧</span></span><span class='pick-title'>" + it.name + "</span><span class='pick-en'>" + UNIT_EN48[it.u] + "</span><span class='pick-bar'><i></i></span><span class='pick-right'></span>";
+  pickRows46.game.push({ btn: g, u: it.u, right: g.querySelector(".pick-right"), bar: g.querySelector(".pick-bar i") });
   g.onclick = function () { unlockAudio(); startStandaloneGame34(it.u); };
   $("menuGamePick").appendChild(g);
   const q = document.createElement("button");
   q.className = "menu-pick-row";
-  q.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
-  pickRows46.quiz.push({ btn: q, u: it.u, right: q.querySelector(".pick-right") });
+  q.innerHTML = "<span class='pick-top'><span class='pick-num'>" + it.u + "</span><span class='pick-ico'>📝</span></span><span class='pick-title'>" + it.name + "</span><span class='pick-en'>" + UNIT_EN48[it.u] + "</span><span class='pick-bar'><i></i></span><span class='pick-right'></span>";
+  pickRows46.quiz.push({ btn: q, u: it.u, right: q.querySelector(".pick-right"), bar: q.querySelector(".pick-bar i") });
   q.onclick = function () { unlockAudio(); startQuiz34(it.u); };
   $("menuQuizPick").appendChild(q);
   const gr = document.createElement("button"); /* v35 */
   gr.className = "menu-pick-row";
-  gr.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
-  pickRows46.grammar.push({ btn: gr, u: it.u, right: gr.querySelector(".pick-right") });
+  gr.innerHTML = "<span class='pick-top'><span class='pick-num'>" + it.u + "</span><span class='pick-ico'>🔤</span></span><span class='pick-title'>" + it.name + "</span><span class='pick-en'>" + UNIT_EN48[it.u] + "</span><span class='pick-bar'><i></i></span><span class='pick-right'></span>";
+  pickRows46.grammar.push({ btn: gr, u: it.u, right: gr.querySelector(".pick-right"), bar: gr.querySelector(".pick-bar i") });
   gr.onclick = function () { unlockAudio(); startGrammar35(it.u); };
   $("menuGrammarPick").appendChild(gr);
   const rd = document.createElement("button"); /* v36 */
   rd.className = "menu-pick-row";
-  rd.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
-  pickRows46.reading.push({ btn: rd, u: it.u, right: rd.querySelector(".pick-right") });
+  rd.innerHTML = "<span class='pick-top'><span class='pick-num'>" + it.u + "</span><span class='pick-ico'>📖</span></span><span class='pick-title'>" + it.name + "</span><span class='pick-en'>" + UNIT_EN48[it.u] + "</span><span class='pick-bar'><i></i></span><span class='pick-right'></span>";
+  pickRows46.reading.push({ btn: rd, u: it.u, right: rd.querySelector(".pick-right"), bar: rd.querySelector(".pick-bar i") });
   rd.onclick = function () { unlockAudio(); startReading36(it.u); };
   $("menuReadingPick").appendChild(rd);
   const wr = document.createElement("button"); /* v37 */
   wr.className = "menu-pick-row";
-  wr.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
-  pickRows46.writing.push({ btn: wr, u: it.u, right: wr.querySelector(".pick-right") });
+  wr.innerHTML = "<span class='pick-top'><span class='pick-num'>" + it.u + "</span><span class='pick-ico'>✍️</span></span><span class='pick-title'>" + it.name + "</span><span class='pick-en'>" + UNIT_EN48[it.u] + "</span><span class='pick-bar'><i></i></span><span class='pick-right'></span>";
+  pickRows46.writing.push({ btn: wr, u: it.u, right: wr.querySelector(".pick-right"), bar: wr.querySelector(".pick-bar i") });
   wr.onclick = function () { unlockAudio(); startWriting37(it.u); };
   $("menuWritingPick").appendChild(wr);
   const sh = document.createElement("button"); /* v38 */
   sh.className = "menu-pick-row";
-  sh.innerHTML = "<span>" + it.name + "</span><span class='pick-right'></span>";
-  pickRows46.shadow.push({ btn: sh, u: it.u, right: sh.querySelector(".pick-right") });
+  sh.innerHTML = "<span class='pick-top'><span class='pick-num'>" + it.u + "</span><span class='pick-ico'>🎤</span></span><span class='pick-title'>" + it.name + "</span><span class='pick-en'>" + UNIT_EN48[it.u] + "</span><span class='pick-bar'><i></i></span><span class='pick-right'></span>";
+  pickRows46.shadow.push({ btn: sh, u: it.u, right: sh.querySelector(".pick-right"), bar: sh.querySelector(".pick-bar i") });
   sh.onclick = function () { unlockAudio(); startShadow38(it.u); };
   $("menuShadowPick").appendChild(sh);
 });
@@ -9224,6 +9335,7 @@ async function startQuiz34(u) {
   $("quizPlay").classList.remove("hidden");
   $("quizResult").classList.add("hidden");
   $("quizTitle").textContent = "Unit " + u + " 单元测验";
+  $("quizVeil").dataset.mod = "quiz";
   $("quizQ").textContent = "正在准备单词音频…";
   $("quizOpts").innerHTML = "";
   $("quizListenBtn").classList.add("hidden");
@@ -9357,6 +9469,7 @@ async function startGrammar35(u) {
   $("quizPlay").classList.remove("hidden");
   $("quizResult").classList.add("hidden");
   $("quizTitle").textContent = "Unit " + u + " 语法闯关";
+  $("quizVeil").dataset.mod = "grammar";
   const bank = GRAMMAR_BANK.units[u - 1];
   const qs42 = shuffle(bank.questions.map(function (q) { const order = shuffle(q.options.map(function (o, i) { return i; })); return { stem: q.stem, options: order.map(function (i) { return q.options[i]; }), answer: order.indexOf(q.answer), explain: q.explain }; }));
   grammarState35 = { unit: u, grammar: bank.grammar, qs: qs42, idx: 0, correct: 0, wrongs: [], answered: false };
@@ -9435,6 +9548,7 @@ async function startReading36(u) {
   $("quizPlay").classList.remove("hidden");
   $("quizResult").classList.add("hidden");
   $("quizTitle").textContent = "Unit " + u + " 阅读理解";
+  $("quizVeil").dataset.mod = "reading";
   const bank = READING_BANK.units[u - 1];
   readingState36 = { unit: u, title: bank.title, passage: bank.passage, qs: bank.questions, idx: -1, correct: 0, wrongs: [], answered: false };
   quizMode35 = "reading"; quizState34 = null; window.__quiz34 = null; grammarState35 = null; window.__grammar35 = null;
@@ -9555,12 +9669,13 @@ async function startWriting37(u) {
   $("quizPlay").classList.remove("hidden");
   $("quizResult").classList.add("hidden");
   $("quizTitle").textContent = "Unit " + u + " 写作仿写";
+  $("quizVeil").dataset.mod = "writing";
   const bank = WRITING_BANK.units[u - 1];
   const prevText44 = writingState37 && writingState37.unit === u ? (writingState37.lastText || "") : "";
   writingState37 = { unit: u, bank: bank, lastText: prevText44 };
   quizMode35 = "writing"; quizState34 = null; window.__quiz34 = null; grammarState35 = null; window.__grammar35 = null; readingState36 = null; window.__reading36 = null;
   window.__writing37 = writingState37;
-  $("quizProg").textContent = bank.prompt;
+  $("quizProg").textContent = "看提示，写 2–3 句英文"; /* v48：题干只留题目卡里一遍，顶栏不再重复 */
   const pb46 = document.querySelector("#quizVeil .quiz-progress"); if (pb46) pb46.style.display = "none";
   $("quizNextBtn").classList.add("hidden");
   $("quizListenBtn").classList.add("hidden");
@@ -9652,6 +9767,7 @@ async function startShadow38(u) {
   $("quizPlay").classList.remove("hidden");
   $("quizResult").classList.add("hidden");
   $("quizTitle").textContent = "Unit " + u + " 跟读打分";
+  $("quizVeil").dataset.mod = "shadow";
   const bank = SHADOW_BANK.units[u - 1];
   shadowState38 = { unit: u, items: bank.items, idx: 0, results: [] };
   quizMode35 = "shadowing"; quizState34 = null; window.__quiz34 = null; grammarState35 = null; window.__grammar35 = null; readingState36 = null; window.__reading36 = null; writingState37 = null; window.__writing37 = null;
