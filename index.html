@@ -122,7 +122,7 @@
   .turn {
     position:absolute; left:0; right:0; bottom:0; z-index:7;
     background:linear-gradient(transparent, rgba(225,199,174,.97) 22%);
-    padding:16px 14px 12px; transform:translateY(110%); transition:transform .45s cubic-bezier(.2,.9,.25,1);
+    padding:16px 14px 16px; transform:translateY(110%); transition:transform .45s cubic-bezier(.2,.9,.25,1); /* v62：字幕块底垫 12→16px（末行字幕离底边约 10px 太贴边，垫到 16px） */
     pointer-events:none; /* 2026-11-27 第四轮：面板未滑入时不可点——旧版滑出 450ms 里仍能点到上一回合的词块，
       点进 built 的句子会被下一回合的 childTurn 清掉，「说好了！」就变灰点不了；滑入动画里点到的已是新词块，无妨 */
     /* 2026-11-26 第三轮：面板内容超出舞台时（矮视口/拼句展开），滚轮与触摸都能在面板内滚动，
@@ -193,8 +193,7 @@
   @keyframes micRing { 0%{transform:scale(.96); opacity:.9;} 100%{transform:scale(1.3); opacity:0;} }
   .mic.preparing { background:#ffe1a8; animation:none; transform:scale(.93); }
   .micnote { font-size:12px; color:#7a6a45; line-height:1.5; }
-  .micdiag { font-size:10px; color:#7a8890; margin-top:5px; min-height:13px; letter-spacing:.2px; } /* 2026-11-27 第四轮：旧色 #b9c2c9 在浅色面板上几乎看不见，Mac 复演在所有状态都没找到诊断区——加深到浅底深底都可读 */
-  #reportDiag { display:none; } /* v59：家长报告里的诊断行只留 DOM 文本供 QA 读（textContent 照常写），不给家长看——“vid ? on=0 … ctx=running”这种调试行会吓到家长；课内 #micDiag 不动 */
+  .micdiag { display:none; } /* v62：全部诊断行一律藏起——.micdiag 覆盖课内 #micDiag、游戏 #gameDiag、报告 #reportDiag、结尾 #endDiag*（共 17 处），只留 DOM 文本供 QA 读 textContent，家长/同行看不到“vid ? on=0 … ctx=running”这类调试行；v59 只藏 reportDiag 的单条规则已删（被本条覆盖） */
   /* v20：课程音量条（顶栏；控视频原生音＋对白/单词/音效的 Web Audio 主增益；与录音电平条 volbar 是两回事） */
   .volrow { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12px; color:#5c6b73; }
   .volrow .volico { font-size:14px; }
@@ -253,7 +252,7 @@
   .veil p { font-size:14px; color:#e8e2cd; line-height:1.6; margin-bottom:16px; }
   .veil .big {
     background:#ffb52e; color:#5c3a00; font-size:18px; font-weight:900;
-    border:none; border-radius:999px; padding:14px 42px; cursor:pointer;
+    border:none; border-radius:999px; padding:13px 42px; cursor:pointer; /* v62：主按钮统一 52px（18px 字行高约 26px＋上下 13px） */
     box-shadow:0 5px 0 #d18f12, 0 10px 24px rgba(0,0,0,.4);
     margin-top:10px;
   }
@@ -311,11 +310,15 @@
   /* 抢答小游戏 */
   .game {
     position:absolute; inset:0; z-index:9; display:flex; flex-direction:column;
-    background:#E1C7AE; padding:64px 14px 14px; /* v27：顶部给 overlay 顶栏让位 */
+    background:#E1C7AE; padding:64px 16px 16px; /* v27：顶部给 overlay 顶栏让位；v62：左右边距 14→16px（页面左右边距统一 16px） */
     overflow-y:auto; overscroll-behavior:contain; /* 矮视口时游戏面板也能滚轮/触摸滚动 */
   }
+  #gamePlay { flex:1; display:flex; flex-direction:column; justify-content:space-evenly; } /* v62：余量均分（原 mimi margin-top:auto 把 205px 全堆在一处）；msg 两行包进 .game-msg-wrap 当一组参与均分 */
+  .game-mimi { display:flex; align-items:center; justify-content:center; gap:10px; padding:12px 0 0; margin-bottom:24px; } /* v62：新增 mimi 鼓励行（32px 图，与做题页同款）；余量由 #gamePlay space-evenly 均分，不再 margin-top:auto 沉底 */
+  .game-mimi img { width:32px; height:auto; border-radius:16px; box-shadow:0 4px 12px rgba(120,72,20,.22); }
+  .game-mimi span { font-size:13px; font-weight:800; color:#7a5c38; }
   .game-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  .game-title { font-size:16px; font-weight:900; color:#1e5c46; }
+  .game-title { font-size:18px; font-weight:900; color:#1e5c46; } /* v62：标题 16→18px */
   .game-score { font-size:16px; font-weight:900; color:#b97a00; white-space:nowrap; }
   .game-combo { color:#ff6b5e; font-size:13px; }
   .timerbar { height:10px; background:#e8dcbb; border-radius:99px; margin:10px 0 4px; overflow:hidden; }
@@ -327,9 +330,9 @@
   #gameListen.listen-pulse { animation:listenPulse .9s ease-in-out infinite; }
   @keyframes listenPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.12);} }
   /* v56：听一听改放底部拇指区——大圆钮（单手握持拇指自然落点），按压有回缩＋阴影收小 */
-  .game-listen-dock { margin-top:20px; display:flex; justify-content:center; padding-bottom:10px; }
+  .game-listen-dock { display:flex; justify-content:center; padding-bottom:0; } /* v62：间距由 #gamePlay space-evenly 给，不再单独 margin-top:24px */
   .game-listen {
-    width:92px; height:92px; border-radius:50%; border:3px solid #0f7a58; cursor:pointer;
+    width:104px; height:104px; border-radius:50%; border:3px solid #0f7a58; cursor:pointer; /* v62：听一听 92→104px（与卡片同高） */
     background:radial-gradient(circle at 35% 30%, #2fbf8f, #1e9e75 60%, #157a58); color:#fff;
     box-shadow:0 6px 0 #0f6b4c, 0 12px 24px rgba(21,122,88,.35);
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
@@ -338,9 +341,10 @@
   .game-listen:active { transform:scale(.93) translateY(2px); box-shadow:0 2px 0 #0f6b4c, 0 6px 12px rgba(21,122,88,.3); }
   .game-listen .gl-ico { font-size:34px; line-height:1; }
   .game-listen .gl-txt { font-size:15px; font-weight:900; line-height:1; }
-  .game-cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .game-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; } /* v62：gap 10→12px */
   .gcard {
-    border:3px solid #d9cba6; background:#fff; border-radius:16px; padding:14px 6px 11px;
+    border:3px solid #d9cba6; background:#fff; border-radius:16px; padding:16px 8px; min-height:104px; box-sizing:border-box;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; /* v62：卡片 89→104px 高（flex 居中，图标＋词垂直居中） */
     cursor:pointer; text-align:center; box-shadow:0 3px 0 #d9cba6;
   }
   .gcard:active { transform:translateY(2px); }
@@ -357,13 +361,15 @@
   .game-end-stats { font-size:14px; color:#41584d; line-height:1.8; margin-bottom:14px; }
   /* 贴纸册 / 封印本 */
   .book {
-    position:absolute; inset:0; z-index:14; background:#E1C7AE; padding:64px 14px 14px; /* v28 fix2：旧 z-12 在顶栏 overlay（z-13）下面——U2/U3 信息卡一亮顶栏高到 150px+，book-head（y=64–108）正好落在卡片下面，“关上”初进点不到；提到 14 与家长报告（行内 z-14）一致，书是整屏模态、打开时顶栏按钮暂不可点、出口就是“关上”，无 JS 状态可卡住 */
+    position:absolute; inset:0; z-index:14; background:#E1C7AE; padding:64px 16px 16px; /* v28 fix2：旧 z-12 在顶栏 overlay（z-13）下面——U2/U3 信息卡一亮顶栏高到 150px+，book-head（y=64–108）正好落在卡片下面，“关上”初进点不到；提到 14 与家长报告（行内 z-14）一致，书是整屏模态、打开时顶栏按钮暂不可点、出口就是“关上”，无 JS 状态可卡住；v62：左右边距 14→16px（页面左右边距统一 16px） */
     overflow-y:auto;
   }
   .book-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .book-head span { font-size:18px; font-weight:900; color:#1e5c46; }
-  .book-sec { font-size:14px; font-weight:900; color:#6a34b0; margin:14px 0 8px; }
-  .sticker-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+  .book-head span { font-size:22px; font-weight:900; color:#1e5c46; } /* v62：页标题 18→22px/900（全站页标题统一 22px） */
+  .book-head .btn { padding:12px 16px; } /* v62：“关上”钮 40→44px 高（与次按钮统一 44px；报告页的“关上”同款，一并齐平） */
+  #book .btn.go { padding:12px 18px; } /* v62：贴纸册顶部两钮 40→44px 高 */
+  .book-sec { font-size:15px; font-weight:900; color:#6a34b0; margin:14px 0 8px; } /* v62：段标题 14→15px，与 .rep-sec 统一 */
+  .sticker-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; } /* v62：贴纸 gap 9→8px */
   .sticker {
     border-radius:16px; padding:12px 4px 9px; text-align:center; border:2.5px dashed #d9cba6; background:#fff;
   }
@@ -388,7 +394,7 @@
   .rep-sub { font-size:13px; color:#7a6a45; line-height:1.6; margin-bottom:4px; }
   .rep-summary { font-size:15px; font-weight:800; color:#1e5c46; background:#eef7f1; border:2px solid #bfe3d2; border-radius:12px; padding:9px 12px; margin:8px 0 2px; line-height:1.6; }
   .rep-sec { font-size:15px; font-weight:900; color:#1e5c46; margin:16px 0 8px; }
-  .rep-row { display:flex; align-items:center; gap:10px; background:#fff; border:2px solid #e2d5ae; border-radius:12px; padding:9px 11px; margin-bottom:7px; }
+  .rep-row { display:flex; align-items:center; gap:10px; background:#fff; border:2px solid #e2d5ae; border-radius:16px; padding:9px 11px; margin-bottom:8px; } /* v62：圆角 12→16px、行距 7→8px */
   .rep-main { flex:1; min-width:0; }
   .rep-en { font-size:16px; font-weight:800; color:#21312b; line-height:1.35; }
   .rep-zh { font-size:12px; color:#7a6a45; margin-top:1px; }
@@ -416,13 +422,6 @@
   .award-name { font-size:16px; font-weight:800; color:#fff; margin-top:4px; }
   .award-sub { font-size:13px; color:#e8e2cd; margin-top:6px; }
   /* v23：章节选择（两张大卡）＋家庭卡 */
-  .chapter-pick { margin:10px 0 2px; }
-  .chapter-ttl { font-size:13px; color:#ffd77a; letter-spacing:1px; margin-bottom:8px; }
-  .chapter-card { display:block; width:100%; text-align:left; border:3px solid transparent; border-radius:16px; padding:12px 14px; margin:8px 0; background:rgba(255,255,255,.08); color:#fff; cursor:pointer; font-family:inherit; }
-  .chapter-card.sel { border-color:#ffd77a; background:rgba(255,215,122,.18); }
-  .chapter-card .ch-emoji { font-size:28px; margin-right:10px; vertical-align:middle; }
-  .chapter-card .ch-name { font-size:18px; font-weight:800; }
-  .chapter-card .ch-sub { display:block; font-size:13px; color:#ffe9b0; margin:4px 0 0 42px; }
   /* v33：主页课程索引——一单元一行：单元名＋细进度条＋右侧小进度数字＋状态小圆点；两幕名不再占首页行高；绿＋金配色 */
   .course-index { margin-top:8px; text-align:left; }
   .idx-row { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:1.5px solid rgba(255,255,255,.22); border-radius:12px; padding:9px 12px; margin:5px 0; background:rgba(255,255,255,.07); color:#fff; cursor:pointer; font-family:inherit; }
@@ -459,13 +458,10 @@
   #homeCorner { position:absolute; top:12px; right:12px; z-index:2; display:flex; gap:8px; }
   #homeCorner button { width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,.75); background:rgba(13,26,21,.55); color:#fff; font-size:19px; cursor:pointer; }
   /* v34：二级菜单（开始学习 → 三项）与单元测验，共用 .veil 底 */
-  #menuVeil, #quizVeil { background:#E1C7AE; justify-content:flex-start; padding-top:52px; }
+  #menuVeil, #quizVeil { background:#E1C7AE; justify-content:flex-start; padding-top:52px; padding-bottom:0; } /* v62：底垫 34px→0，消幽灵卷动（七张选单元页与做题页滚下去的 34px 全是空米色） */
   #menuMain, #menuUnitsPanel, #menuGamePanel, #menuQuizPanel, #menuGrammarPanel, #menuReadingPanel, #menuWritingPanel, #menuShadowPanel, #menuSettingsPanel { width:100%; }
-  .menu-ttl { font-size:24px; font-weight:900; margin-bottom:4px; text-shadow:0 2px 8px rgba(0,0,0,.5); }
+  .menu-ttl { font-size:22px; font-weight:900; margin-bottom:4px; text-shadow:0 2px 8px rgba(0,0,0,.5); } /* v62：页标题统一 22px/900——本条是唯一来源，之前各处 24/26/28px 已全部收敛到这里（#menuMain 20px、选单元 hero 23px、做题页 26px、618 行 28px 死规则已删） */
   .menu-sub { font-size:13px; color:#e8e2cd; margin-bottom:18px; }
-  .menu-btn { display:block; width:86%; max-width:320px; margin:0 auto 12px; padding:15px 20px; border-radius:16px; border:2px solid #ffd77a; background:rgba(255,255,255,.08); color:#fff; font-size:18px; font-weight:800; cursor:pointer; text-align:left; font-family:inherit; }
-  .menu-btn small { display:block; font-size:12px; font-weight:400; color:#e8e2cd; margin-top:3px; }
-  .menu-btn:active { background:rgba(255,215,122,.25); transform:scale(.97); }
   .menu-back { margin-top:10px; background:none; border:none; color:#ffe9b0; font-size:14px; cursor:pointer; text-decoration:underline; font-family:inherit; }
   .menu-pick { width:92%; max-width:340px; margin:0 auto; text-align:left; }
   .menu-pick-row { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; padding:12px 14px; margin-bottom:8px; border-radius:12px; border:1.5px solid rgba(255,255,255,.35); background:rgba(255,255,255,.07); color:#fff; font-size:15px; font-weight:700; cursor:pointer; text-align:left; font-family:inherit; }
@@ -474,21 +470,21 @@
   .menu-set .volrow { display:flex; align-items:center; gap:8px; }
   .menu-set input[type=range] { flex:1; }
   /* v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色加深；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动 */
-  #menuMain { display:flex; flex-direction:column; align-items:center; background:#E1C7AE; color:#4a3220; border-radius:26px 26px 0 0; margin:-52px 0 0; padding:54px 0 6px; height:100vh; height:100dvh; overflow:hidden; box-sizing:border-box; } /* v61：固定页——min-height 改 height＋overflow:hidden，内容压进一屏、整页不再上下卷动；吉祥物行 margin:auto 吃掉余量 */
+  #menuMain { display:flex; flex-direction:column; align-items:center; background:#E1C7AE; color:#4a3220; border-radius:26px 26px 0 0; margin:-52px 0 0; padding:64px 0 6px; height:100vh; height:100dvh; overflow:hidden; box-sizing:border-box; } /* v61：固定页——min-height 改 height＋overflow:hidden，内容压进一屏、整页不再上下卷动；吉祥物行 margin:auto 吃掉余量；v62：顶垫 54→64，波浪离顶栏 2px→12px，与选单元页/做题页齐平（内容从 y=64 起） */
   #menuMain .menu-wave { display:block; width:100%; height:8px; flex:none; margin-bottom:2px; }
-  #menuMain .menu-ttl { font-size:20px; font-weight:900; color:#3a2410; margin-bottom:2px; text-shadow:none; }
+  #menuMain .menu-ttl { font-weight:900; color:#3a2410; margin-bottom:2px; text-shadow:none; }
   #menuMain .menu-sub { font-size:13px; color:#7a5c38; margin-bottom:2px; }
   #menuMain .menu-tools { display:flex; justify-content:flex-end; gap:8px; width:92%; max-width:340px; margin:0 auto 2px; }
   #menuMain .menu-tool { display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 12px; border-radius:999px; border:1.5px solid rgba(120,72,20,.28); background:#fff; color:#4a3220; font-size:16px; line-height:1; cursor:pointer; font-family:inherit; box-shadow:0 2px 8px rgba(120,72,20,.18); }
   #menuMain .menu-tool i { font-style:normal; font-size:12px; font-weight:800; color:#7a5c38; }
   #menuMain .menu-tool:active { background:#ffefd6; transform:scale(.94); }
-  #menuMain .menu-group { width:92%; max-width:340px; margin:0 auto 2px; text-align:left; }
+  #menuMain .menu-group { width:92%; max-width:340px; margin:0 auto 8px; text-align:left; } /* v62：分组间距 2→8px（标尺 8/16/24） */
   #menuMain .menu-group-ttl { display:inline-flex; align-items:center; font-size:12px; font-weight:900; letter-spacing:2px; color:#fff; margin:0 2px 2px; padding:2px 10px; border-radius:999px; }
   #menuMain .menu-group-g { background:#22a06b; }
   #menuMain .menu-group-o { background:#ff8f1f; }
   #menuMain .menu-group-b { background:#2f80ed; }
   #menuMain .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  #menuMain .menu-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 6px 5px; min-height:72px; border-radius:18px; border:none; font-size:15px; font-weight:900; line-height:1.3; cursor:pointer; font-family:inherit; box-shadow:0 3px 10px rgba(120,72,20,.16); }
+  #menuMain .menu-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 6px 5px; min-height:72px; border-radius:16px; border:none; font-size:15px; font-weight:900; line-height:1.3; cursor:pointer; font-family:inherit; box-shadow:0 3px 10px rgba(120,72,20,.16); } /* v62：圆角 18→16px（卡片圆角统一 16px） */
   #menuMain .menu-card:active { transform:scale(.96); filter:brightness(.96); }
   #menuMain .menu-ico { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:11px; font-size:20px; line-height:1; flex:none; }
   #menuMain .menu-ico span { filter:grayscale(1) brightness(0) invert(1); }
@@ -511,7 +507,7 @@
   #menuMain .menu-card.mq-review { background:#ffe3e3; color:#7a1f1f; } #menuMain .menu-card.mq-review .menu-ico { background:#e5484d; }
   #menuMain .menu-card.mq-place { background:#e0e7ff; color:#2e2a7a; } #menuMain .menu-card.mq-place .menu-ico { background:#4f46e5; }
   #menuMain .menu-grid .menu-card:only-child { grid-column:span 2; }
-  #menuMain .menu-continue { width:92%; max-width:340px; margin:2px auto 4px; background:#fff; border-radius:18px; box-shadow:0 3px 10px rgba(120,72,20,.16); padding:5px 12px 6px; display:flex; align-items:center; gap:12px; text-align:left; box-sizing:border-box; }
+  #menuMain .menu-continue { width:92%; max-width:340px; margin:2px auto 4px; background:#fff; border-radius:16px; box-shadow:0 3px 10px rgba(120,72,20,.16); padding:5px 12px 6px; display:flex; align-items:center; gap:12px; text-align:left; box-sizing:border-box; } /* v62：圆角 18→16px */
   #menuMain .menu-continue-txt { flex:1; min-width:0; }
   #menuMain .menu-continue-ttl { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; font-weight:800; color:#e07b00; letter-spacing:1px; }
   #menuMain .menu-continue-count { font-size:12px; font-weight:900; color:#b07818; letter-spacing:0; }
@@ -522,8 +518,8 @@
   #menuMain .menu-continue-go:active { transform:translateY(2px); box-shadow:0 1px 0 #d18f12; }
   #menuMain .menu-mascot { width:92%; max-width:340px; margin:auto auto 0; display:flex; align-items:flex-end; justify-content:flex-end; gap:8px; }
   #menuMain .menu-mascot span { font-size:11px; font-weight:800; color:#7a5c38; padding-bottom:8px; }
-  #menuMain .menu-mascot img { width:28px; height:auto; border-radius:12px; display:block; box-shadow:0 4px 12px rgba(120,72,20,.2); }
-  #menuMain .menu-back { margin-top:2px; padding:4px 18px; border-radius:999px; border:2px solid #7a5c38; background:transparent; color:#7a5c38; font-size:14px; font-weight:900; font-family:inherit; cursor:pointer; text-decoration:none; }
+  #menuMain .menu-mascot img { width:24px; height:auto; border-radius:12px; display:block; box-shadow:0 4px 12px rgba(120,72,20,.2); } /* v62：吉祥物 28→24px 宽（高 56→48px），给固定页预算让 8px */
+  #menuMain .menu-back { margin-top:2px; padding:10px 18px; border-radius:999px; border:2px solid #7a5c38; background:transparent; color:#7a5c38; font-size:14px; font-weight:900; font-family:inherit; cursor:pointer; text-decoration:none; } /* v62：回封面 32→44px 高（垫 4→10px＋2px 边框＋14px 字行高约 20px＝44px） */
   #menuMain .menu-back:active { transform:scale(.96); background:rgba(255,255,255,.35); }
   #menuUnitsHost { width:92%; max-width:340px; margin:0 auto; }
   /* v34：单元测验 */
@@ -553,7 +549,7 @@
   .shadow-score { font-size:34px; font-weight:900; color:#ffd77a; margin:8px 0 2px; }
   /* v46：五项提分模块内部页＋七个选单元页，统一 v40 暖米绘本风（只改 #quizVeil 内与选单元面板；课内、存档、游戏、音量、v40 菜单视觉不动） */
   #quizVeil { position:fixed; background:#E1C7AE; color:#4a3220; padding-top:64px; } /* v59：20→64——做题页顶距只有 20px，标题条一半藏在 52px 顶栏后面；64px 让标题从顶栏下 12px 处开始 */
-  #quizVeil .menu-ttl { color:#3a2410; text-shadow:none; font-size:26px; }
+  #quizVeil .menu-ttl { color:#3a2410; text-shadow:none; }
   #quizVeil .menu-sub { color:#9a7b52; margin-bottom:8px; }
   .quiz-head { width:92%; max-width:340px; margin:0 auto; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; text-align:left; }
   .quiz-head .menu-ttl { margin-bottom:2px; }
@@ -562,12 +558,12 @@
   .quiz-exit:active { transform:scale(.94); }
   .quiz-progress { width:92%; max-width:340px; height:8px; border-radius:99px; background:#f3e3c8; overflow:hidden; margin:10px auto 4px; }
   .quiz-progress i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#ffb52e,#ff8f1f); border-radius:99px; transition:width .3s; }
-  .quiz-q { background:#fff; border-radius:18px; box-shadow:0 3px 10px rgba(120,72,20,.16); color:#3a2410; font-size:20px; padding:18px 16px; width:92%; max-width:340px; margin:12px auto 14px; box-sizing:border-box; }
+  .quiz-q { background:#fff; border-radius:16px; box-shadow:0 3px 10px rgba(120,72,20,.16); color:#3a2410; font-size:20px; padding:16px; width:92%; max-width:340px; margin:12px auto 14px; box-sizing:border-box; } /* v62：圆角 18→16px、内垫 18→16px（卡内 padding 统一 16px） */
   .quiz-q .zh-line { color:#9a7b52; }
   .quiz-listen-wrap { margin-bottom:14px; text-align:center; }
   #quizListenBtn:not(.hidden) { display:inline-flex; align-items:center; justify-content:center; width:84px; height:84px; border-radius:50%; font-size:38px; padding:0; background:#ffb52e; color:#5c3a00; box-shadow:0 4px 0 #d18f12; }
   #quizListenBtn:not(.hidden):active { transform:translateY(3px); box-shadow:0 1px 0 #d18f12; }
-  .quiz-opt { display:flex; align-items:center; gap:10px; background:#fff; border:2px solid #f0dfc0; color:#3a2410; font-size:17px; line-height:1.4; padding:14px 16px; border-radius:16px; box-shadow:0 2px 6px rgba(120,72,20,.10); }
+  .quiz-opt { display:flex; align-items:center; gap:10px; background:#fff; border:2px solid #f0dfc0; color:#3a2410; font-size:17px; line-height:1.4; padding:16px; border-radius:16px; box-shadow:0 2px 6px rgba(120,72,20,.10); } /* v62：内垫 14→16px（卡内 padding 统一 16px） */
   .quiz-opt[data-letter]::before { content:attr(data-letter); flex:none; width:28px; height:28px; border-radius:50%; background:#f3e3c8; color:#7a5c38; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center; }
   .quiz-opt.right { border-color:#3aa864; background:#d9f7e3; color:#14532d; }
   .quiz-opt.right[data-letter]::before { background:#3aa864; color:#fff; }
@@ -583,8 +579,6 @@
   .quiz-explain .qe-ttl { font-weight:900; font-size:15px; margin-bottom:2px; }
   .quiz-explain.qe-ok { background:#e7f7ec; color:#14532d; }
   .quiz-explain.qe-next { background:#eaf3ff; color:#173f6e; }
-  #quizResult .menu-ttl { color:#3a2410; text-shadow:none; }
-  #quizResult .menu-sub { color:#9a7b52; }
   .quiz-score { width:128px; height:128px; border-radius:50%; background:#ffb52e; color:#5c3a00; display:flex; align-items:center; justify-content:center; font-size:42px; margin:12px auto; box-shadow:0 4px 0 #d18f12, 0 8px 20px rgba(120,72,20,.25); }
   .quiz-review { background:#fff; border-radius:18px; box-shadow:0 3px 10px rgba(120,72,20,.16); color:#3a2410; padding:14px 16px; font-size:14px; }
   .quiz-review > div { margin-bottom:8px; }
@@ -592,8 +586,8 @@
   .quiz-review .qr-wrong { color:#b3261e; font-weight:800; }
   .quiz-review .qr-ok { color:#14532d; font-weight:800; }
   .quiz-review .quiz-explain { margin-top:10px; }
-  #quizRetryBtn { width:86%; max-width:320px; margin:14px auto 0; display:block; background:#ffb52e; color:#5c3a00; box-shadow:0 3px 0 #d18f12; font-size:17px; padding:14px; }
-  #quizResult .menu-back { display:block; width:86%; max-width:320px; margin:10px auto 0; padding:12px; border-radius:999px; background:#fff; color:#7a5c38; font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 2px 8px rgba(120,72,20,.18); }
+  #quizRetryBtn { width:86%; max-width:320px; margin:16px auto 0; display:block; background:#ffb52e; color:#5c3a00; box-shadow:0 3px 0 #d18f12; font-size:17px; height:52px; line-height:52px; padding:0 14px; box-sizing:border-box; } /* v62：再测一次 53→52px 高（与回菜单统一）；margin-top 14→16px（标尺） */
+  #quizResult .menu-back { display:block; width:86%; max-width:320px; margin:8px auto 0; height:52px; line-height:52px; padding:0 12px; box-sizing:border-box; border-radius:999px; background:#fff; color:#7a5c38; font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 2px 8px rgba(120,72,20,.18); } /* v62：回菜单 45→52px 高（与再测一次统一）；margin-top 10→8px（标尺） */
   .reading-passage { background:transparent; max-height:none; overflow-y:visible; color:#3a2410; font-size:16px; line-height:1.9; padding:0; margin:0; max-width:none; }
   .reading-passage .rp-title { color:#3a2410; font-size:18px; }
   #quizQ #readingLookBtn { background:#cfe6ff; border-color:#7fb8ff; color:#173f6e; width:100%; max-width:none; margin:12px 0 0; justify-content:center; font-size:16px; }
@@ -613,12 +607,9 @@
   #quizOpts #shadowRecBtn { width:88px; height:88px; border-radius:50%; margin:0 auto 12px; padding:6px; background:#ffb52e; border-color:#d18f12; color:#5c3a00; font-size:14px; line-height:1.35; text-align:center; justify-content:center; box-shadow:0 4px 0 #d18f12; }
   #quizOpts #shadowRetryBtn { background:#ffb52e; border-color:#d18f12; color:#5c3a00; justify-content:center; }
   /* v46：七个选单元页（单元选择／听力抢答／测验／语法／阅读／写作／跟读）——暖米纸底＋顶部三色彩条＋实心状态卡（学完薄荷绿／当前蜜桃橙／没学浅米白）；回菜单改圆角白钮 */
-  #menuUnitsPanel, #menuGamePanel, #menuQuizPanel, #menuGrammarPanel, #menuReadingPanel, #menuWritingPanel, #menuShadowPanel { background:#E1C7AE; color:#4a3220; border-radius:26px 26px 0 0; margin:-52px 0 0; padding:62px 0 24px; min-height:100vh; min-height:100dvh; box-sizing:border-box; } /* v59：顶部内边距 10→62——与 #menuMain 同病：margin:-52px 抵掉 veil 顶距，选单元标题条一半藏在顶栏后面；62px 让标题从顶栏下 10px 处开始 */
+  #menuUnitsPanel, #menuGamePanel, #menuQuizPanel, #menuGrammarPanel, #menuReadingPanel, #menuWritingPanel, #menuShadowPanel { background:#E1C7AE; color:#4a3220; border-radius:26px 26px 0 0; margin:-52px 0 0; padding:64px 0 16px; min-height:100vh; min-height:100dvh; box-sizing:border-box; } /* v62：顶垫 62→64（内容从 y=64 起，与 #menuMain、#quizVeil 齐平）、底垫 24→16（与回菜单钮 mt 8 合计，选单元页内容底回到 844 内）；margin:-52px 保留——面板顶边仍在 y=0、顶栏之下，改 padding 才是正道（审计“面板 padding-top 12px”的算法漏算了这 -52px，照它改内容会顶进顶栏） */
   /* v48：删七张选单元页顶的细彩虹条（像切坏的 glitch） */
-  #menuUnitsPanel .menu-ttl, #menuGamePanel .menu-ttl, #menuQuizPanel .menu-ttl, #menuGrammarPanel .menu-ttl, #menuReadingPanel .menu-ttl, #menuWritingPanel .menu-ttl, #menuShadowPanel .menu-ttl { color:#3a2410; text-shadow:none; font-size:28px; }
-  #menuUnitsPanel .menu-sub, #menuGamePanel .menu-sub, #menuQuizPanel .menu-sub, #menuGrammarPanel .menu-sub, #menuReadingPanel .menu-sub, #menuWritingPanel .menu-sub, #menuShadowPanel .menu-sub { color:#9a7b52; }
-  #menuUnitsPanel .menu-back, #menuGamePanel .menu-back, #menuQuizPanel .menu-back, #menuGrammarPanel .menu-back, #menuReadingPanel .menu-back, #menuWritingPanel .menu-back, #menuShadowPanel .menu-back { display:block; width:86%; max-width:320px; margin:16px auto 0; padding:12px; border-radius:999px; background:#fff; color:#7a5c38; font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 2px 8px rgba(120,72,20,.18); }
-  #menuUnitsPanel .chapter-ttl { color:#7a5c38; font-size:13px; font-weight:800; }
+  #menuUnitsPanel .menu-back, #menuGamePanel .menu-back, #menuQuizPanel .menu-back, #menuGrammarPanel .menu-back, #menuReadingPanel .menu-back, #menuWritingPanel .menu-back, #menuShadowPanel .menu-back { display:block; width:max-content; margin:8px auto 0; padding:0 24px; height:44px; line-height:44px; border-radius:999px; background:#fff; color:#7a5c38; font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 2px 8px rgba(120,72,20,.18); } /* v62：回菜单统一 44px 白药丸——本条合并了 v46（86% 宽 12px 垫，被 v48 覆盖的死规则）与 v48（41px 小钮）两条旧规则，旧 620 行已删；mt 16→8，给选单元页预算让路 */
   #menuUnitsPanel .idx-row { background:#fffdf6; border:none; color:#3a2410; border-radius:16px; box-shadow:0 2px 6px rgba(120,72,20,.12); padding:12px 14px; }
   #menuUnitsPanel .idx-row.idx-done { background:#c2ecd0; }
   #menuUnitsPanel .idx-row.idx-now { background:#ffe1b8; }
@@ -635,7 +626,6 @@
   #menuGamePanel .menu-pick-row, #menuQuizPanel .menu-pick-row, #menuGrammarPanel .menu-pick-row, #menuReadingPanel .menu-pick-row, #menuWritingPanel .menu-pick-row, #menuShadowPanel .menu-pick-row { background:#fffdf6; border:none; color:#3a2410; border-radius:16px; box-shadow:0 2px 6px rgba(120,72,20,.12); padding:14px 16px; font-size:16px; }
   #menuGamePanel .menu-pick-row.pick-done, #menuQuizPanel .menu-pick-row.pick-done, #menuGrammarPanel .menu-pick-row.pick-done, #menuReadingPanel .menu-pick-row.pick-done, #menuWritingPanel .menu-pick-row.pick-done, #menuShadowPanel .menu-pick-row.pick-done { background:#c2ecd0; color:#14532d; }
   #menuGamePanel .menu-pick-row.pick-now, #menuQuizPanel .menu-pick-row.pick-now, #menuGrammarPanel .menu-pick-row.pick-now, #menuReadingPanel .menu-pick-row.pick-now, #menuWritingPanel .menu-pick-row.pick-now, #menuShadowPanel .menu-pick-row.pick-now { background:#ffe1b8; color:#7c3f00; }
-  #menuGamePanel .menu-pick-row .pick-right, #menuQuizPanel .menu-pick-row .pick-right, #menuGrammarPanel .menu-pick-row .pick-right, #menuReadingPanel .menu-pick-row .pick-right, #menuWritingPanel .menu-pick-row .pick-right, #menuShadowPanel .menu-pick-row .pick-right { color:inherit; opacity:1; font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   .pick-tag { display:inline-block; background:#ffb52e; color:#5c3a00; font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; margin-right:0; flex:none; opacity:1; }
 
   /* v48：视觉系统重做（只改视觉层；题目、答案、分数逻辑、题序、媒体、存档键、函数名一字不动） */
@@ -656,7 +646,7 @@
   /* ---- 选单元页底：顶部淡模块色渐变到底部暖米白＋底部少量装饰圆点 ---- */
   #menuUnitsPanel , #menuGamePanel , #menuQuizPanel , #menuGrammarPanel , #menuReadingPanel , #menuWritingPanel , #menuShadowPanel  { background:#E1C7AE; background-image:none; }
   /* ---- 选单元页头：模块色 hero 条 ---- */
-  #menuUnitsPanel .menu-ttl, #menuGamePanel .menu-ttl, #menuQuizPanel .menu-ttl, #menuGrammarPanel .menu-ttl, #menuReadingPanel .menu-ttl, #menuWritingPanel .menu-ttl, #menuShadowPanel .menu-ttl { display:flex; align-items:center; gap:10px; background:var(--pm); color:#fff; font-size:23px; padding:13px 16px; border-radius:18px; margin:0 14px 4px; text-align:left; box-shadow:0 4px 14px rgba(60,40,10,.20); }
+  #menuUnitsPanel .menu-ttl, #menuGamePanel .menu-ttl, #menuQuizPanel .menu-ttl, #menuGrammarPanel .menu-ttl, #menuReadingPanel .menu-ttl, #menuWritingPanel .menu-ttl, #menuShadowPanel .menu-ttl { display:flex; align-items:center; gap:10px; background:var(--pm); color:#fff; padding:12px 16px; border-radius:18px; margin:0 14px 4px; text-align:left; box-shadow:0 4px 14px rgba(60,40,10,.20); } /* v62：标题 23→22px（走基底 .menu-ttl，本条不再单设字号）；上下垫 13→12px */
   #menuUnitsPanel .menu-ttl::before { content:"📚"; font-size:24px; }
   #menuGamePanel .menu-ttl::before { content:"🎧"; font-size:24px; }
   #menuQuizPanel .menu-ttl::before { content:"📝"; font-size:24px; }
@@ -664,39 +654,31 @@
   #menuReadingPanel .menu-ttl::before { content:"📖"; font-size:24px; }
   #menuWritingPanel .menu-ttl::before { content:"✍️"; font-size:24px; }
   #menuShadowPanel .menu-ttl::before { content:"🎤"; font-size:24px; }
-  #menuUnitsPanel .menu-sub, #menuGamePanel .menu-sub, #menuQuizPanel .menu-sub, #menuGrammarPanel .menu-sub, #menuReadingPanel .menu-sub, #menuWritingPanel .menu-sub, #menuShadowPanel .menu-sub { color:var(--pm-deep); font-weight:700; text-align:left; margin:0 18px 12px; }
-  /* ---- 回菜单收成小按钮 ---- */
-  #menuUnitsPanel .menu-back, #menuGamePanel .menu-back, #menuQuizPanel .menu-back, #menuGrammarPanel .menu-back, #menuReadingPanel .menu-back, #menuWritingPanel .menu-back, #menuShadowPanel .menu-back { display:block; width:max-content; margin:16px auto 0; padding:10px 24px; }
+  #menuUnitsPanel .menu-sub, #menuGamePanel .menu-sub, #menuQuizPanel .menu-sub, #menuGrammarPanel .menu-sub, #menuReadingPanel .menu-sub, #menuWritingPanel .menu-sub, #menuShadowPanel .menu-sub { color:var(--pm-deep); font-weight:700; text-align:left; margin:0 18px 8px; } /* v62：副标题下边距 12→8px（间距标尺 8/16/24） */
   /* ---- 选单元双列网格卡 ---- */
-  .menu-pick { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  #menuGamePanel .menu-pick-row, #menuQuizPanel .menu-pick-row, #menuGrammarPanel .menu-pick-row, #menuReadingPanel .menu-pick-row, #menuWritingPanel .menu-pick-row, #menuShadowPanel .menu-pick-row { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:3px; margin-bottom:0; padding:13px 12px 12px; min-height:158px; background:#fffdf6; border:2px solid transparent; border-radius:18px; box-shadow:0 2px 8px rgba(120,72,20,.12); font-size:15px; }
+  .menu-pick { display:grid; grid-template-columns:1fr 1fr; gap:8px; } /* v62：行间距 10→8px（标尺 8/16/24） */
+  #menuGamePanel .menu-pick-row, #menuQuizPanel .menu-pick-row, #menuGrammarPanel .menu-pick-row, #menuReadingPanel .menu-pick-row, #menuWritingPanel .menu-pick-row, #menuShadowPanel .menu-pick-row { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:3px; margin-bottom:0; padding:16px; min-height:148px; background:#fffdf6; border:2px solid transparent; border-radius:16px; box-shadow:0 2px 8px rgba(120,72,20,.12); font-size:15px; box-sizing:border-box; } /* v62：卡高 158→148px、内垫统一 16px、圆角 18→16px（卡内容 109px＋垫 32px＝141px，余 7px 由 .pick-bar 的 margin-top:auto 吃掉，英文→进度条约 8px，不再是 18px 死区） */
   #menuGamePanel .menu-pick-row.pick-done, #menuQuizPanel .menu-pick-row.pick-done, #menuGrammarPanel .menu-pick-row.pick-done, #menuReadingPanel .menu-pick-row.pick-done, #menuWritingPanel .menu-pick-row.pick-done, #menuShadowPanel .menu-pick-row.pick-done { background:#c2ecd0; border-color:#3aa864; }
   #menuGamePanel .menu-pick-row.pick-now, #menuQuizPanel .menu-pick-row.pick-now, #menuGrammarPanel .menu-pick-row.pick-now, #menuReadingPanel .menu-pick-row.pick-now, #menuWritingPanel .menu-pick-row.pick-now, #menuShadowPanel .menu-pick-row.pick-now { background:#ffe1b8; border-color:#ff8f1f; }
   .pick-top { display:flex; align-items:center; justify-content:space-between; width:100%; }
   .pick-num { width:32px; height:32px; border-radius:50%; background:var(--pm); color:#fff; font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:none; }
   .pick-ico { width:42px; height:42px; border-radius:50%; background:var(--pm-soft); font-size:22px; display:flex; align-items:center; justify-content:center; flex:none; }
-  .pick-title { font-size:14px; font-weight:900; color:#3a2410; line-height:1.35; }
-  .pick-en { font-size:12px; font-weight:700; color:#9a7b52; line-height:1.3; }
+  .pick-title { font-size:13px; font-weight:900; color:#3a2410; line-height:1.35; } /* v62：标题 14→13px——实测标题自然宽 124px、卡内容宽 121px，14px 时差 3px 折成两行（38px），13px 时 115px 单行；卡内 padding 保持 16px（标尺），不动卡宽 */
+  .pick-en { font-size:11px; font-weight:700; color:#9a7b52; line-height:1.3; } /* v62：英文副标题 12→11px——实测 U4 "My Favourite Subject" 12px 时自然宽 126px、内容宽 121px，折成两行（＋16px，U3/U4 行变高）；11px 时 116px 单行 */
   .pick-bar { display:block; width:100%; height:6px; border-radius:99px; background:#f3e3c8; overflow:hidden; margin-top:auto; }
   .pick-bar i { display:block; height:100%; width:0%; background:var(--pm); border-radius:99px; transition:width .3s; }
-  #menuGamePanel .menu-pick-row .pick-right, #menuQuizPanel .menu-pick-row .pick-right, #menuGrammarPanel .menu-pick-row .pick-right, #menuReadingPanel .menu-pick-row .pick-right, #menuWritingPanel .menu-pick-row .pick-right, #menuShadowPanel .menu-pick-row .pick-right { color:var(--pm-deep); font-size:12px; font-weight:800; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  #menuGamePanel .menu-pick-row .pick-right, #menuQuizPanel .menu-pick-row .pick-right, #menuGrammarPanel .menu-pick-row .pick-right, #menuReadingPanel .menu-pick-row .pick-right, #menuWritingPanel .menu-pick-row .pick-right, #menuShadowPanel .menu-pick-row .pick-right { color:var(--pm-deep); font-size:12px; font-weight:800; display:flex; align-items:center; gap:6px; white-space:nowrap; min-height:20px; } /* v62：底行统一 20px 高——U1 卡带“继续”药丸（20px）与其它卡单文案（17px）之前差 3px，进度条对不齐；本条同时顶掉 v46 那条 inline-flex 13px 的旧规则（已删） */
   #menuGamePanel .menu-pick-row .pick-tag, #menuQuizPanel .menu-pick-row .pick-tag, #menuGrammarPanel .menu-pick-row .pick-tag, #menuReadingPanel .menu-pick-row .pick-tag, #menuWritingPanel .menu-pick-row .pick-tag, #menuShadowPanel .menu-pick-row .pick-tag { background:var(--pm); color:#fff; }
-  #menuGamePanel .menu-pick-row:last-child, #menuQuizPanel .menu-pick-row:last-child, #menuGrammarPanel .menu-pick-row:last-child, #menuReadingPanel .menu-pick-row:last-child, #menuWritingPanel .menu-pick-row:last-child, #menuShadowPanel .menu-pick-row:last-child { grid-column:span 2; flex-direction:row; align-items:center; gap:10px; min-height:64px; padding:10px 14px; }
-  #menuGamePanel .menu-pick-row:last-child .pick-top, #menuQuizPanel .menu-pick-row:last-child .pick-top, #menuGrammarPanel .menu-pick-row:last-child .pick-top, #menuReadingPanel .menu-pick-row:last-child .pick-top, #menuWritingPanel .menu-pick-row:last-child .pick-top, #menuShadowPanel .menu-pick-row:last-child .pick-top { width:auto; }
-  #menuGamePanel .menu-pick-row:last-child .pick-title, #menuQuizPanel .menu-pick-row:last-child .pick-title, #menuGrammarPanel .menu-pick-row:last-child .pick-title, #menuReadingPanel .menu-pick-row:last-child .pick-title, #menuWritingPanel .menu-pick-row:last-child .pick-title, #menuShadowPanel .menu-pick-row:last-child .pick-title { flex:1; text-wrap:balance; }
-  #menuGamePanel .menu-pick-row:last-child .pick-en, #menuQuizPanel .menu-pick-row:last-child .pick-en, #menuGrammarPanel .menu-pick-row:last-child .pick-en, #menuReadingPanel .menu-pick-row:last-child .pick-en, #menuWritingPanel .menu-pick-row:last-child .pick-en, #menuShadowPanel .menu-pick-row:last-child .pick-en { display:none; }
-  #menuGamePanel .menu-pick-row:last-child .pick-bar, #menuQuizPanel .menu-pick-row:last-child .pick-bar, #menuGrammarPanel .menu-pick-row:last-child .pick-bar, #menuReadingPanel .menu-pick-row:last-child .pick-bar, #menuWritingPanel .menu-pick-row:last-child .pick-bar, #menuShadowPanel .menu-pick-row:last-child .pick-bar { flex:1; margin-top:0; }
-  #menuGamePanel .menu-pick-row:last-child .pick-right, #menuQuizPanel .menu-pick-row:last-child .pick-right, #menuGrammarPanel .menu-pick-row:last-child .pick-right, #menuReadingPanel .menu-pick-row:last-child .pick-right, #menuWritingPanel .menu-pick-row:last-child .pick-right, #menuShadowPanel .menu-pick-row:last-child .pick-right { flex:none; }
+  #menuGamePanel .menu-pick-row:last-child, #menuQuizPanel .menu-pick-row:last-child, #menuGrammarPanel .menu-pick-row:last-child, #menuReadingPanel .menu-pick-row:last-child, #menuWritingPanel .menu-pick-row:last-child, #menuShadowPanel .menu-pick-row:last-child { grid-column:span 2; } /* v62：U7 取消横向特例——只留通栏占位，版式与网格卡同款纵向堆叠（标题单行、英文可见、进度条＋状态行齐全）；原来 6 条横向规则（row 布局、64px 高、藏英文、bar 伸缩）全删，标题断行“Unit 7 · / 生日派对”“Happy / Birthday!”随之消失 */
   /* ---- 单元选择（目录行）同样改双列网格卡 ---- */
-  #menuUnitsPanel .course-index { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
-  #menuUnitsPanel .course-index .chapter-ttl { grid-column:1 / -1; color:#7a5c38; margin-bottom:0; }
-  #menuUnitsPanel .idx-row { flex-direction:column; align-items:flex-start; gap:3px; padding:13px 12px 12px; min-height:158px; margin:0; background:#fffdf6; border:2px solid transparent; border-radius:18px; box-shadow:0 2px 8px rgba(120,72,20,.12); }
+  #menuUnitsPanel .course-index { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:0; } /* v62：行间距 10→8px、上边距 8→0（副标题 mb 8 已分隔） */
+  #menuUnitsPanel .idx-row { flex-direction:column; align-items:flex-start; gap:3px; padding:16px; min-height:148px; margin:0; background:#fffdf6; border:2px solid transparent; border-radius:16px; box-shadow:0 2px 8px rgba(120,72,20,.12); box-sizing:border-box; } /* v62：卡高 158→148px、内垫统一 16px、圆角 18→16px */
   #menuUnitsPanel .idx-row.idx-done { border-color:#3aa864; }
   #menuUnitsPanel .idx-row.idx-now { border-color:#ff8f1f; }
   #menuUnitsPanel .idx-row::before { content:attr(data-unit); width:32px; height:32px; border-radius:50%; background:#22a06b; color:#fff; font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:none; }
   #menuUnitsPanel .idx-main { width:100%; }
-  #menuUnitsPanel .idx-name { white-space:normal; font-size:14px; line-height:1.35; }
-  #menuUnitsPanel .idx-name::after { display:block; font-size:12px; font-weight:700; color:#9a7b52; margin-top:2px; }
+  #menuUnitsPanel .idx-name { white-space:normal; font-size:13px; line-height:1.35; } /* v62：标题 14→13px（同 .pick-title，实测自然宽 124→115px、内容宽 121px，单行） */
+  #menuUnitsPanel .idx-name::after { display:block; font-size:11px; font-weight:700; color:#9a7b52; margin-top:2px; } /* v62：英文副标题 12→11px（同 .pick-en，U4 "My Favourite Subject" 12px 时 126px 折行，11px 时 116px 单行） */
   #menuUnitsPanel .idx-row[data-unit="1"] .idx-name::after { content:"You and Me"; }
   #menuUnitsPanel .idx-row[data-unit="2"] .idx-name::after { content:"We're Family!"; }
   #menuUnitsPanel .idx-row[data-unit="3"] .idx-name::after { content:"My School"; }
@@ -705,11 +687,8 @@
   #menuUnitsPanel .idx-row[data-unit="6"] .idx-name::after { content:"A Day in the Life"; }
   #menuUnitsPanel .idx-row[data-unit="7"] .idx-name::after { content:"Happy Birthday!"; }
   #menuUnitsPanel .idx-bar { width:100%; margin-top:auto; }
-  #menuUnitsPanel .idx-prog { width:100%; justify-content:space-between; margin-top:2px; }
-  #menuUnitsPanel .idx-row:last-child { grid-column:span 2; flex-direction:row; align-items:center; gap:10px; min-height:64px; padding:10px 14px; }
-  #menuUnitsPanel .idx-row:last-child .idx-main { flex:1; }
-  #menuUnitsPanel .idx-row:last-child .idx-name::after { display:inline; margin-left:6px; }
-  #menuUnitsPanel .idx-row:last-child .idx-prog { width:auto; }
+  #menuUnitsPanel .idx-prog { width:100%; justify-content:space-between; margin-top:2px; min-height:20px; } /* v62：底行统一 20px 高——U1 卡“继续”药丸（::before，20px）与其它卡单行（17px）之前差 3px，进度条对不齐 */
+  #menuUnitsPanel .idx-row:last-child { grid-column:span 2; } /* v62：U7 取消横向特例——只留通栏占位，版式与网格卡同款纵向堆叠（标题单行、英文另起一行）；原来 4 条横向规则（row 布局、64px 高、英文 inline、prog 收窄）全删 */
   /* ---- 做题页：模块主色 ---- */
   #quizVeil { --qm:#2f80ed; --qm-deep:#1d4ed8; --qm-soft:#dbeafe; --qm-tint:#eaf3fe; background:#E1C7AE; background-image:none; }
   #quizVeil[data-mod="grammar"] { --qm:#8b5cf6; --qm-deep:#5b21b6; --qm-soft:#ede9fe; --qm-tint:#f3efff; }
@@ -717,12 +696,12 @@
   #quizVeil[data-mod="writing"] { --qm:#f59e0b; --qm-deep:#92400e; --qm-soft:#fef3c7; --qm-tint:#fff8e6; }
   #quizVeil[data-mod="shadow"] { --qm:#ec4899; --qm-deep:#9d174d; --qm-soft:#fce7f3; --qm-tint:#fdf0f7; }
   #quizVeil .quiz-head { background:var(--qm); border-radius:18px; padding:12px 14px; box-shadow:0 4px 14px rgba(60,40,10,.18); }
-  #quizVeil .quiz-head .menu-ttl { color:#fff; font-size:22px; }
+  #quizVeil .quiz-head .menu-ttl { color:#fff; } /* v62：字号 22px 只走基底 .menu-ttl，本条只改颜色（之前这里重复声明了一遍 font-size:22px，已删） */
   #quizVeil .quiz-head .menu-sub { color:rgba(255,255,255,.88); }
   #quizVeil .quiz-exit { background:rgba(255,255,255,.22); color:#fff; box-shadow:none; }
   #quizVeil .quiz-progress i { background:var(--qm); }
   #quizVeil .quiz-q { box-shadow:0 6px 18px rgba(60,40,10,.16); }
-  #quizVeil .quiz-opt { margin-bottom:8px; }
+  #quizVeil .quiz-opt { margin-bottom:10px; } /* v62：选项间距 8→10px */
   #quizVeil .quiz-opt[data-letter]::before { background:var(--qm); color:#fff; }
   #quizVeil .quiz-opt.right[data-letter]::before { background:#3aa864; color:#fff; }
   #quizVeil .quiz-opt.wrong[data-letter]::before { background:#e05252; color:#fff; }
@@ -737,18 +716,20 @@
   #quizOpts #shadowRecBtn { background:var(--qm); border-color:var(--qm-deep); color:#fff; box-shadow:0 4px 0 var(--qm-deep); }
   #quizOpts #shadowRetryBtn { background:var(--qm); border-color:var(--qm-deep); color:#fff; }
   /* ---- 做题页底部 Mimi 吉祥物＋鼓励语，杜绝下半屏空洞 ---- */
-  #quizPlay { display:flex; flex-direction:column; min-height:calc(100dvh - 54px); }
-  #quizResult { display:flex; flex-direction:column; min-height:calc(100dvh - 54px); }
-  .quiz-mimi { margin-top:auto; display:flex; align-items:center; justify-content:center; gap:10px; padding:20px 0 6px; }
-  .quiz-mimi img { width:56px; height:auto; border-radius:16px; box-shadow:0 4px 12px rgba(120,72,20,.22); }
+  #quizPlay { display:flex; flex-direction:column; min-height:calc(100dvh - 64px); }
+  #quizResult { display:flex; flex-direction:column; min-height:calc(100dvh - 64px); } /* v62：54→64——veil 顶垫就是 64px，min-height 必须等于 veil 内容盒高（844-64＝780），否则光 min-height 就把 veil 顶出 10px 卷动 */
+  .quiz-mimi { margin-top:auto; display:flex; align-items:center; justify-content:center; gap:10px; padding:12px 0 0; } /* v62：上垫 20→12px */
+  .quiz-mimi img { width:32px; height:auto; border-radius:16px; box-shadow:0 4px 12px rgba(120,72,20,.22); } /* v62：图 56→32px 宽（高 112→64px），两页省约 56px，内容回到 780 内 */
   .quiz-mimi span { font-size:13px; font-weight:800; color:#9a7b52; max-width:210px; line-height:1.5; text-align:left; }
 
   /* v51：底色统一 #E1C7AE（封面顶部墙面取色）＋全站按钮按压反馈（只改 CSS；点击逻辑、ID、函数、题目、答案、分数逻辑、题序、媒体一字不动） */
   /* ---- 设置面板浅色化（原深底白字在 #E1C7AE 上看不见） ---- */
-  #menuSettingsPanel .menu-ttl { color:#3a2410; text-shadow:none; }
-  #menuSettingsPanel .menu-sub { color:#9a7b52; }
-  #menuSettingsPanel .menu-set { background:#fffdf6; color:#3a2410; box-shadow:0 2px 6px rgba(120,72,20,.12); }
+  #menuSettingsPanel { margin:-52px 0 0; height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column; justify-content:center; padding:64px 0 24px; box-sizing:border-box; } /* v62：改固定页——与 #menuMain 同法（margin -52 抵顶栏、height 100dvh、overflow:hidden、内容垂直居中），底部 347px 空档消失；内容 445px 在 756px 内容盒里居中，上下各约 155px */
+  #menuSettingsPanel .menu-ttl { color:#3a2410; text-shadow:none; text-align:left; width:86%; max-width:320px; margin:0 auto 2px; } /* v62：标题左对齐 22px（与三卡左缘齐平） */
+  #menuSettingsPanel .menu-sub { color:#9a7b52; text-align:left; width:86%; max-width:320px; margin:0 auto 4px; } /* v62：副标题左对齐，与标题同宽 */
+  #menuSettingsPanel .menu-set { background:#fffdf6; color:#3a2410; box-shadow:0 2px 6px rgba(120,72,20,.12); padding:16px; border-radius:16px; margin:4px auto; } /* v62：三卡内垫统一 16px（原 12px 14px）、圆角 12→16px、卡间距 6→4px（上下相加 8px 行距） */
   #menuSettingsPanel .menu-back { color:#7a5c38; }
+  #menuSettingsPanel > .menu-back { display:block; width:86%; max-width:320px; margin:4px auto 0; height:44px; line-height:44px; padding:0 12px; box-sizing:border-box; border-radius:999px; background:#fff; color:#7a5c38; font-size:15px; font-weight:800; text-decoration:none; box-shadow:0 2px 8px rgba(120,72,20,.18); } /* v62：“← 回菜单”改 44px 白色药丸（与选单元页/结果页同款）；子选择器只选中面板直系的回菜单钮，#acctBox53 里的《隐私政策》文字链接不受影响 */
   /* ---- 按压反馈：统一 transition，:active 缩 0.96 左右＋阴影收小 ---- */
   button, .menu-card, .menu-pick-row, .idx-row, .quiz-opt, .gcard, .choice-card, .chip, .menu-back, .zhtoggle, .menu-tool, .quiz-exit, #homeCorner button { transition:transform .12s ease, box-shadow .12s ease, background-color .12s ease, filter .12s ease; }
   .quiz-opt:active { transform:scale(.96); box-shadow:0 1px 3px rgba(120,72,20,.14); }
@@ -759,7 +740,6 @@
   #quizRetryBtn:active { transform:scale(.97); box-shadow:0 1px 0 #d18f12; }
   .zhtoggle:active { transform:scale(.96); }
   #homeCorner button:active { transform:scale(.92); background:rgba(13,26,21,.75); }
-  .chapter-card:active { transform:scale(.97); }
   .turn .hint:active { opacity:.65; }
   /* ---- 开始学习钮：轻微呼吸光晕（2.8s 慢速，亮度＋光环，不闪不刺眼）；按住时暂停光晕、缩 0.96 ---- */
   #learnBtn { animation:learnBreathe 2.8s ease-in-out infinite; }
@@ -769,13 +749,13 @@
   #learnBtn:active { transform:translateX(-50%) scale(.96); animation-play-state:paused; }
 
   /* v53：家长帐号（登录／选孩子／迁移）——沿用 v51/v52 设计系统：底色 #E1C7AE、圆角白卡、模块主色、按压反馈 */
-  #authVeil, #childVeil, #migrateVeil { z-index:40; background:#E1C7AE; justify-content:flex-start; padding-top:68px; } /* v59：52→68，同顶栏遮挡问题，登录卡顶部不再贴着顶栏 */
-  #privacyVeil { z-index:50; background:#E1C7AE; justify-content:flex-start; padding-top:68px; } /* v59：52→68，同上；v57：隐私 veil 必须盖过登录 veil（原只走 .veil 的 z-10，被 z-40 的 #authVeil 盖住，政策看不见、关闭钮点不到；探针 elementFromPoint 实证） */
-  .auth-card { width:92%; max-width:340px; margin:0 auto; background:#fffdf6; border-radius:20px; box-shadow:0 4px 16px rgba(120,72,20,.18); padding:20px 18px 16px; text-align:center; }
+  #authVeil, #childVeil, #migrateVeil { z-index:40; background:#E1C7AE; justify-content:center; padding-top:64px; } /* v59：52→68，同顶栏遮挡问题，登录卡顶部不再贴着顶栏；v62：卡片垂直居中（justify-content:center），顶垫 68→64（内容从 y=64 起） */
+  #privacyVeil { z-index:50; background:#E1C7AE; justify-content:flex-start; padding-top:64px; } /* v59：52→68，同上；v57：隐私 veil 必须盖过登录 veil（原只走 .veil 的 z-10，被 z-40 的 #authVeil 盖住，政策看不见、关闭钮点不到；探针 elementFromPoint 实证）；v62：顶垫 68→64；justify-content 保持 flex-start——隐私正文很长、须从顶滚动，居中会在矮屏上把顶部顶出可滚范围 */
+  .auth-card { width:92%; max-width:340px; margin:0 auto; background:#fffdf6; border-radius:16px; box-shadow:0 4px 16px rgba(120,72,20,.18); padding:24px 20px 20px; text-align:center; } /* v62：圆角 20→16px、内垫 20/18/16→24/20/20（卡内 padding 统一 16px 基线，顶部 24px 容头像） */
   .auth-card .menu-ttl { margin-bottom:2px; color:#3a2410; text-shadow:none; } /* v53-fix：白卡上标题不能沿用白字，改深棕 */
   .auth-card .menu-sub { color:#7a5c38; } /* v53-fix：副标题淡米色在白卡上看不见，改棕 */
   .auth-card .menu-back { color:#2f80ed; } /* v53-fix：淡黄链接在白卡上看不见，改蓝 */
-  .auth-mimi { width:84px; height:84px; object-fit:cover; border-radius:50%; box-shadow:0 2px 8px rgba(120,72,20,.25); }
+  .auth-mimi { width:80px; height:80px; object-fit:cover; border-radius:50%; box-shadow:0 2px 8px rgba(120,72,20,.25); } /* v62：头像 84→80px */
   .auth-input { width:100%; box-sizing:border-box; padding:12px 14px; margin:8px 0 0; border:1.5px solid #e8d9b8; border-radius:12px; font-size:16px; font-family:inherit; color:#3a2410; background:#fff; }
   .auth-input:focus { outline:2px solid #2f80ed; outline-offset:0; }
   .auth-err { background:#fde8e8; color:#b91c1c; border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.5; margin:10px 0 0; text-align:left; }
@@ -786,7 +766,7 @@
   .auth-ok { background:#e6f4ea; color:#1e7a4c; border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.5; margin:10px 0 0; text-align:left; }
   .privacy-body { font-size:14px; line-height:1.7; color:#4a3220; text-align:left; }
   .privacy-body p { margin:8px 0; }
-  .auth-card .big { width:100%; padding:14px 0; margin-top:14px; }
+  .auth-card .big { width:100%; padding:13px 0; margin-top:14px; } /* v62：主按钮 54→52px 高（14px 字行高约 26px＋上下 13px） */
   .auth-card .menu-back { margin-top:10px; }
   .child-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 4px; }
   .child-empty { grid-column:span 2; font-size:14px; color:#7a5c38; padding:10px 0; }
@@ -982,11 +962,14 @@
           <span class="game-sealtag" id="gameSealTag"></span>
         </div>
         <div class="game-cards" id="gameCards"></div>
-        <div class="game-msg" id="gameMsg">听清楚，点对的词卡！</div>
-        <div class="game-msg-zh zh-line" id="gameMsgZh"></div>
+        <div class="game-msg-wrap">
+          <div class="game-msg" id="gameMsg">听清楚，点对的词卡！</div>
+          <div class="game-msg-zh zh-line" id="gameMsgZh"></div>
+        </div>
         <div class="game-listen-dock">
           <button class="game-listen" id="gameListen" aria-label="听一听"><span class="gl-ico">🔊</span><span class="gl-txt">听一听</span></button>
         </div>
+        <div class="game-mimi"><img src="mimi-mascot.webp" alt="Mimi 老师"><span>加油！Mimi 老师陪你一起玩～</span></div>
       </div>
       <div class="game-end hidden" id="gameEnd">
         <div class="game-end-title" id="gameEndTitle"></div>
@@ -1001,8 +984,8 @@
 
     <div class="book hidden" id="book">
       <div class="book-head"><span>📖 我的贴纸册</span><button class="btn ghost" id="bookClose">关上</button></div>
-      <button class="btn go hidden" id="bookAct2Btn" style="width:100%;margin-bottom:4px;">🎬 开始第二幕：名字保卫战</button>
-      <button class="btn go" id="bookReportBtn" style="width:100%;margin-bottom:4px;background:#6a34b0;box-shadow:0 3px 0 #4c2a9e;">👨‍👩‍👧 给家长看：学习报告</button>
+      <button class="btn go hidden" id="bookAct2Btn" style="width:100%;margin-bottom:8px;">🎬 开始第二幕：名字保卫战</button>
+      <button class="btn go" id="bookReportBtn" style="width:100%;margin-bottom:8px;background:#6a34b0;box-shadow:0 3px 0 #4c2a9e;">👨‍👩‍👧 给家长看：学习报告</button>
       <div class="book-sec">🏅 贴纸收藏</div>
       <div class="sticker-grid" id="stickerGrid"></div>
       <div class="book-sec">📕 封印本进度（答对 3 次解封）</div>
@@ -1013,7 +996,7 @@
     <div class="book hidden" id="report" style="z-index:14;">
       <div class="book-head"><span>👨‍👩‍👧 家长报告</span><button class="btn ghost" id="reportClose">关上</button></div>
       <div class="micdiag" id="reportDiag"></div>
-      <div class="rep-sub" id="repSub">第 1 集《开学第一天》· 七上 Unit 1 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。</div>
+      <div class="rep-sub" id="repSub">孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。</div>
       <div class="rep-summary" id="repSummary"></div>
       <div id="reportBody"></div>
       <p class="book-note">🔒 孩子的录音只存在这台设备上，不会上传到任何地方；换设备或清掉浏览器数据就找不回来了。</p>
@@ -1037,7 +1020,6 @@
       <div class="hero"><img class="hero-img" src="cover-home.webp" alt="少儿英语 · 课文大冒险——猫老师 Mimi 和 Peter、Lulu 一起开口说英语"></div>
       <div class="chapter-pick" id="chapterPick">
       <div class="course-index" id="courseIndex">
-        <div class="chapter-ttl">目录 · CONTENTS</div>
         <button class="idx-row" data-unit="1"><span class="idx-main"><span class="idx-name">Unit 1 · 开学第一天</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="1">0/13</span><span class="idx-dot st-todo" data-status="1"></span></span></button>
         <button class="idx-row" data-unit="2"><span class="idx-main"><span class="idx-name">Unit 2 · 家庭照片日</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="2">0/14</span><span class="idx-dot st-todo" data-status="2"></span></span></button>
         <button class="idx-row" data-unit="3"><span class="idx-main"><span class="idx-name">Unit 3 · 校园参观日</span><span class="idx-bar"><i></i></span></span><span class="idx-prog"><span class="idx-count" data-prog="3">0/14</span><span class="idx-dot st-todo" data-status="3"></span></span></button>
@@ -1275,11 +1257,16 @@
         <div class="quiz-mimi"><img src="mimi-mascot.webp" alt="Mimi 老师"><span>Mimi 老师陪你一起学，加油！</span></div>
       </div>
       <div id="quizResult" class="hidden" style="width:100%;">
-        <div class="menu-ttl" id="quizResTitle">测验完成！</div>
+        <div class="quiz-head">
+          <div class="quiz-head-txt">
+            <div class="menu-ttl" id="quizResTitle">测验完成！</div>
+            <div class="menu-sub" id="quizResSub"></div>
+          </div>
+          <button class="quiz-exit" id="quizResExitBtn" aria-label="退出">✕</button>
+        </div>
         <div class="quiz-score" id="quizScore">80 分</div>
-        <div class="menu-sub" id="quizResSub"></div>
         <div class="quiz-review" id="quizReview"></div>
-        <button class="btn go" id="quizRetryBtn" style="margin:6px auto;display:block;">再测一次</button>
+        <button class="btn go" id="quizRetryBtn" style="margin:16px auto 0;">再测一次</button>
         <button class="menu-back" id="quizBackBtn">回菜单</button>
         <div class="quiz-mimi"><img src="mimi-mascot.webp" alt="Mimi 老师"><span>不管几分，Mimi 老师都为你鼓掌！</span></div>
       </div>
@@ -1523,7 +1510,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v61"; /* v61：封面“英语”白边改八向 text-shadow 描边（-webkit-text-stroke 沿字形中心描、白边不匀）；菜单改固定页——#menuMain 改 height:100dvh＋overflow:hidden，全页压进一屏不卷动（登录/离线两态均验过：veil 不滚、回封面钮全可见）；提成绩四小卡改横向半卡、其余卡片/间距收紧；其余 v60 原样。v60：定级测试——固定 20 题同卷两次（听词 7＋语法 7＋阅读 4＋跟读 2，满分 100），入学一次、学完一次，家长报告顶部放前后对比；菜单“提成绩”组加“定级测试”卡；学完再测须七个单元全部学完；定级错题不进错题本、不封印；其余 v59 原样。v59：封面顶部加中文大字“英语”＋英文注音 ENGLISH（蓝 #2f80ed＋白描边，HTML 叠加、不重出图）；UI 修：菜单/选单元类面板/做题页顶部不再被顶栏盖住（menuMain 与选单元类面板 padding-top 62、quizVeil 64、登录类 veil 68）、家长报告诊断行隐藏、错题复习图标改“错”字；错题复习——测验/语法/阅读的错题收进错题本（带原题选项＋答案＋音频），菜单“错题复习”重练、答对清掉、答错留着；旧错题从题库重建选项；其余 v58 原样。v58：听力抢答（＋单元测验听词题）单词改走 <audio> 元素——iOS 静音下 WebAudio 会被系统掐掉（播了也听不见、onended 照常触发），<audio> 媒体元素在静音下照常出声，和课文视频同一路；游戏内 ding/sparkle/fanfare/whistle 与结算语音同步改走 <audio> 路；单词准备跳过解码（blob 下好即可开局）。其余 v57 原样。v57：隐私政策 veil 补 z-index 50（原只走 .veil 的 z-10，被登录 veil 的 z-40 盖住，政策看不见、关闭钮点不到；探针 elementFromPoint 实证）；其余 v56 原样。v56：seg12-nameok 重出无名版（视频不再喊占位名 Leo；语音窗 0–7.82s，NATIVE_END 8.22→7.82，响度 −23.5 dB）＋听力抢答听一听改底部 92px 绿圆大钮＋首轮悄悄试自动播＋speakOver 短句播一遍不定格（v55 未上线时并入的修法，见 v55 条）；只改 seg12 媒体、游戏听一听与 speakOver 循环，题目、答案、分数逻辑、题序、课内流程一字不动。v55：找回密码（邮箱验证码重置）＋找回邮箱（注册选填／设置绑定）＋隐私政策（注册须勾选同意）；只改帐号模块与设置页，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v54：登录一直保持——token 一年滑动有效（剩不到 30 天自动续满一年），每次联网返回 token_expires_at 即刷新本机存的过期时间；只有退出登录/改密码才掉线。v53：家长帐号＋多用户同步一期接线——登录/注册（手机号或邮箱＋密码≥8位）、选孩子（最多4个）、首次迁移提示、进菜单/进课拉快照（服务端为准，本机进度更多时先推后拉）、persist 节流推（30秒）、离线只存本机、原声删、设置页退出登录/改密码；只改本文件新增帐号模块＋报告删钮＋设置帐号区，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色 #9a7b52→#7a5c38；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动。v51：全站底色统一 #E1C7AE（封面顶部墙面取色；主页罩层底／二级菜单／七张选单元页／五项做题与结果页／听力抢答／课内／设置／家长报告／贴纸册全改平底 #E1C7AE，v48 顶部淡模块色渐变＋底部装饰圆点全删；模块主色只留页头／进度条／A-D 徽章／主按钮／分数环）＋全站按钮按压反馈（:active 缩 0.96＋阴影收小，开始学习钮 2.8s 呼吸光晕）；只改 CSS，题目、答案、分数逻辑、题序、媒体一字不动。v50：主页封面重出＋删顶部实色标题带——新封面 1008×2128（约 9:19 超高竖版；390×844 屏 cover 可见宽 97.6%，主副标题与三人完整无裁切；9:16 图在该屏只见 82% 宽、标题首尾字必被裁，故未用 9:16）；.cover-title 的 CSS 与 div 全删，贴纸册钮与开始学习钮保留；其余一字不动。v49：选单元页标题掉单字修复——.pick-title 与单元选择 .idx-name 由 15px 改 14px（实测七张页 U1–U6 标题单行 124px/卡宽 128px，末张 Unit 7 通栏卡标题加 text-wrap:balance 断在“·”后成“Unit 7 · / 生日派对”两行、不断词）；其余 v48 一字不动。v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BUILD_VERSION = "v62"; /* v62：全站篇幅比例重排——基准 u=8px，间距只用 8/16/24，卡内 padding 16px，内容统一从 y=64 起，页标题全 22px/900、段标题 15px/900，卡片圆角 16px、药丸 999px，主按钮 52px、次按钮 44px 白药丸、X 关闭 36px；消 34px 幽灵卷动（menu/quiz veil 底垫归零）；菜单固定页实测算账（标题 22px 不降，吉祥物 28→24px、分组 mb 8px）；七张选单元页卡 148px、U7 取消横向特例改纵向堆叠、删“目录 · CONTENTS”、U1 卡底行 20px 对齐；做题/结果页 mimi 图 32px、结果页加同款 hero 条＋X 钮（复用退出函数）；游戏页藏 #gameDiag、卡片 104px、听一听 104px、底部加 mimi 鼓励行；登录页卡片垂直居中、头像 80px；设置页改固定页、回菜单 44px 白药丸；报告页 repSub 删单元枚举、rep-row 圆角 16px；贴纸册两钮 44px、gap 8px；课内字幕底垫 16px；删 28px 死规则与 .menu-btn/.chapter-card/.chapter-ttl 等被覆盖的旧规则；全部 17 处诊断行 display:none；其余 v61 原样。v61：封面“英语”白边改八向 text-shadow 描边（-webkit-text-stroke 沿字形中心描、白边不匀）；菜单改固定页——#menuMain 改 height:100dvh＋overflow:hidden，全页压进一屏不卷动（登录/离线两态均验过：veil 不滚、回封面钮全可见）；提成绩四小卡改横向半卡、其余卡片/间距收紧；其余 v60 原样。v60：定级测试——固定 20 题同卷两次（听词 7＋语法 7＋阅读 4＋跟读 2，满分 100），入学一次、学完一次，家长报告顶部放前后对比；菜单“提成绩”组加“定级测试”卡；学完再测须七个单元全部学完；定级错题不进错题本、不封印；其余 v59 原样。v59：封面顶部加中文大字“英语”＋英文注音 ENGLISH（蓝 #2f80ed＋白描边，HTML 叠加、不重出图）；UI 修：菜单/选单元类面板/做题页顶部不再被顶栏盖住（menuMain 与选单元类面板 padding-top 62、quizVeil 64、登录类 veil 68）、家长报告诊断行隐藏、错题复习图标改“错”字；错题复习——测验/语法/阅读的错题收进错题本（带原题选项＋答案＋音频），菜单“错题复习”重练、答对清掉、答错留着；旧错题从题库重建选项；其余 v58 原样。v58：听力抢答（＋单元测验听词题）单词改走 <audio> 元素——iOS 静音下 WebAudio 会被系统掐掉（播了也听不见、onended 照常触发），<audio> 媒体元素在静音下照常出声，和课文视频同一路；游戏内 ding/sparkle/fanfare/whistle 与结算语音同步改走 <audio> 路；单词准备跳过解码（blob 下好即可开局）。其余 v57 原样。v57：隐私政策 veil 补 z-index 50（原只走 .veil 的 z-10，被登录 veil 的 z-40 盖住，政策看不见、关闭钮点不到；探针 elementFromPoint 实证）；其余 v56 原样。v56：seg12-nameok 重出无名版（视频不再喊占位名 Leo；语音窗 0–7.82s，NATIVE_END 8.22→7.82，响度 −23.5 dB）＋听力抢答听一听改底部 92px 绿圆大钮＋首轮悄悄试自动播＋speakOver 短句播一遍不定格（v55 未上线时并入的修法，见 v55 条）；只改 seg12 媒体、游戏听一听与 speakOver 循环，题目、答案、分数逻辑、题序、课内流程一字不动。v55：找回密码（邮箱验证码重置）＋找回邮箱（注册选填／设置绑定）＋隐私政策（注册须勾选同意）；只改帐号模块与设置页，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v54：登录一直保持——token 一年滑动有效（剩不到 30 天自动续满一年），每次联网返回 token_expires_at 即刷新本机存的过期时间；只有退出登录/改密码才掉线。v53：家长帐号＋多用户同步一期接线——登录/注册（手机号或邮箱＋密码≥8位）、选孩子（最多4个）、首次迁移提示、进菜单/进课拉快照（服务端为准，本机进度更多时先推后拉）、persist 节流推（30秒）、离线只存本机、原声删、设置页退出登录/改密码；只改本文件新增帐号模块＋报告删钮＋设置帐号区，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色 #9a7b52→#7a5c38；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动。v51：全站底色统一 #E1C7AE（封面顶部墙面取色；主页罩层底／二级菜单／七张选单元页／五项做题与结果页／听力抢答／课内／设置／家长报告／贴纸册全改平底 #E1C7AE，v48 顶部淡模块色渐变＋底部装饰圆点全删；模块主色只留页头／进度条／A-D 徽章／主按钮／分数环）＋全站按钮按压反馈（:active 缩 0.96＋阴影收小，开始学习钮 2.8s 呼吸光晕）；只改 CSS，题目、答案、分数逻辑、题序、媒体一字不动。v50：主页封面重出＋删顶部实色标题带——新封面 1008×2128（约 9:19 超高竖版；390×844 屏 cover 可见宽 97.6%，主副标题与三人完整无裁切；9:16 图在该屏只见 82% 宽、标题首尾字必被裁，故未用 9:16）；.cover-title 的 CSS 与 div 全删，贴纸册钮与开始学习钮保留；其余一字不动。v49：选单元页标题掉单字修复——.pick-title 与单元选择 .idx-name 由 15px 改 14px（实测七张页 U1–U6 标题单行 124px/卡宽 128px，末张 Unit 7 通栏卡标题加 text-wrap:balance 断在“·”后成“Unit 7 · / 生日派对”两行、不断词）；其余 v48 一字不动。v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
 const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -8729,7 +8716,7 @@ async function renderReport() {
   $("repSummary").textContent = "整门课共 " + total + " 个开口任务，已完成 " + done + " 个，其中一次答对 " + clean + " 个。" +
     (done < total ? "剩下的下次接着练。" : "全部完成了，太棒了！");
   const rs = $("repSub");
-  if (rs) rs.textContent = "整门课《开学第一天＋家庭照片日＋校园参观日＋科目嘉年华＋社团招新日＋作息卡一天＋生日派对》· 七上 Unit 1＋Unit 2＋Unit 3＋Unit 4＋Unit 5＋Unit 6＋Unit 7 —— 孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。";
+  if (rs) rs.textContent = "孩子在每一幕里开口说的句子和单词，都记在这里；带 ▶ 的可以回放孩子最近一次答对时的原声。"; /* v62：删单元枚举（七个单元名中英各列一遍、占 5 行 104px），只留用途说明一句、2 行以内 */
   $("reportBody").querySelectorAll(".rep-play").forEach(b => { b.onclick = () => playRepVoice(b.dataset.k, b); });
   $("reportBody").querySelectorAll(".rep-del").forEach(b => { b.onclick = () => delRecording53(b); }); /* v53：家长报告里删原声 */
 }
@@ -9682,6 +9669,7 @@ $("quizListenBtn").onclick = function () {
   else if (q.audio) playAudio(q.audio);
 };
 $("quizExitBtn").onclick = function () { stopShadowRec38(); shadowState38 = null; window.__shadow38 = null; quizState34 = null; window.__quiz34 = null; grammarState35 = null; window.__grammar35 = null; readingState36 = null; window.__reading36 = null; writingState37 = null; window.__writing37 = null; reviewState39 = null; placementState60 = null; window.__placement60 = null; quizMode35 = null; /* v35/v36/v37/v38/v59/v60 */ $("quizVeil").classList.add("hidden"); showMenuPanel34("menuMain"); $("menuVeil").classList.remove("hidden"); };
+$("quizResExitBtn").onclick = $("quizExitBtn").onclick; /* v62：结果页 hero 的 X 与做题页 X 同一个退出函数（只复用引用，不新增逻辑；没有这行 X 就是死按钮） */
 $("quizBackBtn").onclick = function () { $("quizVeil").classList.add("hidden"); showMenuPanel34("menuMain"); $("menuVeil").classList.remove("hidden"); };
 $("quizRetryBtn").onclick = function () { if (quizMode35 === "placement") { if (placementState60) { startPlacement60(placementState60.kind); return; } /* v60：还没学完的提示页上，再测一次就是回菜单 */ $("quizVeil").classList.add("hidden"); showMenuPanel34("menuMain"); $("menuVeil").classList.remove("hidden"); quizMode35 = null; return; } if (quizMode35 === "review") { startReview39(); return; } /* v59 */ if (quizMode35 === "shadowing") { const u = shadowState38 ? shadowState38.unit : store.currentUnit; startShadow38(u); return; } /* v38 */ if (quizMode35 === "writing") { const u = writingState37 ? writingState37.unit : store.currentUnit; startWriting37(u); return; } /* v37 */ if (quizMode35 === "reading") { const u = readingState36 ? readingState36.unit : store.currentUnit; startReading36(u); return; } /* v36 */ if (quizMode35 === "grammar") { const u = grammarState35 ? grammarState35.unit : store.currentUnit; startGrammar35(u); return; } /* v35 */ const u = quizState34 ? quizState34.unit : store.currentUnit; startQuiz34(u); };
 function finishQuiz34() {
