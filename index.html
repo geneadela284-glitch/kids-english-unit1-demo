@@ -508,6 +508,7 @@
   #menuMain .menu-card.mq-writing { background:#ffedd0; color:#7c4a00; } #menuMain .menu-card.mq-writing .menu-ico { background:#f59e0b; }
   #menuMain .menu-card.mq-shadow { background:#ffdfea; color:#7a1f4d; } #menuMain .menu-card.mq-shadow .menu-ico { background:#ec4899; }
   #menuMain .menu-card.mq-review { background:#ffe3e3; color:#7a1f1f; } #menuMain .menu-card.mq-review .menu-ico { background:#e5484d; }
+  #menuMain .menu-card.mq-place { background:#e0e7ff; color:#2e2a7a; } #menuMain .menu-card.mq-place .menu-ico { background:#4f46e5; }
   #menuMain .menu-grid .menu-card:only-child { grid-column:span 2; }
   #menuMain .menu-continue { width:92%; max-width:340px; margin:2px auto 6px; background:#fff; border-radius:18px; box-shadow:0 3px 10px rgba(120,72,20,.16); padding:8px 14px 10px; display:flex; align-items:center; gap:12px; text-align:left; box-sizing:border-box; }
   #menuMain .menu-continue-txt { flex:1; min-width:0; }
@@ -1090,6 +1091,7 @@
             <button class="menu-card mq-writing" id="menuWritingBtn"><span class="menu-ico"><span>✍️</span></span><span class="menu-card-ttl">写作仿写</span><span class="menu-card-sub">写 2–3 句仿写</span></button>
             <button class="menu-card menu-card-wide mq-shadow" id="menuShadowBtn"><span class="menu-ico"><span>🎤</span></span><span class="menu-card-txt"><span class="menu-card-ttl">跟读打分</span><span class="menu-card-sub">读课文核心句打分</span></span><span class="menu-card-arrow">›</span></button>
             <button class="menu-card menu-card-wide mq-review" id="menuReviewBtn"><span class="menu-ico"><span class="menu-ico-txt">错</span></span><span class="menu-card-txt"><span class="menu-card-ttl">错题复习</span><span class="menu-card-sub" id="menuReviewSub">还没有错题</span></span><span class="menu-card-arrow">›</span></button>
+            <button class="menu-card menu-card-wide mq-place" id="menuPlacementBtn"><span class="menu-ico"><span class="menu-ico-txt">测</span></span><span class="menu-card-txt"><span class="menu-card-ttl">定级测试</span><span class="menu-card-sub" id="menuPlacementSub">入学测一次，学完再测一次</span></span><span class="menu-card-arrow">›</span></button>
           </div>
         </div>
         <div class="menu-continue">
@@ -1520,7 +1522,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v59"; /* v59：封面顶部加中文大字“英语”＋英文注音 ENGLISH（蓝 #2f80ed＋白描边，HTML 叠加、不重出图）；UI 修：菜单/选单元类面板/做题页顶部不再被顶栏盖住（menuMain 与选单元类面板 padding-top 62、quizVeil 64、登录类 veil 68）、家长报告诊断行隐藏、错题复习图标改“错”字；错题复习——测验/语法/阅读的错题收进错题本（带原题选项＋答案＋音频），菜单“错题复习”重练、答对清掉、答错留着；旧错题从题库重建选项；其余 v58 原样。v58：听力抢答（＋单元测验听词题）单词改走 <audio> 元素——iOS 静音下 WebAudio 会被系统掐掉（播了也听不见、onended 照常触发），<audio> 媒体元素在静音下照常出声，和课文视频同一路；游戏内 ding/sparkle/fanfare/whistle 与结算语音同步改走 <audio> 路；单词准备跳过解码（blob 下好即可开局）。其余 v57 原样。v57：隐私政策 veil 补 z-index 50（原只走 .veil 的 z-10，被登录 veil 的 z-40 盖住，政策看不见、关闭钮点不到；探针 elementFromPoint 实证）；其余 v56 原样。v56：seg12-nameok 重出无名版（视频不再喊占位名 Leo；语音窗 0–7.82s，NATIVE_END 8.22→7.82，响度 −23.5 dB）＋听力抢答听一听改底部 92px 绿圆大钮＋首轮悄悄试自动播＋speakOver 短句播一遍不定格（v55 未上线时并入的修法，见 v55 条）；只改 seg12 媒体、游戏听一听与 speakOver 循环，题目、答案、分数逻辑、题序、课内流程一字不动。v55：找回密码（邮箱验证码重置）＋找回邮箱（注册选填／设置绑定）＋隐私政策（注册须勾选同意）；只改帐号模块与设置页，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v54：登录一直保持——token 一年滑动有效（剩不到 30 天自动续满一年），每次联网返回 token_expires_at 即刷新本机存的过期时间；只有退出登录/改密码才掉线。v53：家长帐号＋多用户同步一期接线——登录/注册（手机号或邮箱＋密码≥8位）、选孩子（最多4个）、首次迁移提示、进菜单/进课拉快照（服务端为准，本机进度更多时先推后拉）、persist 节流推（30秒）、离线只存本机、原声删、设置页退出登录/改密码；只改本文件新增帐号模块＋报告删钮＋设置帐号区，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色 #9a7b52→#7a5c38；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动。v51：全站底色统一 #E1C7AE（封面顶部墙面取色；主页罩层底／二级菜单／七张选单元页／五项做题与结果页／听力抢答／课内／设置／家长报告／贴纸册全改平底 #E1C7AE，v48 顶部淡模块色渐变＋底部装饰圆点全删；模块主色只留页头／进度条／A-D 徽章／主按钮／分数环）＋全站按钮按压反馈（:active 缩 0.96＋阴影收小，开始学习钮 2.8s 呼吸光晕）；只改 CSS，题目、答案、分数逻辑、题序、媒体一字不动。v50：主页封面重出＋删顶部实色标题带——新封面 1008×2128（约 9:19 超高竖版；390×844 屏 cover 可见宽 97.6%，主副标题与三人完整无裁切；9:16 图在该屏只见 82% 宽、标题首尾字必被裁，故未用 9:16）；.cover-title 的 CSS 与 div 全删，贴纸册钮与开始学习钮保留；其余一字不动。v49：选单元页标题掉单字修复——.pick-title 与单元选择 .idx-name 由 15px 改 14px（实测七张页 U1–U6 标题单行 124px/卡宽 128px，末张 Unit 7 通栏卡标题加 text-wrap:balance 断在“·”后成“Unit 7 · / 生日派对”两行、不断词）；其余 v48 一字不动。v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BUILD_VERSION = "v60"; /* v60：定级测试——固定 20 题同卷两次（听词 7＋语法 7＋阅读 4＋跟读 2，满分 100），入学一次、学完一次，家长报告顶部放前后对比；菜单“提成绩”组加“定级测试”卡；学完再测须七个单元全部学完；定级错题不进错题本、不封印；其余 v59 原样。v59：封面顶部加中文大字“英语”＋英文注音 ENGLISH（蓝 #2f80ed＋白描边，HTML 叠加、不重出图）；UI 修：菜单/选单元类面板/做题页顶部不再被顶栏盖住（menuMain 与选单元类面板 padding-top 62、quizVeil 64、登录类 veil 68）、家长报告诊断行隐藏、错题复习图标改“错”字；错题复习——测验/语法/阅读的错题收进错题本（带原题选项＋答案＋音频），菜单“错题复习”重练、答对清掉、答错留着；旧错题从题库重建选项；其余 v58 原样。v58：听力抢答（＋单元测验听词题）单词改走 <audio> 元素——iOS 静音下 WebAudio 会被系统掐掉（播了也听不见、onended 照常触发），<audio> 媒体元素在静音下照常出声，和课文视频同一路；游戏内 ding/sparkle/fanfare/whistle 与结算语音同步改走 <audio> 路；单词准备跳过解码（blob 下好即可开局）。其余 v57 原样。v57：隐私政策 veil 补 z-index 50（原只走 .veil 的 z-10，被登录 veil 的 z-40 盖住，政策看不见、关闭钮点不到；探针 elementFromPoint 实证）；其余 v56 原样。v56：seg12-nameok 重出无名版（视频不再喊占位名 Leo；语音窗 0–7.82s，NATIVE_END 8.22→7.82，响度 −23.5 dB）＋听力抢答听一听改底部 92px 绿圆大钮＋首轮悄悄试自动播＋speakOver 短句播一遍不定格（v55 未上线时并入的修法，见 v55 条）；只改 seg12 媒体、游戏听一听与 speakOver 循环，题目、答案、分数逻辑、题序、课内流程一字不动。v55：找回密码（邮箱验证码重置）＋找回邮箱（注册选填／设置绑定）＋隐私政策（注册须勾选同意）；只改帐号模块与设置页，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v54：登录一直保持——token 一年滑动有效（剩不到 30 天自动续满一年），每次联网返回 token_expires_at 即刷新本机存的过期时间；只有退出登录/改密码才掉线。v53：家长帐号＋多用户同步一期接线——登录/注册（手机号或邮箱＋密码≥8位）、选孩子（最多4个）、首次迁移提示、进菜单/进课拉快照（服务端为准，本机进度更多时先推后拉）、persist 节流推（30秒）、离线只存本机、原声删、设置页退出登录/改密码；只改本文件新增帐号模块＋报告删钮＋设置帐号区，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色 #9a7b52→#7a5c38；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动。v51：全站底色统一 #E1C7AE（封面顶部墙面取色；主页罩层底／二级菜单／七张选单元页／五项做题与结果页／听力抢答／课内／设置／家长报告／贴纸册全改平底 #E1C7AE，v48 顶部淡模块色渐变＋底部装饰圆点全删；模块主色只留页头／进度条／A-D 徽章／主按钮／分数环）＋全站按钮按压反馈（:active 缩 0.96＋阴影收小，开始学习钮 2.8s 呼吸光晕）；只改 CSS，题目、答案、分数逻辑、题序、媒体一字不动。v50：主页封面重出＋删顶部实色标题带——新封面 1008×2128（约 9:19 超高竖版；390×844 屏 cover 可见宽 97.6%，主副标题与三人完整无裁切；9:16 图在该屏只见 82% 宽、标题首尾字必被裁，故未用 9:16）；.cover-title 的 CSS 与 div 全删，贴纸册钮与开始学习钮保留；其余一字不动。v49：选单元页标题掉单字修复——.pick-title 与单元选择 .idx-name 由 15px 改 14px（实测七张页 U1–U6 标题单行 124px/卡宽 128px，末张 Unit 7 通栏卡标题加 text-wrap:balance 断在“·”后成“Unit 7 · / 生日派对”两行、不断词）；其余 v48 一字不动。v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
 const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -2679,6 +2681,7 @@ function loadStore() {
     writing: s.writing || {}, /* v37：写作仿写（完成状态＋原文＋修改意见） */
     shadow: s.shadow || {}, /* v38：跟读打分（按单元记平均分＋逐句分） */
     wrongBook: s.wrongBook || {}, /* v59：错题本（测验/语法/阅读的错题，练到做对清掉） */
+    placement: s.placement || {}, /* v60：定级测试（入学/学完各一次，同卷 20 题） */
     sealedBook: s.sealedBook || {},
     stickers: Object.assign({ u1s1: false, u1s2: false, u2s1: false, u2s2: false, u3s1: false, u3s2: false, u4s1: false, u4s2: false, u5s1: false, u5s2: false, u6s1: false, u6s2: false, u7s1: false, u7s2: false }, s.stickers || {})
   };
@@ -2735,7 +2738,7 @@ function persist() {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       v: 1, currentUnit: store.currentUnit, volume: store.volume,
       units: { unit1: { turns: saveU1.turns, best: saveU1.best }, unit2: { turns: saveU2.turns, best: saveU2.best }, unit3: { turns: saveU3.turns, best: saveU3.best }, unit4: { turns: saveU4.turns, best: saveU4.best }, unit5: { turns: saveU5.turns, best: saveU5.best }, unit6: { turns: saveU6.turns, best: saveU6.best }, unit7: { turns: saveU7.turns, best: saveU7.best } },
-      sealedBook: store.sealedBook, stickers: store.stickers, quiz: store.quiz, grammar: store.grammar, reading: store.reading, writing: store.writing, shadow: store.shadow, wrongBook: store.wrongBook /* v34/v35/v36/v37/v38/v59 */
+      sealedBook: store.sealedBook, stickers: store.stickers, quiz: store.quiz, grammar: store.grammar, reading: store.reading, writing: store.writing, shadow: store.shadow, wrongBook: store.wrongBook, placement: store.placement /* v34/v35/v36/v37/v38/v59/v60 */
     }));
   } catch (e) {}
   try { if (!suppressPush53) { schedulePush53(); } } catch (e) {} /* v53：本地落账后节流推云端（suppressPush53 在服务端拉取应用快照时为真） */
@@ -8656,7 +8659,8 @@ async function renderReport() {
       (voiceKeys.has(it.key) ? "<button class='rep-play' data-k='" + it.key + "'>▶ 原声</button><button class='rep-del' data-k='" + it.key + "' data-u='" + (u || 1) + "' aria-label='删除这条原声'>✕</button>" : "") + "</div>";
   };
   /* v24：家长报告读共用存档，整门课总进度——Unit 1～Unit 7 七节放一起 */
-  let html = "<div class='rep-sec'>📘 第 1 集 · 开学第一天（Unit 1）</div>";
+  /* v60：定级测试放最前面（入学 vs 学完＋进步分） */
+  let html = placementHtml60() + "<div class='rep-sec'>📘 第 1 集 · 开学第一天（Unit 1）</div>";
   html += "<div class='rep-sec'>🎬 第一幕 · 自我介绍</div>" + REPORT_ITEMS.filter(i => i.act === 1).map(it => rowFor(saveU1, it, 1)).join("");
   html += "<div class='rep-sec'>🎬 第二幕 · 名字保卫战</div>" + REPORT_ITEMS.filter(i => i.act === 2).map(it => rowFor(saveU1, it, 1)).join("");
   html += "<div class='rep-sec'>📘 第 2 集 · 家庭照片日（Unit 2）</div>";
@@ -9291,7 +9295,7 @@ renderIndex(); /* v25b：开机首绘索引（selectChapter 在 6133 行也会�
    单元测验（新功能，见下）。设置与贴纸册收进二级菜单；封面角落只留贴纸册。 */
 function showMenuPanel34(id) {
   ["menuMain", "menuUnitsPanel", "menuGamePanel", "menuQuizPanel", "menuGrammarPanel", "menuReadingPanel", "menuWritingPanel", "menuShadowPanel", "menuSettingsPanel"].forEach(function (p) { $(p).classList.toggle("hidden", p !== id); });
-  if (id === "menuMain") { try { refreshContinue40(); } catch (e) {} try { refreshReviewCard39(); } catch (e) {} } /* v40：回主菜单时刷新今天接着学；v59：刷新错题数 */
+  if (id === "menuMain") { try { refreshContinue40(); } catch (e) {} try { refreshReviewCard39(); } catch (e) {} try { refreshPlacementCard60(); } catch (e) {} } /* v40：回主菜单时刷新今天接着学；v59：刷新错题数；v60：刷新定级测试卡 */
   if (id !== "menuMain") { try { refreshPickRows46(); } catch (e) {} } /* v46：进选单元页时刷新行状态 */
 }
 function showMenu34() {
@@ -9317,6 +9321,7 @@ $("menuReadingBtn").onclick = function () { showMenuPanel34("menuReadingPanel");
 $("menuWritingBtn").onclick = function () { showMenuPanel34("menuWritingPanel"); }; /* v37 */
 $("menuShadowBtn").onclick = function () { showMenuPanel34("menuShadowPanel"); }; /* v38 */
 $("menuReviewBtn").onclick = function () { startReview39(); }; /* v59：错题复习直接开练，不选单元 */
+$("menuPlacementBtn").onclick = function () { startPlacement60(); }; /* v60：定级测试直接开测（入学/学完按存档自动定） */
 $("menuSettingsBtn").onclick = function () { syncMenuSettings34(); showMenuPanel34("menuSettingsPanel"); };
 $("menuBookBtn2").onclick = function () { $("bookBtn").click(); };
 $("menuReportBtn2").onclick = function () { openReport(); };
@@ -9611,6 +9616,21 @@ function quizAnswer34(btn) {
   nb.classList.remove("hidden");
 }
 $("quizNextBtn").onclick = function () {
+  if (quizMode35 === "placement") { /* v60 */
+    const s = placementState60; if (!s) return;
+    const q = s.qs[s.idx];
+    if (q.part === "shadow") { /* 跟读分收进定级成绩（每句 0–5 分） */
+      const r = shadowState38 && shadowState38.results ? shadowState38.results[q.shadowIdx] : null;
+      if (r && !s.shadowCounted[q.shadowIdx]) {
+        s.shadowCounted[q.shadowIdx] = true;
+        s.parts.shadow += Math.round(r.score / 20);
+        s.shadowHeard[q.shadowIdx] = r.heard;
+        s.shadowScores[q.shadowIdx] = r.score;
+      }
+    }
+    if (s.idx + 1 >= s.qs.length) { finishPlacement60(); return; }
+    s.idx++; showPlacementQ60(); return;
+  }
   if (quizMode35 === "review") { /* v59 */
     const s = reviewState39; if (!s) return;
     if (s.idx + 1 >= s.qs.length) { finishReview39(); return; }
@@ -9641,6 +9661,13 @@ $("quizNextBtn").onclick = function () {
   s.idx++; showQuizQ34();
 };
 $("quizListenBtn").onclick = function () {
+  if (quizMode35 === "placement") { /* v60：定级听词题重播 */
+    const s = placementState60; if (!s) return;
+    const q = s.qs[s.idx];
+    if (q.listen) q.listen();
+    else if (q.audio) playAudio(q.audio);
+    return;
+  }
   if (quizMode35 === "review") { /* v59 */
     const s = reviewState39; if (!s) return;
     const q = s.qs[s.idx];
@@ -9653,9 +9680,9 @@ $("quizListenBtn").onclick = function () {
   if (q.listen) q.listen();
   else if (q.audio) playAudio(q.audio);
 };
-$("quizExitBtn").onclick = function () { stopShadowRec38(); shadowState38 = null; window.__shadow38 = null; quizState34 = null; window.__quiz34 = null; grammarState35 = null; window.__grammar35 = null; readingState36 = null; window.__reading36 = null; writingState37 = null; window.__writing37 = null; reviewState39 = null; quizMode35 = null; /* v35/v36/v37/v38/v59 */ $("quizVeil").classList.add("hidden"); showMenuPanel34("menuMain"); $("menuVeil").classList.remove("hidden"); };
+$("quizExitBtn").onclick = function () { stopShadowRec38(); shadowState38 = null; window.__shadow38 = null; quizState34 = null; window.__quiz34 = null; grammarState35 = null; window.__grammar35 = null; readingState36 = null; window.__reading36 = null; writingState37 = null; window.__writing37 = null; reviewState39 = null; placementState60 = null; window.__placement60 = null; quizMode35 = null; /* v35/v36/v37/v38/v59/v60 */ $("quizVeil").classList.add("hidden"); showMenuPanel34("menuMain"); $("menuVeil").classList.remove("hidden"); };
 $("quizBackBtn").onclick = function () { $("quizVeil").classList.add("hidden"); showMenuPanel34("menuMain"); $("menuVeil").classList.remove("hidden"); };
-$("quizRetryBtn").onclick = function () { if (quizMode35 === "review") { startReview39(); return; } /* v59 */ if (quizMode35 === "shadowing") { const u = shadowState38 ? shadowState38.unit : store.currentUnit; startShadow38(u); return; } /* v38 */ if (quizMode35 === "writing") { const u = writingState37 ? writingState37.unit : store.currentUnit; startWriting37(u); return; } /* v37 */ if (quizMode35 === "reading") { const u = readingState36 ? readingState36.unit : store.currentUnit; startReading36(u); return; } /* v36 */ if (quizMode35 === "grammar") { const u = grammarState35 ? grammarState35.unit : store.currentUnit; startGrammar35(u); return; } /* v35 */ const u = quizState34 ? quizState34.unit : store.currentUnit; startQuiz34(u); };
+$("quizRetryBtn").onclick = function () { if (quizMode35 === "placement") { if (placementState60) { startPlacement60(placementState60.kind); return; } /* v60：还没学完的提示页上，再测一次就是回菜单 */ $("quizVeil").classList.add("hidden"); showMenuPanel34("menuMain"); $("menuVeil").classList.remove("hidden"); quizMode35 = null; return; } if (quizMode35 === "review") { startReview39(); return; } /* v59 */ if (quizMode35 === "shadowing") { const u = shadowState38 ? shadowState38.unit : store.currentUnit; startShadow38(u); return; } /* v38 */ if (quizMode35 === "writing") { const u = writingState37 ? writingState37.unit : store.currentUnit; startWriting37(u); return; } /* v37 */ if (quizMode35 === "reading") { const u = readingState36 ? readingState36.unit : store.currentUnit; startReading36(u); return; } /* v36 */ if (quizMode35 === "grammar") { const u = grammarState35 ? grammarState35.unit : store.currentUnit; startGrammar35(u); return; } /* v35 */ const u = quizState34 ? quizState34.unit : store.currentUnit; startQuiz34(u); };
 function finishQuiz34() {
   const s = quizState34; if (!s) return;
   const score = s.correct * 10;
@@ -10057,6 +10084,241 @@ function finishReview39() {
   $("quizReview").innerHTML = (s.wrongs.length
     ? "<div class='qr-wrong'>还没清掉的（下次再练）：</div>" + s.wrongs.map(function (w) { return "<div>✗ " + quizEsc34(w.q) + " → 正确答案：" + quizEsc34(w.correct) + "（你选了 " + quizEsc34(w.picked) + "）" + (w.explain ? "<br>💡 " + quizEsc34(w.explain) : "") + "</div>"; }).join("")
     : "<div class='qr-ok'>本轮全对，一道不剩！</div>") + "<div class='quiz-explain qe-next'><div class='qe-ttl'>📝 下次练什么</div>" + quizEsc34(remain ? "还剩 " + remain + " 道错题，下次接着练，练到做对为止。" : "错题本清空了！新错题会自动收进来。") + "</div>";
+}
+
+/* ================= v60：定级测试 =================
+   固定 20 题同卷两次（入学一次、学完一次，分数直接比）：听词 7（每单元 1 词）＋
+   语法 7（每单元 1 题）＋阅读 4（U1 短文 My New Friend）＋跟读 2（U1 前两句）。
+   每题 5 分，满分 100；听词/语法/阅读答错给讲解、不进错题本、不封印；
+   跟读按 shadowScore38 换算（每句 0–5 分）。复用 quizVeil（quizMode35="placement"
+   分流）；跟读两句复用跟读模块的录音/打分（shadowState38 挂定级句，
+   quizMode35 仍为 placement）。成绩记 store.placement {pre,post}，随快照同步；
+   学完再测须七个单元全部学完（unitDoneCount==total），否则只提示不测。
+   题序固定（同卷可比），每题 4 个选项的顺序每轮洗牌。 */
+let placementState60 = null;
+const PLACEMENT_WORDS60 = [
+  { unit: 1, word: "tennis", distract: ["band", "guitar", "hobby"] },
+  { unit: 2, word: "family", distract: ["photo", "piano", "story"] },
+  { unit: 3, word: "whiteboard", distract: ["hall", "gym", "flag"] },
+  { unit: 4, word: "history", distract: ["maths", "biology", "singer"] },
+  { unit: 5, word: "drama", distract: ["drums", "nature", "weiqi"] },
+  { unit: 6, word: "breakfast", distract: ["shower", "homework", "basketball"] },
+  { unit: 7, word: "birthday", distract: ["cake", "gift", "tree"] }
+];
+const PLACEMENT_SHADOW60 = SHADOW_BANK.units[0].items.slice(0, 2); /* U1 前两句：I'm 12 years old. / I'm from China. */
+function buildPlacementPaper60() {
+  const qs = []; let n = 0;
+  PLACEMENT_WORDS60.forEach(function (w) {
+    const arr = quizWords34(w.unit);
+    const find = function (id) { return arr.find(function (x) { return x.id === id; }); };
+    const word = find(w.word);
+    const opts = shuffle([word].concat(w.distract.map(find)));
+    qs.push({ part: "word", num: ++n, word: word, opts: opts, answer: word.id, prompt: "听一听，选出你听到的单词", listen: (function (wid) { return function () { playWord(wid); }; })(word.id) });
+  });
+  for (let u = 1; u <= 7; u++) {
+    const g = GRAMMAR_BANK.units[u - 1].questions[0];
+    const order = shuffle(g.options.map(function (o, i) { return i; }));
+    qs.push({ part: "grammar", num: ++n, stem: g.stem, options: order.map(function (i) { return g.options[i]; }), answer: order.indexOf(g.answer), explain: g.explain });
+  }
+  qs.push({ part: "passage" });
+  const bank = READING_BANK.units[0];
+  bank.questions.forEach(function (rq) {
+    const order = shuffle(rq.options.map(function (o, i) { return i; }));
+    qs.push({ part: "reading", num: ++n, q: rq.q, options: order.map(function (i) { return rq.options[i]; }), answer: order.indexOf(rq.answer), why: rq.why, title: bank.title, passage: bank.passage });
+  });
+  PLACEMENT_SHADOW60.forEach(function (it, i) {
+    qs.push({ part: "shadow", num: ++n, item: it, shadowIdx: i });
+  });
+  return qs;
+}
+function placementKind60() {
+  const p = store.placement || {};
+  if (!p.pre) return "pre";
+  return "post";
+}
+function placementAllDone60() {
+  return COURSE_INDEX.every(function (it) { return unitDoneCount(it.u) >= it.total; });
+}
+function refreshPlacementCard60() {
+  const el = $("menuPlacementSub"); if (!el) return;
+  const p = store.placement || {};
+  if (!p.pre) { el.textContent = "入学测一次，学完再测一次"; return; }
+  if (!p.post) { el.textContent = placementAllDone60() ? "入学 " + p.pre.score + " 分 · 现在可以学完再测" : "入学 " + p.pre.score + " 分 · 学完七单元再测"; return; }
+  const diff = p.post.score - p.pre.score;
+  el.textContent = "入学 " + p.pre.score + " 分 → 学完 " + p.post.score + " 分，" + (diff >= 0 ? "进步了 " + diff + " 分" : "掉了 " + (-diff) + " 分");
+}
+async function startPlacement60(forceKind) {
+  const kind = forceKind || placementKind60();
+  setActiveUnit(store.currentUnit);
+  $("menuVeil").classList.add("hidden");
+  $("quizVeil").classList.remove("hidden");
+  $("quizTitle").textContent = "定级测试";
+  $("quizVeil").dataset.mod = "placement";
+  quizMode35 = "placement";
+  if (kind === "post" && !placementAllDone60()) {
+    /* 还没学完：只提示，不开卷 */
+    const p = store.placement.pre;
+    const left = COURSE_INDEX.filter(function (it) { return unitDoneCount(it.u) < it.total; }).map(function (it) { return it.name; });
+    placementState60 = null;
+    $("quizPlay").classList.add("hidden");
+    $("quizResult").classList.remove("hidden");
+    $("quizResTitle").textContent = "先把七个单元学完";
+    $("quizScore").textContent = "入学 " + p.score + " 分";
+    $("quizResSub").textContent = "学完再测一次，才能看到进步了多少";
+    $("quizReview").innerHTML = "<div class='qr-ok'>还差 " + left.length + " 个单元没学完：" + quizEsc34(left.join("、")) + "。学完回来点“定级测试”再测一次。</div>";
+    return;
+  }
+  $("quizPlay").classList.remove("hidden");
+  $("quizResult").classList.add("hidden");
+  $("quizQ").textContent = "正在准备单词音频…";
+  $("quizOpts").innerHTML = "";
+  $("quizListenBtn").classList.add("hidden");
+  $("quizNextBtn").classList.add("hidden");
+  $("quizProg").textContent = "准备中…";
+  try { await ensureWordBlobs(); } catch (e) {} /* v58：单词改走 <audio> 元素，听音题须先下好 blob */
+  placementState60 = { kind: kind, qs: buildPlacementPaper60(), idx: 0, parts: { word: 0, grammar: 0, reading: 0, shadow: 0 }, correct: 0, wrongs: [], answered: false, shadowResults: [], shadowCounted: {}, shadowHeard: {}, shadowScores: {} };
+  window.__placement60 = placementState60;
+  showPlacementQ60();
+}
+function showPlacementQ60() {
+  const s = placementState60; if (!s) return;
+  const q = s.qs[s.idx];
+  s.answered = false;
+  if (q.part === "passage") { showPlacementPassage60(); return; }
+  if (q.part === "shadow") { showPlacementShadow60(); return; }
+  const partName = q.part === "word" ? "听词" : q.part === "grammar" ? "语法" : "阅读";
+  $("quizProg").textContent = "第 " + q.num + "/20 题 · " + partName + " · 已对 " + s.correct + " 题";
+  quizProg46(q.num, 20);
+  $("quizNextBtn").classList.add("hidden");
+  const lb = $("quizListenBtn");
+  if (q.part === "word") { lb.classList.remove("hidden"); lb.textContent = "🔊"; }
+  else lb.classList.add("hidden");
+  $("quizQ").innerHTML = quizEsc34(q.part === "word" ? q.prompt : q.part === "grammar" ? q.stem : q.q);
+  if (q.part === "reading") {
+    const d = document.createElement("div");
+    d.innerHTML = "<div><button class='quiz-opt' id='placementLookBtn' style='margin-top:10px;'>📖 看短文</button></div><div class='reading-passage hidden' id='placementPassageBox'><div class='rp-title'>" + quizEsc34(q.title) + "</div>" + quizEsc34(q.passage) + "</div>";
+    $("quizQ").appendChild(d);
+    $("placementLookBtn").onclick = function () { const b = $("placementPassageBox"); const show = b.classList.contains("hidden"); b.classList.toggle("hidden", !show); this.textContent = show ? "📖 收起短文" : "📖 看短文"; };
+  }
+  const box = $("quizOpts"); box.innerHTML = "";
+  const opts = q.part === "word" ? q.opts : q.options;
+  opts.forEach(function (opt, i) {
+    const b = document.createElement("button");
+    b.className = "quiz-opt";
+    b.dataset.letter = "ABCD"[i];
+    if (q.part === "word") { b.dataset.val = opt.id; b.textContent = opt.icon + " " + opt.en; }
+    else { b.dataset.val = String(i); b.textContent = opt; }
+    b.onclick = function () { placementAnswer60(b); };
+    box.appendChild(b);
+  });
+  if (q.listen) q.listen();
+}
+function showPlacementPassage60() {
+  const bank = READING_BANK.units[0];
+  $("quizProg").textContent = "读一读短文，再回答 4 道题";
+  quizProg46(14, 20);
+  $("quizNextBtn").classList.add("hidden");
+  $("quizListenBtn").classList.add("hidden");
+  $("quizQ").innerHTML = "<div class='reading-passage'><div class='rp-title'>" + quizEsc34(bank.title) + "</div>" + quizEsc34(bank.passage) + "</div>";
+  const box = $("quizOpts"); box.innerHTML = "";
+  const go = document.createElement("button");
+  go.className = "quiz-opt";
+  go.textContent = "读完了，开始答题 ▶";
+  go.onclick = function () { placementState60.idx++; showPlacementQ60(); };
+  box.appendChild(go);
+}
+function showPlacementShadow60() {
+  const s = placementState60; if (!s) return;
+  const q = s.qs[s.idx];
+  const it = q.item;
+  shadowState38 = { unit: 1, items: PLACEMENT_SHADOW60, idx: q.shadowIdx, results: s.shadowResults };
+  window.__shadow38 = shadowState38;
+  $("quizProg").textContent = "第 " + q.num + "/20 题 · 跟读 · 先听原声，再点麦克风跟读";
+  quizProg46(q.num, 20);
+  $("quizNextBtn").classList.add("hidden");
+  $("quizListenBtn").classList.add("hidden");
+  $("quizQ").innerHTML = "<div class='shadow-sent'>" + quizEsc34(it.text) + "</div>";
+  const box = $("quizOpts"); box.innerHTML = "";
+  const lb = document.createElement("button");
+  lb.className = "quiz-opt"; lb.id = "shadowListenBtn"; lb.textContent = "🔊 听原声";
+  lb.onclick = function () { const t = TURNS[it.key]; if (t && t.retryAudio) playAudio(t.retryAudio); };
+  box.appendChild(lb);
+  const rb = document.createElement("button");
+  rb.className = "quiz-opt"; rb.id = "shadowRecBtn"; rb.textContent = "🎤 点我跟读";
+  rb.onclick = function () { shadowToggleRec38(); };
+  box.appendChild(rb);
+  const st = document.createElement("div");
+  st.id = "shadowStatus"; st.className = "shadow-heard"; st.textContent = "";
+  box.appendChild(st);
+}
+function placementAnswer60(btn) {
+  const s = placementState60; if (!s || s.answered) return;
+  s.answered = true;
+  const q = s.qs[s.idx];
+  let picked, ok, correctText, pickedText, explain;
+  if (q.part === "word") {
+    picked = btn.dataset.val; ok = picked === q.answer;
+    const pw = q.opts.find(function (o) { return o.id === picked; });
+    correctText = q.word.en; pickedText = pw ? pw.en : picked;
+    explain = "“" + q.word.en + "”是“" + (QUIZ_ZH[q.word.id] || q.word.en) + "”的意思。";
+  } else {
+    picked = parseInt(btn.dataset.val, 10); ok = picked === q.answer;
+    correctText = q.options[q.answer]; pickedText = q.options[picked];
+    explain = q.part === "grammar" ? q.explain : (q.why || "");
+  }
+  document.querySelectorAll("#quizOpts .quiz-opt").forEach(function (b) { b.disabled = true; if (q.part === "word" ? b.dataset.val === q.answer : parseInt(b.dataset.val, 10) === q.answer) b.classList.add("right"); });
+  if (ok) {
+    s.correct++; s.parts[q.part] += 5;
+    try { playSfx("ding"); } catch (e) {}
+  } else {
+    btn.classList.add("wrong");
+    try { playSfx("whistle"); } catch (e) {}
+    s.wrongs.push({ part: q.part, q: q.part === "word" ? "听音选词 · 听到的是 “" + q.word.en + "”" : q.part === "grammar" ? q.stem : q.q, correct: correctText, picked: pickedText, explain: explain });
+  }
+  const partName = q.part === "word" ? "听词" : q.part === "grammar" ? "语法" : "阅读";
+  if (!ok && explain) { $("quizQ").innerHTML += "<div class='quiz-explain'><div class='qe-ttl'>💡 为什么错</div>" + quizEsc34(explain) + "</div>"; }
+  $("quizProg").textContent = "第 " + q.num + "/20 题 · " + partName + " · " + (ok ? "答对啦！" : "看讲解，再继续");
+  const nb = $("quizNextBtn");
+  nb.textContent = (s.idx + 1 >= s.qs.length) ? "看成绩 ▶" : "下一题 ▶";
+  nb.classList.remove("hidden");
+}
+function finishPlacement60() {
+  const s = placementState60; if (!s) return;
+  const total = s.parts.word + s.parts.grammar + s.parts.reading + s.parts.shadow;
+  const rec = { score: total, parts: { word: s.parts.word, grammar: s.parts.grammar, reading: s.parts.reading, shadow: s.parts.shadow }, correct: s.correct, total: 20, date: new Date().toISOString().slice(0, 10), wrongs: s.wrongs, shadowScores: s.shadowScores };
+  store.placement = store.placement || {};
+  store.placement[s.kind] = rec;
+  persist();
+  refreshPlacementCard60();
+  $("quizPlay").classList.add("hidden");
+  $("quizResult").classList.remove("hidden");
+  $("quizResTitle").textContent = (s.kind === "pre" ? "入学定级完成！" : "学完定级完成！");
+  $("quizScore").textContent = total + " 分";
+  const pre = store.placement.pre;
+  let sub = "答对 " + s.correct + "/20 题 · 听词 " + s.parts.word + " · 语法 " + s.parts.grammar + " · 阅读 " + s.parts.reading + " · 跟读 " + s.parts.shadow;
+  if (s.kind === "post" && pre) { const diff = total - pre.score; sub += " · 比入学" + (diff >= 0 ? "进步了 " : "掉了 ") + Math.abs(diff) + " 分"; }
+  $("quizResSub").textContent = sub;
+  const shadowLines = PLACEMENT_SHADOW60.map(function (it, i) { const sc = s.shadowScores[i]; if (sc === undefined) return null; return "<div>🎤 “" + quizEsc34(it.text) + "” → 跟读 " + sc + " 分" + (sc >= 90 ? " · 读得真棒！" : sc >= 70 ? " · 读得不错！" : " · 再大声读一遍会更好") + "</div>"; }).filter(Boolean).join("");
+  $("quizReview").innerHTML = "<div class='qr-wrong'>分项小分：</div><div>听词 " + s.parts.word + "/35 分 · 语法 " + s.parts.grammar + "/35 分 · 阅读 " + s.parts.reading + "/20 分 · 跟读 " + s.parts.shadow + "/10 分</div>"
+    + shadowLines
+    + (s.wrongs.length ? "<div class='qr-wrong'>错题回顾（不进错题本，看看就好）：</div>" + s.wrongs.map(function (w) { return "<div>✗ " + quizEsc34(w.q) + " → 正确答案：" + quizEsc34(w.correct) + "（你选了 " + quizEsc34(w.picked) + "）" + (w.explain ? "<br>💡 " + quizEsc34(w.explain) : "") + "</div>"; }).join("") : "<div class='qr-ok'>笔试部分全对！</div>")
+    + "<div class='quiz-explain qe-next'><div class='qe-ttl'>📝 接下来</div>" + quizEsc34(s.kind === "pre" ? "入学成绩已记下。学完七个单元再测一次，就能看到进步了多少。" : (pre && total > pre.score ? "比入学进步了 " + (total - pre.score) + " 分，继续保持！" : "成绩已更新到家长报告里。")) + "</div>";
+}
+function placementHtml60() {
+  const p = store.placement || {};
+  if (!p.pre) return "";
+  const parts = function (r) { return "听词 " + r.parts.word + " · 语法 " + r.parts.grammar + " · 阅读 " + r.parts.reading + " · 跟读 " + r.parts.shadow; };
+  const stCls = function (sc) { return sc >= 80 ? "st-good" : sc >= 60 ? "st-mid" : "st-low"; };
+  let h = "<div class='rep-sec'>📊 定级测试（入学 vs 学完）</div>";
+  h += "<div class='rep-row'><div class='rep-main'><div class='rep-en'>入学测试 · " + p.pre.date + "</div><div class='rep-zh'>" + parts(p.pre) + "</div></div><span class='rep-status " + stCls(p.pre.score) + "'>" + p.pre.score + " 分</span></div>";
+  if (p.post) {
+    const diff = p.post.score - p.pre.score;
+    h += "<div class='rep-row'><div class='rep-main'><div class='rep-en'>学完测试 · " + p.post.date + "</div><div class='rep-zh'>" + parts(p.post) + "</div></div><span class='rep-status " + stCls(p.post.score) + "'>" + p.post.score + " 分</span></div>";
+    h += "<div class='rep-row'><div class='rep-main'><div class='rep-en'>进步 " + (diff >= 0 ? "+" : "") + diff + " 分</div><div class='rep-zh'>" + (diff > 0 ? "学完七个单元，进步了 " + diff + " 分，继续保持！" : diff === 0 ? "分数没变，错题复习里再练练薄弱项。" : "分数掉了 " + (-diff) + " 分，错题复习里把错题清掉再测。") + "</div></div><span class='rep-status " + (diff > 0 ? "st-good" : diff === 0 ? "st-mid" : "st-low") + "'>" + (diff >= 0 ? "+" : "") + diff + "</span></div>";
+  } else {
+    h += "<div class='rep-row'><div class='rep-main'><div class='rep-en'>学完测试</div><div class='rep-zh'>学完七个单元再测一次，看进步了多少</div></div><span class='rep-status st-none'>还没测</span></div>";
+  }
+  return h;
 }
 
 /* ================= v37：写作仿写 =================
