@@ -468,6 +468,22 @@
   #homeCorner button { width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,.75); background:rgba(13,26,21,.55); color:#fff; font-size:19px; cursor:pointer; }
   /* v34：二级菜单（开始学习 → 三项）与单元测验，共用 .veil 底 */
   #menuVeil, #quizVeil { background:#E1C7AE; justify-content:flex-start; padding-top:52px; padding-bottom:0; } /* v62：底垫 34px→0，消幽灵卷动（七张选单元页与做题页滚下去的 34px 全是空米色） */
+  /* v65：进课加载罩层——点单元行后课还没装好时，菜单上没有任何提示；改在点行当下就亮这张卡（吉祥物＋转圈＋进度条），装好自动进课。 */
+  #unitLoadVeil { z-index:30; background:#E1C7AE; justify-content:center; padding-top:64px; }
+  .unitload-card { background:#fffdf6; border-radius:20px; padding:26px 22px 22px; width:min(320px,86vw); box-shadow:0 12px 32px rgba(120,72,20,.25); text-align:center; }
+  .unitload-mimi { width:76px; height:76px; border-radius:50%; object-fit:cover; box-shadow:0 4px 12px rgba(120,72,20,.2); animation:unitload-float 1.8s ease-in-out infinite; }
+  @keyframes unitload-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  .unitload-spin { width:44px; height:44px; margin:16px auto 0; border-radius:50%; border:4px solid #f0dfc0; border-top-color:#22a06b; animation:unitload-spin .9s linear infinite; }
+  @keyframes unitload-spin { to { transform:rotate(360deg); } }
+  .unitload-title { font-size:19px; font-weight:900; color:#3a2410; margin-top:14px; }
+  .unitload-sub { font-size:13px; color:#7a5c38; margin-top:4px; line-height:1.5; }
+  .unitload-bar { height:10px; border-radius:999px; background:#f0dfc0; margin-top:16px; overflow:hidden; }
+  .unitload-bar i { display:block; height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#2fbf7f,#22a06b); transition:width .3s; }
+  .unitload-txt { font-size:13px; color:#7a5c38; margin-top:8px; min-height:18px; }
+  .unitload-failtxt { font-size:13px; color:#b3261e; line-height:1.6; margin-top:12px; text-align:left; }
+  .unitload-fail .btn { margin-top:12px; }
+  .unitload-cancel { margin-top:16px; background:#fff; border:2px solid #e3d3ae; color:#7a5c38; border-radius:999px; padding:10px 22px; font-size:15px; font-weight:800; }
+  .unitload-cancel:active { transform:translateY(2px); }
   #menuMain, #menuUnitsPanel, #menuGamePanel, #menuQuizPanel, #menuGrammarPanel, #menuReadingPanel, #menuWritingPanel, #menuShadowPanel, #menuSettingsPanel { width:100%; }
   .menu-ttl { font-size:22px; font-weight:900; margin-bottom:4px; text-shadow:0 2px 8px rgba(0,0,0,.5); } /* v62：页标题统一 22px/900——本条是唯一来源，之前各处 24/26/28px 已全部收敛到这里（#menuMain 20px、选单元 hero 23px、做题页 26px、618 行 28px 死规则已删） */
   .menu-sub { font-size:13px; color:#e8e2cd; margin-bottom:18px; }
@@ -1285,6 +1301,22 @@
       </div>
     </div>
 
+    <div class="veil hidden" id="unitLoadVeil">
+      <div class="unitload-card">
+        <img class="unitload-mimi" src="mimi-mascot.webp" alt="Mimi 老师" onerror="this.style.display='none'">
+        <div class="unitload-spin" id="unitLoadSpin"></div>
+        <div class="unitload-title" id="unitLoadTitle">正在准备这一课…</div>
+        <div class="unitload-sub">第一次打开要多等一会儿，动画正在装进口袋…</div>
+        <div class="unitload-bar"><i id="unitLoadFill"></i></div>
+        <div class="unitload-txt" id="unitLoadTxt">正在把动画装进口袋…</div>
+        <div class="unitload-fail hidden" id="unitLoadFail">
+          <div class="unitload-failtxt" id="unitLoadFailTxt"></div>
+          <button class="btn go" id="unitLoadRetryBtn">↻ 重新装这几个</button>
+        </div>
+        <button class="unitload-cancel" id="unitLoadCancelBtn">先去逛逛</button>
+      </div>
+    </div>
+
     <div class="veil hidden" id="quizVeil">
       <div id="quizPlay" style="width:100%;">
         <div class="quiz-head">
@@ -1619,7 +1651,7 @@
 /* 构建版本（2026-11-27 第六轮）：每次发版改这个串；诊断角标每行都带它，
    任何一张截图都能证明跑的是哪个版本，旧缓存再也不会悄悄顶替新版。 */
 /* v13（2026-11-28）：回滚 v12，恢复 v11 的声音；除版本号外内容与 v11 字节一致。 */
-const BUILD_VERSION = "v64"; /* v64：七下 U2《No Rules, No Order》接线（14 个开口任务，两幕；TURNS_7B2／REPORT_ITEMS_7B2／WORDS_U7B2；贴纸册 U9 两格；同步界 8→9；定级学完再测改九个单元）＋封面分上下册（封面两钮：七年级上册／七年级下册，菜单与选单元页按册过滤、继续学只在本册内挑）＋全站固定页去晃动（body position:fixed＋overscroll-behavior:none＋touchmove 守卫，长页内部滚动保留）；其余 v63 原样。v63：七下 U1《Animal Friends》接线（14 个开口任务，两幕；TURNS_7B1／REPORT_ITEMS_7B1／WORDS_U7B1；贴纸册 U8 两格；同步界 7→8；定级学完再测改八个单元）＋菜单立体化（卡片 4px 底边＋顶高光＋渐变，按下 translateY 3px 压到底边；留白改 space-evenly 均分）；其余 v62 原样。v62：全站篇幅比例重排——基准 u=8px，间距只用 8/16/24，卡内 padding 16px，内容统一从 y=64 起，页标题全 22px/900、段标题 15px/900，卡片圆角 16px、药丸 999px，主按钮 52px、次按钮 44px 白药丸、X 关闭 36px；消 34px 幽灵卷动（menu/quiz veil 底垫归零）；菜单固定页实测算账（标题 22px 不降，吉祥物 28→24px、分组 mb 8px）；七张选单元页卡 148px、U7 取消横向特例改纵向堆叠、删“目录 · CONTENTS”、U1 卡底行 20px 对齐；做题/结果页 mimi 图 32px、结果页加同款 hero 条＋X 钮（复用退出函数）；游戏页藏 #gameDiag、卡片 104px、听一听 104px、底部加 mimi 鼓励行；登录页卡片垂直居中、头像 80px；设置页改固定页、回菜单 44px 白药丸；报告页 repSub 删单元枚举、rep-row 圆角 16px；贴纸册两钮 44px、gap 8px；课内字幕底垫 16px；删 28px 死规则与 .menu-btn/.chapter-card/.chapter-ttl 等被覆盖的旧规则；全部 17 处诊断行 display:none；其余 v61 原样。v61：封面“英语”白边改八向 text-shadow 描边（-webkit-text-stroke 沿字形中心描、白边不匀）；菜单改固定页——#menuMain 改 height:100dvh＋overflow:hidden，全页压进一屏不卷动（登录/离线两态均验过：veil 不滚、回封面钮全可见）；提成绩四小卡改横向半卡、其余卡片/间距收紧；其余 v60 原样。v60：定级测试——固定 20 题同卷两次（听词 7＋语法 7＋阅读 4＋跟读 2，满分 100），入学一次、学完一次，家长报告顶部放前后对比；菜单“提成绩”组加“定级测试”卡；学完再测须七个单元全部学完；定级错题不进错题本、不封印；其余 v59 原样。v59：封面顶部加中文大字“英语”＋英文注音 ENGLISH（蓝 #2f80ed＋白描边，HTML 叠加、不重出图）；UI 修：菜单/选单元类面板/做题页顶部不再被顶栏盖住（menuMain 与选单元类面板 padding-top 62、quizVeil 64、登录类 veil 68）、家长报告诊断行隐藏、错题复习图标改“错”字；错题复习——测验/语法/阅读的错题收进错题本（带原题选项＋答案＋音频），菜单“错题复习”重练、答对清掉、答错留着；旧错题从题库重建选项；其余 v58 原样。v58：听力抢答（＋单元测验听词题）单词改走 <audio> 元素——iOS 静音下 WebAudio 会被系统掐掉（播了也听不见、onended 照常触发），<audio> 媒体元素在静音下照常出声，和课文视频同一路；游戏内 ding/sparkle/fanfare/whistle 与结算语音同步改走 <audio> 路；单词准备跳过解码（blob 下好即可开局）。其余 v57 原样。v57：隐私政策 veil 补 z-index 50（原只走 .veil 的 z-10，被登录 veil 的 z-40 盖住，政策看不见、关闭钮点不到；探针 elementFromPoint 实证）；其余 v56 原样。v56：seg12-nameok 重出无名版（视频不再喊占位名 Leo；语音窗 0–7.82s，NATIVE_END 8.22→7.82，响度 −23.5 dB）＋听力抢答听一听改底部 92px 绿圆大钮＋首轮悄悄试自动播＋speakOver 短句播一遍不定格（v55 未上线时并入的修法，见 v55 条）；只改 seg12 媒体、游戏听一听与 speakOver 循环，题目、答案、分数逻辑、题序、课内流程一字不动。v55：找回密码（邮箱验证码重置）＋找回邮箱（注册选填／设置绑定）＋隐私政策（注册须勾选同意）；只改帐号模块与设置页，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v54：登录一直保持——token 一年滑动有效（剩不到 30 天自动续满一年），每次联网返回 token_expires_at 即刷新本机存的过期时间；只有退出登录/改密码才掉线。v53：家长帐号＋多用户同步一期接线——登录/注册（手机号或邮箱＋密码≥8位）、选孩子（最多4个）、首次迁移提示、进菜单/进课拉快照（服务端为准，本机进度更多时先推后拉）、persist 节流推（30秒）、离线只存本机、原声删、设置页退出登录/改密码；只改本文件新增帐号模块＋报告删钮＋设置帐号区，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色 #9a7b52→#7a5c38；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动。v51：全站底色统一 #E1C7AE（封面顶部墙面取色；主页罩层底／二级菜单／七张选单元页／五项做题与结果页／听力抢答／课内／设置／家长报告／贴纸册全改平底 #E1C7AE，v48 顶部淡模块色渐变＋底部装饰圆点全删；模块主色只留页头／进度条／A-D 徽章／主按钮／分数环）＋全站按钮按压反馈（:active 缩 0.96＋阴影收小，开始学习钮 2.8s 呼吸光晕）；只改 CSS，题目、答案、分数逻辑、题序、媒体一字不动。v50：主页封面重出＋删顶部实色标题带——新封面 1008×2128（约 9:19 超高竖版；390×844 屏 cover 可见宽 97.6%，主副标题与三人完整无裁切；9:16 图在该屏只见 82% 宽、标题首尾字必被裁，故未用 9:16）；.cover-title 的 CSS 与 div 全删，贴纸册钮与开始学习钮保留；其余一字不动。v49：选单元页标题掉单字修复——.pick-title 与单元选择 .idx-name 由 15px 改 14px（实测七张页 U1–U6 标题单行 124px/卡宽 128px，末张 Unit 7 通栏卡标题加 text-wrap:balance 断在“·”后成“Unit 7 · / 生日派对”两行、不断词）；其余 v48 一字不动。v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
+const BUILD_VERSION = "v65"; /* v65：七下 U1/U2 课文台词中文补齐（ZH 句库加 167 条：段落台词＋回合反馈句；此前接线只补了 ZH_FRAME 与 WORD_ZH，课文对话字幕整句查不到中文、一片空白）＋进课加载罩层（点单元行后课没装好时菜单上亮加载卡：吉祥物＋转圈＋进度条＋已装几分之几，装好自动进课，可取消、失败可重试；phaseRender 补 u4–u7b2 第一幕分支）；其余 v64 原样。v64：七下 U2《No Rules, No Order》接线（14 个开口任务，两幕；TURNS_7B2／REPORT_ITEMS_7B2／WORDS_U7B2；贴纸册 U9 两格；同步界 8→9；定级学完再测改九个单元）＋封面分上下册（封面两钮：七年级上册／七年级下册，菜单与选单元页按册过滤、继续学只在本册内挑）＋全站固定页去晃动（body position:fixed＋overscroll-behavior:none＋touchmove 守卫，长页内部滚动保留）；其余 v63 原样。v63：七下 U1《Animal Friends》接线（14 个开口任务，两幕；TURNS_7B1／REPORT_ITEMS_7B1／WORDS_U7B1；贴纸册 U8 两格；同步界 7→8；定级学完再测改八个单元）＋菜单立体化（卡片 4px 底边＋顶高光＋渐变，按下 translateY 3px 压到底边；留白改 space-evenly 均分）；其余 v62 原样。v62：全站篇幅比例重排——基准 u=8px，间距只用 8/16/24，卡内 padding 16px，内容统一从 y=64 起，页标题全 22px/900、段标题 15px/900，卡片圆角 16px、药丸 999px，主按钮 52px、次按钮 44px 白药丸、X 关闭 36px；消 34px 幽灵卷动（menu/quiz veil 底垫归零）；菜单固定页实测算账（标题 22px 不降，吉祥物 28→24px、分组 mb 8px）；七张选单元页卡 148px、U7 取消横向特例改纵向堆叠、删“目录 · CONTENTS”、U1 卡底行 20px 对齐；做题/结果页 mimi 图 32px、结果页加同款 hero 条＋X 钮（复用退出函数）；游戏页藏 #gameDiag、卡片 104px、听一听 104px、底部加 mimi 鼓励行；登录页卡片垂直居中、头像 80px；设置页改固定页、回菜单 44px 白药丸；报告页 repSub 删单元枚举、rep-row 圆角 16px；贴纸册两钮 44px、gap 8px；课内字幕底垫 16px；删 28px 死规则与 .menu-btn/.chapter-card/.chapter-ttl 等被覆盖的旧规则；全部 17 处诊断行 display:none；其余 v61 原样。v61：封面“英语”白边改八向 text-shadow 描边（-webkit-text-stroke 沿字形中心描、白边不匀）；菜单改固定页——#menuMain 改 height:100dvh＋overflow:hidden，全页压进一屏不卷动（登录/离线两态均验过：veil 不滚、回封面钮全可见）；提成绩四小卡改横向半卡、其余卡片/间距收紧；其余 v60 原样。v60：定级测试——固定 20 题同卷两次（听词 7＋语法 7＋阅读 4＋跟读 2，满分 100），入学一次、学完一次，家长报告顶部放前后对比；菜单“提成绩”组加“定级测试”卡；学完再测须七个单元全部学完；定级错题不进错题本、不封印；其余 v59 原样。v59：封面顶部加中文大字“英语”＋英文注音 ENGLISH（蓝 #2f80ed＋白描边，HTML 叠加、不重出图）；UI 修：菜单/选单元类面板/做题页顶部不再被顶栏盖住（menuMain 与选单元类面板 padding-top 62、quizVeil 64、登录类 veil 68）、家长报告诊断行隐藏、错题复习图标改“错”字；错题复习——测验/语法/阅读的错题收进错题本（带原题选项＋答案＋音频），菜单“错题复习”重练、答对清掉、答错留着；旧错题从题库重建选项；其余 v58 原样。v58：听力抢答（＋单元测验听词题）单词改走 <audio> 元素——iOS 静音下 WebAudio 会被系统掐掉（播了也听不见、onended 照常触发），<audio> 媒体元素在静音下照常出声，和课文视频同一路；游戏内 ding/sparkle/fanfare/whistle 与结算语音同步改走 <audio> 路；单词准备跳过解码（blob 下好即可开局）。其余 v57 原样。v57：隐私政策 veil 补 z-index 50（原只走 .veil 的 z-10，被登录 veil 的 z-40 盖住，政策看不见、关闭钮点不到；探针 elementFromPoint 实证）；其余 v56 原样。v56：seg12-nameok 重出无名版（视频不再喊占位名 Leo；语音窗 0–7.82s，NATIVE_END 8.22→7.82，响度 −23.5 dB）＋听力抢答听一听改底部 92px 绿圆大钮＋首轮悄悄试自动播＋speakOver 短句播一遍不定格（v55 未上线时并入的修法，见 v55 条）；只改 seg12 媒体、游戏听一听与 speakOver 循环，题目、答案、分数逻辑、题序、课内流程一字不动。v55：找回密码（邮箱验证码重置）＋找回邮箱（注册选填／设置绑定）＋隐私政策（注册须勾选同意）；只改帐号模块与设置页，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v54：登录一直保持——token 一年滑动有效（剩不到 30 天自动续满一年），每次联网返回 token_expires_at 即刷新本机存的过期时间；只有退出登录/改密码才掉线。v53：家长帐号＋多用户同步一期接线——登录/注册（手机号或邮箱＋密码≥8位）、选孩子（最多4个）、首次迁移提示、进菜单/进课拉快照（服务端为准，本机进度更多时先推后拉）、persist 节流推（30秒）、离线只存本机、原声删、设置页退出登录/改密码；只改本文件新增帐号模块＋报告删钮＋设置帐号区，题目、答案、分数逻辑、题序、媒体、课内流程一字不动。v52：二级菜单按键重做（只改 #menuMain）——图标章：实心模块色圆角章＋emoji 白字剪影；全宽大卡改横向（图标章＋标题副标题＋›）；提成绩五卡恢复每模块分色＋副标题，跟读打分改通栏横向卡；右上三圆钮改带标签药丸工具条；分组标题改彩色药丸；回封面改幽灵按钮；鼓励语字色 #9a7b52→#7a5c38；按压反馈与底色 #E1C7AE、顶部波浪保留；点击逻辑与 ID 一字不动。v51：全站底色统一 #E1C7AE（封面顶部墙面取色；主页罩层底／二级菜单／七张选单元页／五项做题与结果页／听力抢答／课内／设置／家长报告／贴纸册全改平底 #E1C7AE，v48 顶部淡模块色渐变＋底部装饰圆点全删；模块主色只留页头／进度条／A-D 徽章／主按钮／分数环）＋全站按钮按压反馈（:active 缩 0.96＋阴影收小，开始学习钮 2.8s 呼吸光晕）；只改 CSS，题目、答案、分数逻辑、题序、媒体一字不动。v50：主页封面重出＋删顶部实色标题带——新封面 1008×2128（约 9:19 超高竖版；390×844 屏 cover 可见宽 97.6%，主副标题与三人完整无裁切；9:16 图在该屏只见 82% 宽、标题首尾字必被裁，故未用 9:16）；.cover-title 的 CSS 与 div 全删，贴纸册钮与开始学习钮保留；其余一字不动。v49：选单元页标题掉单字修复——.pick-title 与单元选择 .idx-name 由 15px 改 14px（实测七张页 U1–U6 标题单行 124px/卡宽 128px，末张 Unit 7 通栏卡标题加 text-wrap:balance 断在“·”后成“Unit 7 · / 生日派对”两行、不断词）；其余 v48 一字不动。v48：视觉系统重做——（1）每模块主色（单元绿/听力橙/测验蓝/语法紫/阅读青/写作橙/跟读粉）进页头、进度条、A-D 徽章、主按钮与分数环，背景改顶部淡模块色渐变＋底部少量装饰圆点，删全屏均匀圆点与七张选单元页顶的彩虹条；（2）七张选单元页改双列网格卡（大单元号＋彩色圆底图标＋英文副标题＋进度条＋状态），末张通栏收尾，页头改模块色 hero 条，回菜单改小按钮；（3）做题页页头改模块色紧凑条、A-D 徽章改主色实心白字、行距收紧、底部补 Mimi 吉祥物＋鼓励语，分数环改模块色；（4）主页封面改真满屏 cover（删模糊 letterbox 层），开始学习钮贴底留安全边距；（5）写作顶栏不再重复题干，只留卡片里一遍。只改 CSS/HTML 结构与排版，题目、答案、分数逻辑、题序、媒体一字不动。v47：选单元页状态文字对比度修复——（1）老规则 .menu-pick-row span:last-child 的淡黄 #ffe9b0 漏进 .pick-right 里的状态文字（白底上看不见），改成直系子选择器只管 .pick-right 本身；.pick-right 改 inline-flex＋gap:6px＋nowrap，“继续”小标与状态文字分开排布不重叠，opacity .75→1；（2）语法／阅读／写作／跟读四张选单元页的面板漏在 width:100% 名单外，.veil 是 align-items:center 的 flex 列，面板被压成内容宽（行只有 256px，Unit 1 标题折两行），把四面板补进名单，行宽与听力／测验一致（322px）；其余 v46 一字不动。v46：五项提分模块内部页＋七个选单元页排版美化（暖米绘本风：做题页进度条＋大圆角题目卡＋字母徽章选项＋讲解卡＋结果页大分数圆圈；选单元页实心状态卡＋进度文字；讲解一律一句话；写作词库补问候词 hello/hi/morning 等）；只改本文件，课内、存档、游戏、音量、v40 菜单视觉不动。v45：跟读打分优化——多读的词也扣分（分母取目标句与实读句较长者）、打分当场点名读错的词并给“再读一次”按钮、结尾总结列每句错词＋下次练什么；v44：写作仿写优化——拼写词表扩到本单元短文＋范文＋跟读句（治 chinese/food/hot/pot、half/past 误报）、“再写一次”改“按意见改一改”并保留原文、交完给“几条做对＋下次练什么”总结；v43：阅读理解优化——答题时可点“看短文”回看原文、28 道题各加一句定位讲解、U1 考 favourite 超纲改考 band、U4 两道理由题干扰项交叉混淆、U6 Q3 双解改 by bus、U2 短文 5 人改 4 人与跟读对齐、U6 起床 quarter 改 half 与课内对齐、结尾加“下次练什么”；v42：语法闯关优化——每轮洗牌题序与选项（治蒙 C 与背顺序）、修 4 道送分干扰项（U3 两道方位短语、U6 频度词、U5 drama club）、结尾加“下次练什么”；v41：单元测验优化——看词选义干扰项改同单元词、听句选答只用陈述句回答、题序按听词→选义→听句由易到难、答错当场给一句词义/语境讲解、结尾加“下次练什么”；v40：二级菜单审美重做——暖米纸感底＋顶部彩色波浪、实心柔和彩卡（图标放大居中、字深色加粗）、组标题改彩色小圆点、“今天接着学”条（读共用存档进度、点继续复用目录行进课）＋Mimi 吉祥物（mimi-mascot.webp 现有图）；只改 #menuMain 内视觉，各按钮 id 与点击逻辑、封面、课内一字不动。v39：二级菜单改版——分组＋双列小卡片（学课文／玩游戏／提成绩，各组主色绿／橙／蓝），设置／贴纸册／家长报告收成右上角小图标，标题字号收小；只改 #menuMain 的 DOM/CSS，各按钮 id 与点击逻辑、其余一字不动。v38：跟读打分——每单元 3 句课文核心句，先听原声再跟读，阿里云 faster-whisper 转写比对，给分＋标出读错的词；成绩记进家长报告。四项全部齐了（测验／语法／阅读／写作／跟读）。v37：写作仿写——每单元 1 题，看提示写 2–3 句仿写核心句型；提交后本地规则当场给修改意见（句数／大小写／标点／句型／拼写提示＋范文一句），不打分；成绩（完成状态＋原文）记进家长报告。v36：阅读理解——每单元 1 篇原创改编短文（60–90 词）＋4 道选择题，读完再答，成绩记进家长报告。v35：语法闯关——每单元 10 题，只考本单元课本语法点，答错当场给一句讲解，成绩记进家长报告（复用测验的 veil 与报告，不另起账本；封印本是单词制，语法错题只进报告错题回顾）。v34：导航重做——主页封面铺满全屏（模糊底＋完整图双层，标题不裁）、只留一个“开始学习”按钮、二级菜单三项（单元选择／听力抢答／单元测验）；单元测验每单元 10 题（听音选词×4＋看词选义×3＋听句选答×3），答完出分＋错题回顾，成绩记进家长报告、错词进封印本；其余 v33 原样。v33：主页重做——顶栏只留少儿英语＋设置＋贴纸册（回主菜单钮只在课内显示）、封面头图 cover-home.webp（3:4 竖版封面 CSS 裁成 1:1 方幅）、目录一单元一行（单元名＋细进度条＋小进度数字＋状态小圆点，两幕名不再占首页行高）、点目录行直接进课（未装好等装好自动开）；startTitle/startDesc/startBtn/act2DirectBtn/旧书名块只留 DOM 供 JS 读写、视觉隐藏；其余 v32 原样。v32：接进 Unit 7《Happy Birthday! · 生日派对》（14 个开口任务，两幕仿 playU6Act1/playU6Act2；贴纸 13/14 格；家长报告 97 个任务；共用存档加 unit7 一节；生日卡两张）；其余 v31 原样：只留总音量 effVol、v28 三处遮挡修法与卡片区收紧修法（.topbar/.card/.slot/.famcard 间距压紧）一字不动、v18 kickLoad／v20 原生音频／v21 菜单收回／v22 中文开关／v23 章节选择／v24 共用存档／v26 书本主页／v27 满宽＋切后台恢复全保留。13 个与旧单元重名的 U7 音频改用 -u7 后缀，旧单元媒体一字不动 */
 const BOOK_TITLE = "少儿英语"; /* v33：主页顶栏只留“少儿英语”小字标题（全名在封面图里）；课内标题仍走 setSlots */
 /* ---------- v22 中文释义：中央词典（英文原文 -> 中文），只加释义，不改英文/时间轴/语音/流程 ----------
    zhOf(en)：查不到就返回 null（只显示英文，不报错、不留空行）。名字模板句（Nice to meet you, <名>! ...）
@@ -2662,6 +2694,176 @@ const ZH_FRAME = {
   person: "好规则帮助每一个人（说出这句话）",
 };
 /* 游戏词中文：只在答对/答错揭晓后才显示（出题时不露题，避免泄题） */
+Object.assign(ZH, {
+/* v65：七下 U1/U2 课文台词中文——接线时只补了 ZH_FRAME（孩子开口提示）与 WORD_ZH（游戏词），漏了 ZH 句库；8/9 单元段落台词是多句拼成一整条字幕，zhOf 整句查不到就一片空白。本块补齐 167 条（段落台词＋回合反馈句），与七上句库同口径、按整句精确匹配。 */
+  "A forest zoo! What do we put in it? Trees and flowers! We never cut down trees!": "森林动物园！里面放什么？树和花！我们从不砍树！",
+  "A sea zoo! What do we put in it? Blue water is good for whales! A big pool!": "海洋动物园！里面放什么？蓝蓝的水对鲸鱼最好！一个大水池！",
+  "Be polite to everyone!": "对每个人都要有礼貌！",
+  "Because they are also a symbol of good luck in Thailand!": "因为它们也是泰国好运的象征！",
+  "Because they are dangerous!": "因为它们很危险！",
+  "Because they are huge, but they are very friendly!": "因为它们很大，但非常友好！",
+  "Because they are really scary!": "因为它们真的很吓人！",
+  "Because they are very cute!": "因为它们非常可爱！",
+  "Because they are very playful!": "因为它们非常爱玩！",
+  "Because they can fly very high!": "因为它们能飞得很高！",
+  "Because they have a long neck!": "因为它们的脖子很长！",
+  "Because they use it to pick up food!": "因为它们用鼻子捡食物！",
+  "Brave! You did it!": "真勇敢！你做到了！",
+  "Clever! The trunk is waving at you!": "真聪明！大象的鼻子在向你挥手！",
+  "Come to our zoo! I can show you my favourite animals!": "来我们的动物园吧！我带你看我最喜欢的动物！",
+  "Cute! The penguins are winking at you!": "真可爱！企鹅在对你眨眼睛！",
+  "Do not leave your room untidy!": "不要把房间弄得乱糟糟！",
+  "Do not leave your schoolbag on the floor!": "不要把书包放在地上！",
+  "Do not make a noise in the library!": "不要在图书馆里吵闹！",
+  "Do not run in the hallway!": "不要在走廊里跑！",
+  "Dogs have good hearing! They look after blind people!": "小狗的听力很好！它们照顾盲人！",
+  "Friends! Our zoo is full of laughter!": "朋友们！我们的动物园充满欢笑！",
+  "Game time! Guess the Animal! Hear an animal, tap its card!": "游戏时间！猜猜是什么动物！听到动物的声音，就点它的卡片！",
+  "Game time! Poster Designer! Hear a word, tap its card!": "游戏时间！海报设计师！听到一个单词，就点它的卡片！",
+  "Game time! Rule Stars! Hear a rule, tap its card!": "游戏时间！规则小明星！听到一条规则，就点它的卡片！",
+  "Game time! Zoo Designer! Hear a word, tap its card!": "游戏时间！动物园设计师！听到一个单词，就点它的卡片！",
+  "Garden first! Follow me to the little rabbit! What do we do in the garden? We feed the rabbit!": "先去花园！跟我去找小兔子！我们在花园里做什么？我们喂小兔子！",
+  "Good afternoon! Now we learn how rules help us! Rules help us at home, at school, and on the street!": "下午好！现在我们来学规则怎样帮助我们！规则在家里、在学校、在街上都帮我们！",
+  "Good afternoon! Now we meet the elephants of Thailand! Elephants are part of Thai culture! Let us go and see!": "下午好！现在我们来认识泰国的大象！大象是泰国文化的一部分！我们去看看吧！",
+  "Good rules help every person!": "好规则帮助每一个人！",
+  "High! The eagle is flying for you!": "真高！老鹰正在为你飞翔！",
+  "How do animals help people? Look at the little dog!": "动物怎样帮助人们？看那只小狗！",
+  "How do we talk to our friends? Be polite! We say please and thank you every day!": "我们怎样和朋友说话？要有礼貌！我们每天都说请和谢谢！",
+  "How do we talk to our teachers? We respect them! We listen to our teachers. We respect them every day!": "我们怎样和老师说话？我们尊敬他们！我们听老师的话。我们每天都尊敬他们！",
+  "Huge! Whales are not dangerous at all!": "好大呀！鲸鱼一点也不危险！",
+  "I want to design a forest zoo! Or a sea zoo!": "我想设计一个森林动物园！或者一个海洋动物园！",
+  "Kind! Animals are our best friends!": "真善良！动物是我们最好的朋友！",
+  "Kind! Our class is the best!": "真棒！我们班是最好的！",
+  "Kind! The rabbit loves you!": "真可爱！小兔子喜欢你！",
+  "Kind! You save the animals!": "真善良！你拯救了动物！",
+  "Kind! You share the books!": "真大方！你和大家分享书！",
+  "Let us save the forests and not buy things made of ivory!": "让我们保护森林，不买象牙做的东西！",
+  "Library first! Follow me to the quiet books! What do we do in the library? We lend books!": "先去图书馆！跟我去找安静的书！我们在图书馆里做什么？我们借书！",
+  "Listen to good advice from your teachers!": "听老师的好建议！",
+  "Look! All seven stamps are here! The class rules flag is flying for you!": "看！七个印章都在这儿！班规旗帜正在为你飘扬！",
+  "Look! All seven stamps are here! The zoo flag is flying for you!": "看！七个印章都在这儿！动物园旗帜正在为你飘扬！",
+  "Look! Inchy is on a leaf! Say it right, and he gives it back!": "看！Inchy 在一片叶子上！说对了，他就把它还给你！",
+  "Look! Our class rules poster! Two designs, one for the classroom, one for the hallway!": "看！我们的班规海报！两个设计，一个给教室，一个给走廊！",
+  "Look! Our zoo board is ready! Time to design!": "看！我们的动物园牌准备好了！开始设计吧！",
+  "Lucky! The elephant is waving its trunk!": "真幸运！大象正在向你挥鼻子！",
+  "No rules, no order. That is awful!": "没有规则，就没有秩序。那太糟糕了！",
+  "On time! You are a star!": "准时！你就是小明星！",
+  "Our zoo is ready! What do we do for wild animals? People kill elephants for ivory! Too many animals are in danger!": "我们的动物园准备好了！我们为野生动物做什么？人们为了象牙猎杀大象！太多动物处在危险中！",
+  "Playful! The fox is dancing for you!": "真好玩！狐狸正在为你跳舞！",
+  "Polite! You are so kind!": "真有礼貌！你真好！",
+  "Quiet! You are so good!": "真安静！你真棒！",
+  "Quiet! You walk so well!": "真安静！你走得真好！",
+  "Respect! Our teachers are happy!": "真尊敬！老师们很开心！",
+  "Right! Rules keep us happy!": "说得对！规则让我们开心！",
+  "Safe! You are so smart!": "真安全！你真聪明！",
+  "Say it right, and the animal gives you a stamp! Seven animals, seven stamps! Let us go!": "说对了，动物就给你盖一个印章！七种动物，七个印章！我们走吧！",
+  "Say it right, and the class gives you a stamp! Seven rules, seven stamps! Let us go!": "说对了，班级就给你盖一个印章！七条规则，七个印章！我们走吧！",
+  "Scary! You are so brave!": "真吓人！你真勇敢！",
+  "Sharks are very good swimmers! But they are dangerous!": "鲨鱼是非常棒的游泳健将！但它们很危险！",
+  "Sharks first! Follow me to the big blue pool! Why do you not like sharks? Look at the big teeth!": "先去看鲨鱼！跟我去那个蓝色大水池！你为什么不喜欢鲨鱼？看那口大牙齿！",
+  "Strong! The elephant is so strong!": "真强壮！大象真强壮！",
+  "Tall! The giraffe is smiling at you!": "真高！长颈鹿正在对你微笑！",
+  "They are huge. However, they are very friendly!": "它们很大。不过，它们非常友好！",
+  "They can carry heavy trees!": "它们能搬沉重的树！",
+  "They help blind people cross the street!": "它们帮助盲人过马路！",
+  "Tidy! The floor is clean!": "真整齐！地板真干净！",
+  "Tidy! Your room looks nice!": "真整齐！你的房间真好看！",
+  "Try again! How do animals help people?": "再试一次！动物怎样帮助人们？",
+  "Try again! How do we talk to our friends?": "再试一次！我们怎样和朋友说话？",
+  "Try again! How do we talk to our teachers?": "再试一次！我们怎样和老师说话？",
+  "Try again! What about your room at home?": "再试一次！你家里的房间怎么样？",
+  "Try again! What can elephants carry?": "再试一次！大象能搬什么？",
+  "Try again! What do we do for wild animals?": "再试一次！我们为野生动物做什么？",
+  "Try again! What do we do in the car?": "再试一次！我们在车里做什么？",
+  "Try again! What do we do in the garden?": "再试一次！我们在花园里做什么？",
+  "Try again! What do we do in the hallway?": "再试一次！我们在走廊里做什么？",
+  "Try again! What do we do in the library?": "再试一次！我们在图书馆里做什么？",
+  "Try again! What if we have no rules?": "再试一次！如果我们没有规则会怎样？",
+  "Try again! What rules do we follow at school?": "再试一次！我们在学校遵守什么规则？",
+  "Try again! What rules do we follow?": "再试一次！我们遵守什么规则？",
+  "Try again! What zoo do we design?": "再试一次！我们设计什么动物园？",
+  "Try again! Where do we put our schoolbags?": "再试一次！我们把书包放在哪里？",
+  "Try again! Who do good rules help?": "再试一次！好规则帮助谁？",
+  "Try again! Who do we invite to our zoo?": "再试一次！我们邀请谁来我们的动物园？",
+  "Try again! Who helps us at school?": "再试一次！在学校谁帮助我们？",
+  "Try again! Why are elephants special in Thailand?": "再试一次！为什么大象在泰国很特别？",
+  "Try again! Why do elephants have a long trunk?": "再试一次！为什么大象有长长的鼻子？",
+  "Try again! Why do you like eagles?": "再试一次！你为什么喜欢老鹰？",
+  "Try again! Why do you like foxes?": "再试一次！你为什么喜欢狐狸？",
+  "Try again! Why do you like giraffes?": "再试一次！你为什么喜欢长颈鹿？",
+  "Try again! Why do you like penguins so much?": "再试一次！你为什么这么喜欢企鹅？",
+  "Try again! Why do you like whales?": "再试一次！你为什么喜欢鲸鱼？",
+  "Try again! Why do you not like sharks?": "再试一次！你为什么不喜欢鲨鱼？",
+  "Try again! Why do you not like snakes?": "再试一次！你为什么不喜欢蛇？",
+  "Two animals left! Do we see the sharks first, or the whales first?": "还剩两种动物！我们先看鲨鱼，还是先看鲸鱼？",
+  "Two places left! Do we go to the library first, or the garden first?": "还剩两个地方！我们先去图书馆，还是先去花园？",
+  "Unit 1, complete! You met animal friends, and you designed a zoo. See you next time!": "第一单元，完成！你认识了动物朋友，还设计了一个动物园。下次见！",
+  "Unit 2, complete! You made class rules, and you know how rules help us. See you next time!": "第二单元，完成！你制定了班规，还知道规则怎样帮助我们。下次见！",
+  "We can lend books to our friends!": "我们可以把书借给朋友！",
+  "We can lend books to our friends. Books are for everyone!": "我们可以把书借给朋友。书是给大家看的！",
+  "We feed the rabbit every day. It is our little friend!": "我们每天喂小兔子。它是我们的好朋友！",
+  "We follow the rules in the classroom! Or in the hallway!": "我们在教室里遵守规则！或者在走廊里！",
+  "We have to feed the rabbit every day!": "我们每天都要喂小兔子！",
+  "We have to respect our teachers!": "我们要尊敬老师！",
+  "We have to wear our seat belts in the car!": "我们在车里要系好安全带！",
+  "We must not be late. We have to arrive on time!": "我们不能迟到。我们要准时到校！",
+  "Welcome to our class! Today we make our class rules! Hi! I am Lulu. I love our class!": "欢迎来到我们的班级！今天我们来制定班规！嗨！我是 Lulu。我爱我们的班级！",
+  "Welcome to the zoo! Good news! Today we meet animal friends! Hi! I am Lulu. I love animals!": "欢迎来到动物园！好消息！今天我们来认识动物朋友！嗨！我是 Lulu。我爱动物！",
+  "Whales first! Follow me to the big blue pool! Why do you like whales? Look! It is so huge!": "先去看鲸鱼！跟我去那个蓝色大水池！你为什么喜欢鲸鱼？看！它好大呀！",
+  "What a wonderful zoo! You saved the animals! Look! Our zoo flag is flying! You made new friends!": "多么棒的动物园！你拯救了动物！看！我们的动物园旗帜飘起来了！你交到了新朋友！",
+  "What about your room at home? Is it tidy? Do not leave your room untidy. A tidy room makes us happy!": "你家里的房间怎么样？整齐吗？不要把房间弄得乱糟糟。整齐的房间让我们开心！",
+  "What can elephants carry? Look at the big trees! They can carry heavy trees, and they can carry people too!": "大象能搬什么？看那些大树！它们能搬沉重的树，还能载人呢！",
+  "What do we do in the car? We wear our seat belts! A seat belt keeps us safe!": "我们在车里做什么？我们系好安全带！安全带保护我们的安全！",
+  "What do we do in the hallway? Look! Do not run! We walk in the hallway. We are polite and quiet!": "我们在走廊里做什么？看！不要跑！我们在走廊里走路。我们有礼貌、安安静静！",
+  "What do we do in the library? Do not make a noise! We read quietly. The library is a quiet place!": "我们在图书馆里做什么？不要吵闹！我们安静地看书。图书馆是个安静的地方！",
+  "What if we have no rules? No rules, no order! No rules make people unhappy. That is awful!": "如果我们没有规则会怎样？没有规则，就没有秩序！没有规则会让人不开心。那太糟糕了！",
+  "What poster do we make? A classroom poster, or a hallway poster? A classroom poster! Rules for our classroom!": "我们做什么海报？教室海报，还是走廊海报？教室海报！给我们教室的规则！",
+  "What poster do we make? A classroom poster, or a hallway poster? A hallway poster! Rules for the hallway!": "我们做什么海报？教室海报，还是走廊海报？走廊海报！给走廊的规则！",
+  "What rules do we follow at school? We must not be late! We have to arrive on time, every day!": "我们在学校遵守什么规则？我们不能迟到！我们每天都要准时到校！",
+  "What rules do we follow in the classroom? We follow the rules in the classroom. We are polite and quiet!": "我们在教室里遵守什么规则？我们遵守教室里的规则。我们有礼貌、安安静静！",
+  "What rules do we follow in the hallway? We follow the rules in the hallway. We walk and do not run!": "我们在走廊里遵守什么规则？我们遵守走廊里的规则。我们走路，不跑！",
+  "What wonderful class rules! Your class spirit is high! Look! Our class rules flag is flying! You are a rule star!": "多么棒的班规！你们班的精神真高！看！我们的班规旗帜飘起来了！你就是规则小明星！",
+  "What zoo do we design? A forest zoo, or a sea zoo? A forest zoo! Trees, leaves, and our animal friends!": "我们设计什么动物园？森林动物园，还是海洋动物园？森林动物园！树、叶子，还有我们的动物朋友！",
+  "What zoo do we design? A forest zoo, or a sea zoo? A sea zoo! Blue water, whales, and our animal friends!": "我们设计什么动物园？森林动物园，还是海洋动物园？海洋动物园！蓝蓝的水、鲸鱼，还有我们的动物朋友！",
+  "Where do we put our schoolbags? Not on the floor! We put our schoolbags on the shelf. The floor is for walking!": "我们把书包放在哪里？不要放在地上！我们把书包放在架子上。地板是用来走路的！",
+  "Who do good rules help? Every person! Good rules help every person. Our class spirit is high!": "好规则帮助谁？每一个人！好规则帮助每一个人。我们班的精神真高！",
+  "Who do we invite to our zoo? Our friends! I invite all my friends! Come and see our zoo!": "我们邀请谁来我们的动物园？我们的朋友！我邀请所有的朋友！来看看我们的动物园吧！",
+  "Who helps us at school? Our teachers!": "在学校谁帮助我们？我们的老师！",
+  "Why are elephants special in Thailand? Look at the big ears! In Thailand, elephants bring good luck to people!": "为什么大象在泰国很特别？看那对大耳朵！在泰国，大象给人们带来好运！",
+  "Why do elephants have a long trunk? Look! It is picking up food! The trunk is like a long nose!": "为什么大象有长长的鼻子？看！它正在捡食物！鼻子就像一个长鼻子！",
+  "Why do you like eagles? Look! It flies so high! Eagles live in the forest! Wolves live there too!": "你为什么喜欢老鹰？看！它飞得好高！老鹰住在森林里！狼也住在那里！",
+  "Why do you like foxes? Look at the red fur! The fox has quite soft fur! It is so playful!": "你为什么喜欢狐狸？看那红色的毛！狐狸的毛非常柔软！它太好玩了！",
+  "Why do you like giraffes? Look at the long neck! Giraffes are from Africa! Their necks are so long!": "你为什么喜欢长颈鹿？看那长长的脖子！长颈鹿来自非洲！它们的脖子好长！",
+  "Why do you like penguins so much? Look! They are black and white! Penguins are from Antarctica! They look like little balls!": "你为什么这么喜欢企鹅？看！它们是黑白色的！企鹅来自南极洲！它们看起来像一个个小球！",
+  "Why do you not like snakes? Look! It is moving! Some snakes are dangerous! But this one is sleeping!": "你为什么不喜欢蛇？看！它在动！有些蛇很危险！但这条在睡觉！",
+  "Wise! Good advice helps us!": "真明智！好建议帮助我们！",
+  "Yes! A tidy room is happy!": "对！整齐的房间让人开心！",
+  "Yes! Animals care for us every day!": "对！动物每天都关心我们！",
+  "Yes! Five stamps now!": "对！现在有五个印章了！",
+  "Yes! Four stamps now!": "对！现在有四个印章了！",
+  "Yes! Good luck for you!": "对！祝你好运！",
+  "Yes! Our class is tidy!": "对！我们班真整齐！",
+  "Yes! Our classroom poster is ready!": "对！我们的教室海报准备好了！",
+  "Yes! Our forest zoo is open!": "对！我们的森林动物园开园了！",
+  "Yes! Our hallway poster is ready!": "对！我们的走廊海报准备好了！",
+  "Yes! Our sea zoo is open!": "对！我们的海洋动物园开园了！",
+  "Yes! Our spirit is high!": "对！我们的精神真高！",
+  "Yes! Rules help everyone!": "对！规则帮助每一个人！",
+  "Yes! Rules keep us safe!": "对！规则保护我们的安全！",
+  "Yes! Seven stamps! The flag is flying!": "对！七个印章！旗帜飘起来了！",
+  "Yes! Six stamps now!": "对！现在有六个印章了！",
+  "Yes! The elephant says thank you!": "对！大象说谢谢你！",
+  "Yes! The forest is smiling!": "对！森林在微笑！",
+  "Yes! Three stamps now!": "对！现在有三个印章了！",
+  "Yes! Two stamps now!": "对！现在有两个印章了！",
+  "Yes! We listen and learn!": "对！我们认真听、努力学！",
+  "Yes! We take care of our zoo!": "对！我们照顾好我们的动物园！",
+  "Yes! What a strong friend!": "对！多么强壮的朋友！",
+  "You earned it! The Class Rules Poster sticker!": "你得到了！班规海报贴纸！",
+  "You earned it! The My Own Zoo sticker!": "你得到了！我的动物园贴纸！",
+  "You earned it! The Rule Captain sticker!": "你得到了！规则队长贴纸！",
+  "You earned it! The Zoo Guide sticker!": "你得到了！动物园导游贴纸！",
+});
 const WORD_ZH = {
   "full name": "全名", "first name": "名字", "last name": "姓", "classmate": "同班同学",
   "grade": "年级", "country": "国家", "same": "一样的", "twin": "双胞胎",
@@ -4395,6 +4597,42 @@ function phaseRender(ph) {
     if (fill) fill.style.width = ph.pctShown + "%";
     if (txt && !u3Act2Primed) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在准备升旗与邮件… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
     renderFailBox(ph, "act2Fail", "act2FailList");
+  } else if (ph.name === "u4act1") {
+    if (currentUnit !== 4) return;
+    const fill = $("loadFill"), txt = $("loadTxt");
+    if (fill) fill.style.width = ph.pctShown + "%";
+    if (txt && !u4Act1Ready) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把 Unit 4 第一幕装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
+    renderFailBox(ph, "loadFail", "loadFailList");
+  } else if (ph.name === "u5act1") {
+    if (currentUnit !== 5) return;
+    const fill = $("loadFill"), txt = $("loadTxt");
+    if (fill) fill.style.width = ph.pctShown + "%";
+    if (txt && !u5Act1Ready) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把 Unit 5 第一幕装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
+    renderFailBox(ph, "loadFail", "loadFailList");
+  } else if (ph.name === "u6act1") {
+    if (currentUnit !== 6) return;
+    const fill = $("loadFill"), txt = $("loadTxt");
+    if (fill) fill.style.width = ph.pctShown + "%";
+    if (txt && !u6Act1Ready) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把 Unit 6 第一幕装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
+    renderFailBox(ph, "loadFail", "loadFailList");
+  } else if (ph.name === "u7act1") {
+    if (currentUnit !== 7) return;
+    const fill = $("loadFill"), txt = $("loadTxt");
+    if (fill) fill.style.width = ph.pctShown + "%";
+    if (txt && !u7Act1Ready) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把 Unit 7 第一幕装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
+    renderFailBox(ph, "loadFail", "loadFailList");
+  } else if (ph.name === "u7b1act1") {
+    if (currentUnit !== 8) return;
+    const fill = $("loadFill"), txt = $("loadTxt");
+    if (fill) fill.style.width = ph.pctShown + "%";
+    if (txt && !u7b1Act1Ready) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把七下 Unit 1 第一幕装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
+    renderFailBox(ph, "loadFail", "loadFailList");
+  } else if (ph.name === "u7b2act1") {
+    if (currentUnit !== 9) return;
+    const fill = $("loadFill"), txt = $("loadTxt");
+    if (fill) fill.style.width = ph.pctShown + "%";
+    if (txt && !u7b2Act1Ready) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把七下 Unit 2 第一幕装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + mb(ph.bytesGot) + "MB";
+    renderFailBox(ph, "loadFail", "loadFailList");
   } else {
     const fill = $("act2Fill"), txt = $("act2LoadTxt");
     if (fill) fill.style.width = ph.pctShown + "%";
@@ -10405,15 +10643,63 @@ function tryStartPending() {
   if (!pendingStartUnit) return;
   if (currentUnit !== pendingStartUnit) { pendingStartUnit = 0; return; } /* 已切别的单元：跟新单元走 */
   const btn = $("startBtn");
-  if (btn && !btn.disabled && !$("startVeil").classList.contains("hidden")) { pendingStartUnit = 0; btn.click(); if ($("menuVeil")) $("menuVeil").classList.add("hidden"); /* v34：从二级菜单进课，菜单收掉 */ }
+  if (btn && !btn.disabled && !$("startVeil").classList.contains("hidden")) { pendingStartUnit = 0; btn.click(); hideUnitLoad(); if ($("menuVeil")) $("menuVeil").classList.add("hidden"); /* v34：从二级菜单进课，菜单收掉 */ }
 }
+/* v65：进课加载罩层——点单元行后课还没装好时，菜单上没有任何提示、连点也没反应；改在点行当下就亮一张加载卡（吉祥物＋转圈＋进度条＋已装几分之几），装好自动进课；等不及点“先去逛逛”可取消，装失败了给重试。 */
+function unitLoadPhase(u) {
+  if (u === 1) return phase1; if (u === 2) return phase3; if (u === 3) return phase5;
+  if (u === 4) return phase7; if (u === 5) return phase9; if (u === 6) return phase11;
+  if (u === 7) return phase13; if (u === 8) return phase15; if (u === 9) return phase17;
+  return null;
+}
+function unitLoadReady(u) {
+  if (u === 1) return assetsReady; if (u === 2) return u2Act1Ready; if (u === 3) return u3Act1Ready;
+  if (u === 4) return u4Act1Ready; if (u === 5) return u5Act1Ready; if (u === 6) return u6Act1Ready;
+  if (u === 7) return u7Act1Ready; if (u === 8) return u7b1Act1Ready; if (u === 9) return u7b2Act1Ready;
+  return false;
+}
+function unitLoadName(u) { try { const c = (typeof COURSE_INDEX !== "undefined" ? COURSE_INDEX : []).find(function (x) { return x.u === u; }); return c ? ("第 " + u + " 集 · " + c.name) : ("第 " + u + " 集"); } catch (e) { return "第 " + u + " 集"; } }
+function showUnitLoad(u) {
+  const v = $("unitLoadVeil"); if (!v) return;
+  const t = $("unitLoadTitle"); if (t) t.textContent = unitLoadName(u);
+  const f = $("unitLoadFail"); if (f) f.classList.add("hidden");
+  const s = $("unitLoadSpin"); if (s) s.classList.remove("hidden");
+  const fill = $("unitLoadFill"); if (fill) fill.style.width = "0%";
+  const txt = $("unitLoadTxt"); if (txt) txt.textContent = "正在把动画装进口袋…";
+  v.classList.remove("hidden");
+  updateUnitLoad();
+}
+function updateUnitLoad() {
+  const v = $("unitLoadVeil"); if (!v || v.classList.contains("hidden")) return;
+  if (!pendingStartUnit) { v.classList.add("hidden"); return; }
+  const u = pendingStartUnit, ph = unitLoadPhase(u);
+  const lt = $("loadTxt");
+  if (ph && ph.settled && !unitLoadReady(u) && lt && lt.textContent.indexOf("⚠️") !== -1) {
+    const s = $("unitLoadSpin"); if (s) s.classList.add("hidden");
+    const ft = $("unitLoadFailTxt"); if (ft) ft.textContent = lt.textContent;
+    const f = $("unitLoadFail"); if (f) f.classList.remove("hidden");
+    return;
+  }
+  if (ph) {
+    let pct = ph.jobs.length ? Math.round(ph.done / ph.jobs.length * 100) : 100;
+    if (ph.bytesTotal > 0) pct = Math.max(pct, Math.min(100, Math.round(ph.bytesGot / ph.bytesTotal * 100)));
+    const fill = $("unitLoadFill"); if (fill) fill.style.width = pct + "%";
+    const txt = $("unitLoadTxt");
+    if (txt) txt.textContent = navigator.onLine === false ? "📶 网络断啦——别关页面，网络回来会自动接着装…" : "正在把动画装进口袋… " + ph.done + "/" + ph.jobs.length + " 个 · " + (ph.bytesGot / 1048576).toFixed(1) + "MB";
+  }
+}
+function hideUnitLoad() { const v = $("unitLoadVeil"); if (v) v.classList.add("hidden"); }
+$("unitLoadCancelBtn").onclick = () => { pendingStartUnit = 0; if (pendingStartTimer) { clearInterval(pendingStartTimer); pendingStartTimer = null; } hideUnitLoad(); };
+$("unitLoadRetryBtn").onclick = () => { try { $("loadRetryBtn").click(); } catch (e) {} const f = $("unitLoadFail"); if (f) f.classList.add("hidden"); const s = $("unitLoadSpin"); if (s) s.classList.remove("hidden"); updateUnitLoad(); };
 document.querySelectorAll(".idx-row").forEach(r => { r.onclick = () => {
   selectChapter(+r.dataset.unit);
   pendingStartUnit = +r.dataset.unit;
   if (pendingStartTimer) clearInterval(pendingStartTimer);
   tryStartPending();
+  if (pendingStartUnit) showUnitLoad(pendingStartUnit);
   if (pendingStartUnit) pendingStartTimer = setInterval(() => {
     tryStartPending();
+    updateUnitLoad();
     if (!pendingStartUnit) { clearInterval(pendingStartTimer); pendingStartTimer = null; }
   }, 300);
   setTimeout(() => { if (pendingStartUnit === +r.dataset.unit) pendingStartUnit = 0; }, 60000);
